@@ -1,0 +1,25 @@
+{
+  "name": "ownlet",
+  "private": true,
+  "type": "module",
+  "description": "Gift a regulated stock with a link, on Stellar.",
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "attacks": "node scripts/attacks.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "test:contracts": "cd contracts && cargo test",
+    "dev": "cd web && npm run dev",
+    "attack:passkey": "node scripts/passkey-attack.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "smart-account-kit": "0.11.1",
+    "playwright-core": "^1.50.0"
+  }
+}

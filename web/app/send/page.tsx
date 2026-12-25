@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { C, FAUCET_SHARES, TOKEN, formatShares, parseShares } from "@/lib/config";
+import { tokenLabel } from "@/lib/config";
 import { addr, bytes, giftIdForKey, i128, str, u64 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
 import { CreateWallet, TxLink, Verify, useAction } from "@/components/WalletSteps";
@@ -64,7 +65,7 @@ export default function SendPage() {
         <Certificate
           arrive
           amount={formatShares(made.amount)}
-          symbol={TOKEN.symbol}
+          symbol={tokenLabel(C.token)}
           name={TOKEN.name}
           note={made.note || undefined}
           rows={[["Gift", `#${made.id}`], ["Waiting until", new Date(made.expires * 1000).toLocaleDateString(undefined, { dateStyle: "long" })], ["If unclaimed", "Comes back to you"]]}

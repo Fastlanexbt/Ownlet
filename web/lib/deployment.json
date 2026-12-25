@@ -16,12 +16,46 @@
     "claimTopicsAndIssuers": "CCO7SDLSDXREROLT4CKLFUXUKD5BVTXKXIZITWRV4WZ3QBD2RM7ROBLI",
     "claimIssuer": "CBUR465Z7EFSBHRS6INBZ4BLRPNJTMCLDNEUW2YZSAR66IKGAMHMS5OB"
   },
-  "token": { "symbol": "tNVDA", "name": "Test NVDA share (testnet only, no value)", "decimals": 7 },
-  "blockedCountries": [840, 124, 826, 36],
+  "token": {
+    "symbol": "tNVDA",
+    "name": "Test NVDA share (testnet only, no value)",
+    "decimals": 7
+  },
+  "blockedCountries": [
+    840,
+    124,
+    826,
+    36
+  ],
   "issuer": "GBS2MNZKMNO7AG3J5XIARW5QY743VFCDMETDQMS4BPRPX35SKIZAUCNC",
   "sponsor": "GAXYWLY5DYJV4QVLAXMFETV3PDFN6TQVY6JWVHNXWKLPLARMFXPGAZJA",
   "smartAccount": {
     "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
     "webauthnVerifier": "CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F"
+  },
+  "probe": {
+    "note": "Public on purpose. Lets anyone simulate claims against the live contracts without keys.",
+    "giftId": 2,
+    "linkSecretHex": "8d2b6fe7a0481c5b561f8ece8fafd17a97dab078d5eedf102460550e12517808",
+    "createdTx": "a00e2118b3cf182dd76689baac9e1cc2a1a6ff8e7327792af9380edcf8b900c9",
+    "expiresAt": 1805931696,
+    "verifiedUS": {
+      "account": "GD6E5THJDV7NZBDDZP3Y5AKCSIBHD2N2M3JRVLT3AWR6TJW2E4JSARH5",
+      "country": 840,
+      "txs": [
+        "ed8cf1026dfad83549e31a7a72fccedeaadc240d110859b77e8786c367102291",
+        "5eaea64040548a651c0e74a2921722f97b508bde05afe2d1468559169ef28bea",
+        "df50db54ed4ee110a986868cba0cd32a9ea856e0e3ea0176c5134f066abe1dcc"
+      ]
+    },
+    "verifiedNG": {
+      "account": "GA5SWQ34TJAKAM7R27L6ABMFOQWPZBSFBOIENFQBJLV7X5LUK5RIIG43",
+      "country": 566,
+      "txs": [
+        "38355b5fe958b80dc6305c955555bad2160cdda04700acc01850acd71fccd2ea",
+        "c28fbf218b45772668cb6a7eecdb90b3f0e6e254086c2e857359cd4155638b01",
+        "5684e75f49698aa484f47d6a546fe70cf6d4465066d37dc614c23819ed89ca84"
+      ]
+    }
   }
 }

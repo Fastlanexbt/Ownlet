@@ -37,9 +37,9 @@ function band(w: number, h: number, inset: number, amp: number, period: number, 
 export function Seal({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
-      <path d={rosette(50, 50, 96, 36, 58, 0.38)} fill="none" stroke="var(--gold)" strokeWidth="0.35" />
-      <path d={rosette(50, 50, 75, 25, 30, 0.42)} fill="none" stroke="var(--gold)" strokeWidth="0.35" opacity="0.8" />
-      <circle cx="50" cy="50" r="10" fill="var(--paper)" stroke="var(--gold)" strokeWidth="0.6" />
+      <path d={rosette(50, 50, 105, 41, 50, 0.4, 4000)} fill="none" stroke="var(--gold)" strokeWidth="0.22" />
+      <path d={rosette(50, 50, 84, 31, 22, 0.42, 3000)} fill="none" stroke="var(--gold)" strokeWidth="0.22" opacity="0.85" />
+      <circle cx="50" cy="50" r="9" fill="var(--paper)" stroke="var(--gold)" strokeWidth="0.6" />
       <text x="50" y="53.5" textAnchor="middle" fontFamily="var(--serif)" fontSize="9" fill="var(--gold)">O</text>
     </svg>
   );
@@ -67,16 +67,17 @@ export interface CertProps {
   rows: [string, React.ReactNode][];
   state?: { text: string; tone?: "ok" | "refuse" | "plain" };
   arrive?: boolean;
+  kind?: string;
 }
 
-export function Certificate({ amount, symbol, name, note, rows, state, arrive }: CertProps) {
+export function Certificate({ amount, symbol, name, note, rows, state, arrive, kind }: CertProps) {
   return (
     <article className={`cert${arrive ? " arrive" : ""}`} aria-label={`${amount} ${symbol} share gift`}>
       <Frame />
       <div className="inner">
-        <p className="kind">A gift of shares</p>
+        <p className="kind">{kind ?? "A gift of shares"}</p>
         <p className="amount">{amount}</p>
-        <p className="what">{symbol} shares</p>
+        <p className="what">{symbol}</p>
         {note ? <p className="msg">“{note}”</p> : null}
         <dl>
           {rows.map(([k, v]) => (

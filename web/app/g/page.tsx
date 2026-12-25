@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { C, TOKEN, formatShares, short } from "@/lib/config";
+import { tokenLabel } from "@/lib/config";
 import { ChainError, Gift, addr, bytes, claimMessage, getGift, giftIdForKey, u32 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
 import { CreateWallet, TxLink, Verify, useAction } from "@/components/WalletSteps";
@@ -97,7 +98,7 @@ export default function GiftPage() {
 
   return (
     <div className="wrap stack-lg" style={{ paddingTop: 20, paddingBottom: 40 }}>
-      <Certificate amount={formatShares(g.amount)} symbol={TOKEN.symbol} name={TOKEN.name} note={g.note || undefined} rows={rows} state={state} arrive />
+      <Certificate kind={g.token === C.token ? "A gift of shares" : "A test gift"} amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} name={TOKEN.name} note={g.note || undefined} rows={rows} state={state} arrive />
 
       {g.status === "Claimed" ? (
         <div className="stack">

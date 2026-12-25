@@ -1,4 +1,6 @@
 #![no_std]
+// The token client takes the contract address by reference like every other argument.
+#![allow(clippy::needless_borrows_for_generic_args)]
 //! # Ownlet gift vault
 //!
 //! A sender locks tokens behind a one-time **link key** (an Ed25519 key that lives only in the
@@ -61,6 +63,7 @@ pub struct Stats {
 }
 
 #[contracttype]
+#[allow(clippy::enum_variant_names)] // ByKey = gift id by link key; renaming would change storage keys
 enum Key {
     Next,
     Stats,

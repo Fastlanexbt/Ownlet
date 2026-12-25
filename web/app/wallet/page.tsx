@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { C, TOKEN, contractUrl, formatShares } from "@/lib/config";
+import { C, TOKEN, contractUrl, formatShares, tokenLabel } from "@/lib/config";
 import { Gift, getGift, giftsOf, u32 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
 import { CreateWallet, Verify, useAction } from "@/components/WalletSteps";
@@ -71,7 +71,7 @@ export default function WalletPage() {
               return (
                 <li key={g.id}>
                   <div>
-                    <b className="num">{formatShares(g.amount)} {TOKEN.symbol}</b> <span className="muted small">#{g.id}{g.note ? ` · “${g.note.slice(0, 40)}”` : ""}</span>
+                    <b className="num">{formatShares(g.amount)} {tokenLabel(g.token)}</b> <span className="muted small">#{g.id}{g.note ? ` · “${g.note.slice(0, 40)}”` : ""}</span>
                     <div className="small muted">
                       {g.status === "Claimed" ? `Claimed ${day(g.closedAt)}`
                         : g.status === "Refunded" ? `Returned to you ${day(g.closedAt)}`

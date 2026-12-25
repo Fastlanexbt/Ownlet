@@ -17,7 +17,7 @@ export default function Home() {
             </p>
             <div className="row" style={{ maxWidth: 420 }}>
               <Link className="btn" href="/send">Send a share</Link>
-              <Link className="btn quiet" href="/rules">How the rules work</Link>
+              <Link className="btn quiet" href="/rules">The rules</Link>
             </div>
           </div>
           <LatestCertificate p={p} />

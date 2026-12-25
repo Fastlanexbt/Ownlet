@@ -28,7 +28,7 @@ a:hover { color: var(--ink-soft); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
 
-.wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 640px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 .wide { max-width: 980px; }
 
 /* header */

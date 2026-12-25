@@ -1,0 +1,235 @@
+{
+  "ranAt": "2026-12-25T23:49:34.589Z",
+  "site": "http://localhost:3000",
+  "vault": "CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK",
+  "refused": 26,
+  "total": 26,
+  "results": [
+    {
+      "group": "Stock rules",
+      "name": "claim to an unverified wallet",
+      "expected": "Error(Contract, #321)",
+      "outcome": "Error(Contract, #321)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Stock rules",
+      "name": "claim to a verified wallet resident in the US (blocked country)",
+      "expected": "Error(Contract, #387)",
+      "outcome": "Error(Contract, #387)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Stock rules",
+      "name": "control: claim to a verified wallet resident in Nigeria",
+      "expected": "allowed",
+      "outcome": "allowed (simulated, not submitted)",
+      "evidence": "",
+      "ok": true,
+      "control": true
+    },
+    {
+      "group": "Vault",
+      "name": "claim with a wrong link key",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "reuse Bob's claim signature to claim for Mallory",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "a stranger cancels someone else's gift",
+      "expected": "authorization refused",
+      "outcome": "failed on chain (missing the sender's approval)",
+      "evidence": "829525163e20a3f7d9eecac16ef5ea8018e22b88a93c151c7a08e6f8bac4a43f",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "refund before expiry",
+      "expected": "Error(Contract, #4)",
+      "outcome": "Error(Contract, #4)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "reuse a link key for a second gift",
+      "expected": "Error(Contract, #8)",
+      "outcome": "Error(Contract, #8)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "gift that expires in a minute (below the 1 hour minimum)",
+      "expected": "Error(Contract, #6)",
+      "outcome": "Error(Contract, #6)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "create a gift from someone else's balance",
+      "expected": "authorization refused",
+      "outcome": "failed on chain (missing the owner's approval)",
+      "evidence": "d1af1c82fc32ad2857fb1e909ccccf09e5b27c6f576e0c98343c0127a4ed7712",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "call \"upgrade\" to seize funds or change the code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "call \"set_admin\" to seize funds or change the code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "call \"withdraw\" to seize funds or change the code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "call \"transfer_admin\" to seize funds or change the code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Vault",
+      "name": "control: Bob claims with the right link key",
+      "expected": "allowed",
+      "outcome": "claimed",
+      "evidence": "e424a3e7a181b833245c684be4999a22b090d537695c08290e5bea55bc089285",
+      "ok": true,
+      "control": true
+    },
+    {
+      "group": "Vault",
+      "name": "claim the same gift twice",
+      "expected": "Error(Contract, #2)",
+      "outcome": "Error(Contract, #2)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "move the sponsor's XLM to an attacker",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "gift from the sponsor's own account (source-account approval)",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Only passkey wallets can send through the relay.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "gift of the sponsor's XLM through the vault",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Gifts through the relay are limited to the Ownlet test stock.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "claim into an ordinary account (relay serves passkey wallets only)",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Only passkey wallets can claim through the relay.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "any approval that borrows the sponsor's signature",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Every approval must come from your own wallet.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "deploy arbitrary contract code",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Unsupported action.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "call the stock contract directly",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "hand the sponsor a ready-signed transaction",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 400: Signed transactions are not relayed; send { func, auth }.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Issuer API",
+      "name": "verify an ordinary account (not a passkey wallet)",
+      "expected": "refused",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can be verified here.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Issuer API",
+      "name": "verify an arbitrary contract",
+      "expected": "refused",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can be verified here.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Issuer API",
+      "name": "declare a country that is not on the list",
+      "expected": "refused",
+      "outcome": "HTTP 400: Pick a country from the list.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Issuer API",
+      "name": "take test shares into an ordinary account",
+      "expected": "refused",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test shares.",
+      "evidence": "",
+      "ok": true
+    }
+  ]
+}

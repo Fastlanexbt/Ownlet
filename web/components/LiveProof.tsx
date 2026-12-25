@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { TOKEN, formatShares, short } from "@/lib/config";
+import { C, TOKEN, formatShares, short, tokenLabel } from "@/lib/config";
 import { Gift, Stats, getGift, giftCount, vaultStats } from "@/lib/chain";
 import { Certificate } from "./Certificate";
 
@@ -15,7 +15,7 @@ export async function loadProof(): Promise<Proof> {
   const gifts = await Promise.all(ids.map((i) => getGift(i).catch(() => undefined)));
   for (const g of gifts) {
     if (!g) continue;
-    if (!latest && g.status === "Claimed") latest = g;
+    if (!latest && g.status === "Claimed" && g.token === C.token) latest = g;
     if (g.status === "Open" && g.expiresAt <= now) overdue++;
   }
   return { stats, latest, overdue, total };
@@ -31,11 +31,11 @@ export function LatestCertificate({ p }: { p?: Proof }) {
   const g = p?.latest;
   if (!g)
     return (
-      <Certificate amount="1" symbol={TOKEN.symbol} name={TOKEN.name} note="Your first share."
+      <Certificate amount="1" symbol={tokenLabel(C.token)} name={TOKEN.name} note="Your first share."
         rows={[["From", "a sender"], ["Owner", "whoever opens the link"]]} state={{ text: p ? "Example" : "Loading the latest gift…" }} />
     );
   return (
-    <Certificate amount={formatShares(g.amount)} symbol={TOKEN.symbol} name={TOKEN.name} note={g.note || undefined}
+    <Certificate amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} name={TOKEN.name} note={g.note || undefined}
       rows={[
         ["From", <span key="f" className="mono">{short(g.sender, 5)}</span>],
         ["Owner", <span key="o" className="mono">{short(g.recipient ?? "", 5)}</span>],

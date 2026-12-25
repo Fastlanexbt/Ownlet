@@ -12,6 +12,9 @@ export const SPONSOR = dep.sponsor;
 export const SMART_ACCOUNT = dep.smartAccount;
 export const BLOCKED: number[] = dep.blockedCountries;
 export const DEPLOYMENT = dep;
+export const XLM_SAC = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+/** Display name for a gift's token: the Ownlet stock, test XLM, or another token. */
+export const tokenLabel = (token: string) => (token === dep.contracts.token ? `${dep.token.symbol} shares` : token === XLM_SAC ? "test XLM" : "tokens");
 
 /** Shares are 7-decimal fixed point on chain. */
 export const UNIT = 10_000_000n;
