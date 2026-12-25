@@ -1,0 +1,15 @@
+# secrets (testnet keys for the services)
+.secrets/
+.env
+.env.*
+!.env.example
+# build output and caches
+.cache/
+contracts/target/
+contracts/**/test_snapshots/
+node_modules/
+.next/
+out/
+.vercel/
+*.log
+.DS_Store
