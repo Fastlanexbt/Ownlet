@@ -129,25 +129,36 @@ pub struct GiftCancelled {
 #[contract]
 pub struct Vault;
 
-fn bump_instance(e: &Env) {
-    e.storage().instance().extend_ttl(DAY * 30, DAY * 120);
+/// Seconds per ledger on Stellar (used to turn an expiry time into a storage lifetime).
+const LEDGER_SECS: u64 = 5;
+/// Gift records stay readable this long after expiry, so the refund can always run.
+const AFTER_EXPIRY: u32 = DAY * 2;
+
+/// Storage lifetime (in ledgers) a gift's records need: until expiry plus a margin.
+/// New entries already live for the network's default lifetime (about 7 days on testnet);
+/// `extend_ttl` only pays rent when that is shorter than what the gift needs.
+fn lifetime_for(e: &Env, expires_at: u64) -> u32 {
+    let secs = expires_at.saturating_sub(e.ledger().timestamp());
+    let ledgers = secs / LEDGER_SECS + 1;
+    let ledgers = if ledgers > u32::MAX as u64 { u32::MAX } else { ledgers as u32 };
+    let need = ledgers.saturating_add(AFTER_EXPIRY);
+    let max = e.storage().max_ttl();
+    if need > max { max } else { need }
+}
+
+fn keep(e: &Env, k: &Key, ledgers: u32) {
+    e.storage().persistent().extend_ttl(k, ledgers, ledgers);
 }
 
 fn load(e: &Env, id: u32) -> Gift {
-    let k = Key::Gift(id);
-    let g: Gift = e
-        .storage()
+    e.storage()
         .persistent()
-        .get(&k)
-        .unwrap_or_else(|| panic_with_error!(e, Error::NotFound));
-    e.storage().persistent().extend_ttl(&k, DAY * 30, DAY * 120);
-    g
+        .get(&Key::Gift(id))
+        .unwrap_or_else(|| panic_with_error!(e, Error::NotFound))
 }
 
 fn save(e: &Env, id: u32, g: &Gift) {
-    let k = Key::Gift(id);
-    e.storage().persistent().set(&k, g);
-    e.storage().persistent().extend_ttl(&k, DAY * 30, DAY * 120);
+    e.storage().persistent().set(&Key::Gift(id), g);
 }
 
 fn stats_update(e: &Env, f: impl FnOnce(&mut Stats)) {
@@ -203,7 +214,7 @@ impl Vault {
         let id: u32 = e.storage().instance().get(&Key::Next).unwrap_or(0);
         e.storage().instance().set(&Key::Next, &(id + 1));
         stats_update(&e, |s| s.created += 1);
-        bump_instance(&e);
+        let life = lifetime_for(&e, expires_at);
 
         let g = Gift {
             sender: sender.clone(),
@@ -218,11 +229,12 @@ impl Vault {
             closed_at: 0,
         };
         save(&e, id, &g);
+        keep(&e, &Key::Gift(id), life);
         e.storage().persistent().set(&key_slot, &id);
-        e.storage().persistent().extend_ttl(&key_slot, DAY * 30, DAY * 120);
+        keep(&e, &key_slot, life);
         mine.push_back(id);
         e.storage().persistent().set(&sender_slot, &mine);
-        e.storage().persistent().extend_ttl(&sender_slot, DAY * 30, DAY * 120);
+        keep(&e, &sender_slot, life);
 
         GiftCreated { id, sender, token, amount, expires_at }.publish(&e);
         id
@@ -255,7 +267,6 @@ impl Vault {
         g.closed_at = now;
         save(&e, id, &g);
         stats_update(&e, |s| s.claimed += 1);
-        bump_instance(&e);
 
         // The token enforces its own rules here (identity, country, limits). If the recipient may
         // not hold it, this panics and the whole claim reverts, so the gift stays open.
@@ -275,7 +286,6 @@ impl Vault {
         g.closed_at = now;
         save(&e, id, &g);
         stats_update(&e, |s| s.refunded += 1);
-        bump_instance(&e);
         token::Client::new(&e, &g.token).transfer(&e.current_contract_address(), &g.sender, &g.amount);
         GiftRefunded { id, sender: g.sender.clone(), amount: g.amount }.publish(&e);
     }
@@ -289,7 +299,6 @@ impl Vault {
         g.closed_at = e.ledger().timestamp();
         save(&e, id, &g);
         stats_update(&e, |s| s.cancelled += 1);
-        bump_instance(&e);
         token::Client::new(&e, &g.token).transfer(&e.current_contract_address(), &g.sender, &g.amount);
         GiftCancelled { id, sender: g.sender.clone(), amount: g.amount }.publish(&e);
     }

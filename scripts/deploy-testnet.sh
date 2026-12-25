@@ -95,6 +95,15 @@ approve "$(stellar keys address "$ISSUER")" 566
 approve "$VAULT" 566
 inv "$TOKEN" mint --to "$(stellar keys address "$ISSUER")" --amount 10000000000000 --operator "$ISSUER"
 
+# ---- keep the contracts alive ---------------------------------------------------------------
+# Testnet storage lives about 7 days by default. Extend every contract's instance and code once,
+# so the deployment stays usable through judging. Gift records extend themselves per gift.
+EXTEND_DAYS=${EXTEND_DAYS:-60}
+log "Extending contract storage for $EXTEND_DAYS days"
+for c in "$CTI" "$CLAIM_ISSUER" "$REGISTRY" "$VERIFIER" "$COMPLIANCE" "$TOKEN" "$COUNTRY" "$VAULT"; do
+  stellar contract extend $N --source "$ISSUER" --id "$c" --durability persistent --ledgers-to-extend $((EXTEND_DAYS * 17280)) >/dev/null 2>&1
+done
+
 # ---- outputs -------------------------------------------------------------------------------
 mkdir -p "$ROOT/deployments" "$ROOT/.secrets"
 cat > "$ROOT/deployments/testnet.json" <<JSON
@@ -104,6 +113,7 @@ cat > "$ROOT/deployments/testnet.json" <<JSON
   "networkPassphrase": "Test SDF Network ; September 2015",
   "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "openzeppelinCommit": "$OZ_COMMIT",
+  "storageExtendedDays": $EXTEND_DAYS,
   "vaultWasmHash": "$(sha256sum "$VAULT_WASM" | cut -d' ' -f1)",
   "contracts": {
     "vault": "$VAULT",

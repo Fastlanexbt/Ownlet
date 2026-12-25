@@ -5,7 +5,7 @@ use super::*;
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
     contract, contractimpl, contracttype,
-    testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
+    testutils::{storage::Persistent as _, Address as _, Ledger, MockAuth, MockAuthInvoke},
     token::{StellarAssetClient, TokenClient},
     Address, Bytes, BytesN, Env, IntoVal, String,
 };
@@ -309,4 +309,18 @@ fn refund_lands_even_if_recipient_never_qualifies() {
     s.e.ledger().set_timestamp(T0 + 3 * HOUR);
     s.vault.refund(&id);
     assert_eq!(g.balance(&s.sender), 5);
+}
+
+#[test]
+fn gift_records_live_past_expiry() {
+    let s = setup();
+    s.e.ledger().set_sequence_number(1_000);
+    let k = link(15);
+    let long = T0 + 90 * 86_400;
+    let id = s.vault.create(&s.sender, &s.token, &1, &pubkey(&s.e, &k), &long, &note(&s.e, ""));
+    let need = (90 * 86_400 / 5) as u32 + 1;
+    let ttl = |key: Key| s.e.as_contract(&s.vault_id, || s.e.storage().persistent().get_ttl(&key));
+    for key in [Key::Gift(id), Key::ByKey(pubkey(&s.e, &k)), Key::BySender(s.sender.clone())] {
+        assert!(ttl(key) >= need, "record would expire before the gift does");
+    }
 }
