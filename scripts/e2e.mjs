@@ -124,8 +124,8 @@ try {
   await R.page.waitForTimeout(1000);
   await shot(R, "07-claimed");
   await R.page.goto(BASE + "/wallet");
-  await R.page.getByText(/1\.5\s*tNVDA/).waitFor({ timeout: 30_000 });
-  check("recipient wallet shows 1.5 tNVDA", true);
+  await R.page.locator(".giftcard .amount", { hasText: "1.5" }).waitFor({ timeout: 30_000 });
+  check("recipient wallet shows 1.5 tNVDA", (await R.page.locator(".giftcard .what").innerText()).includes("tNVDA"));
   await shot(R, "08-recipient-wallet");
 
   // ---- US recipient tries again: still refused, link now claimed

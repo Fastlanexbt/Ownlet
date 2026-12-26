@@ -1,17 +1,17 @@
 {
-  "ranAt": "2026-12-25T23:48:50.598Z",
+  "ranAt": "2026-12-26T00:30:10.541Z",
   "site": "http://localhost:3000",
   "passed": 8,
   "failed": 0,
   "timingsSeconds": {
-    "sender: create passkey wallet": 5.874,
-    "sender: issuer verification (3 transactions)": 15.418,
-    "sender: create gift link": 4.901,
-    "us-recipient: create passkey wallet": 4.841,
-    "us-recipient: issuer verification (3 transactions)": 15.422,
-    "ng-recipient: create passkey wallet": 3.847,
-    "ng-recipient: issuer verification (3 transactions)": 14.415,
-    "recipient: open link to owning the share, new user (wallet + verification + claim)": 24
+    "sender: create passkey wallet": 5.879,
+    "sender: issuer verification (3 transactions)": 15.433,
+    "sender: create gift link": 4.852,
+    "us-recipient: create passkey wallet": 3.906,
+    "us-recipient: issuer verification (3 transactions)": 15.429,
+    "ng-recipient: create passkey wallet": 3.858,
+    "ng-recipient: issuer verification (3 transactions)": 15.418,
+    "recipient: open link to owning the share, new user (wallet + verification + claim)": 24.5
   },
   "sponsorCost": {
     "create-wallet": {
@@ -45,106 +45,106 @@
       "phone": "sender",
       "payer": "sponsor",
       "kind": "create-wallet",
-      "hash": "718a311238c77846cdbe47a1815d281318dcc6dda0ab5c9ff0812b915e117213",
+      "hash": "64b3171e39c8fd4358115391a5a402738ad92c0b267326de514a7a2f5dc1c44a",
       "feeXLM": 0.0114201
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "932dfb3701e4fe38218bd879a9c8715ef7d8ee9597d40679ea6b13ca93b8dc30",
+      "hash": "97782062f05dd796e7889fa36abb86ffaf116b69cf347672b5cba4dda1e1ce38",
       "feeXLM": 0.0022536
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "74b9a38f294a1c50ce998583594535642a81f2cdb1b3e117bfabbb6490a1179a",
+      "hash": "f8c571e8f56a17d604e9bbd1d53fe58130c08a68381e087622e06e650cbdf50f",
       "feeXLM": 0.0068053
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "f6e6606a94b577c563930dce8b333b4454c06198fda640d3e15d175411eae04e",
+      "hash": "aa0afb3f21b4a2d38e776eb3da44f0e3077449a3080d45aaaf832e7c173353ef",
       "feeXLM": 0.006059
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: send test shares",
-      "hash": "9fc8a44b2895a850b78443ba92babe468fc70d0e38ea01bd4b3f9656a3471b96",
-      "feeXLM": 0.038889
+      "hash": "98dbd9882805efc81a1971cf79c3f21a108615ef52679f542d5c4ae5c6bf1d30",
+      "feeXLM": 0.0388889
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "vault.create",
-      "hash": "b88404645d8be0d9aaab7420e347ee330ba4c6855b8886b74effd230d2e613b1",
-      "feeXLM": 0.0378321
+      "hash": "f4553e2a28311f680dac098ed170db85a85b803f10ee748fe660fdb746c03aa9",
+      "feeXLM": 0.0378325
     },
     {
       "phone": "us-recipient",
       "payer": "sponsor",
       "kind": "create-wallet",
-      "hash": "a96bb2c67ab630eada61993c3ed5ef96a5b116357754deb0dea6a7a25f86c16f",
+      "hash": "3690f40a4c195f57690b75dd47250c253cb5b3637e15031fbc8375726351875a",
       "feeXLM": 0.0114201
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "f6e566ce9bcc22d4fddedd7340e16e044868c9addb4de67f4ca9a5892877ac9f",
+      "hash": "fbf08b9e90eda5a3b81a31d1dcb3b14e8648ba787616a3c43b2769e579a6d55a",
       "feeXLM": 0.0022536
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "0b85658753bf77375ff1d434ddb416c2f1378cb08a9ce403fb3b067f6f5dd2f8",
-      "feeXLM": 0.0068052
+      "hash": "e5e16ac1117eea902713cffcd25caed56063a4a5c5bf1fe79a8f3559c31bbd26",
+      "feeXLM": 0.0068053
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "990b99b4e2bd830a5b1e84bd83ac45a4ebb897f9f76f2e623933a7968df8df60",
+      "hash": "03572524498a1727816dc573fc97902318e4cafd13f2b37c1e062654c28b1664",
       "feeXLM": 0.006059
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
       "kind": "create-wallet",
-      "hash": "68ac78433a27a3556b9212beca525ab9c12c28eabd64e5fdb48025350b539f7f",
+      "hash": "1e5e44d1869347e43b73bcd8b816cb638fa4078fee81416b1fd57d46f03f8d4e",
       "feeXLM": 0.0114201
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "5ec18e104f6856778e2f55671eb05b07b0ef32d740304e730561a1fc13392853",
+      "hash": "55033dfb0ff6b66eb6c57761e179e0c1785501b83a01ceeff52ea3d858b61e51",
       "feeXLM": 0.0022536
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "979d7790b005b54e80b725d559aebb2a3fc088060b43552913cab79868b093ff",
-      "feeXLM": 0.0068052
+      "hash": "1ea3ecfc5a72bbefef90d76efa65fabec9b6fc2cfabe1aa0e079bcc6cd96d287",
+      "feeXLM": 0.0068053
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "12c30d70e84cf7f0255746960621aa4b06f08a1b3137701fae458beb20eba80f",
+      "hash": "2def4ac89ebb4f5dbc6b25dd510ae808cce2d0a7719fb968b85139bfaec1d0c9",
       "feeXLM": 0.006059
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
       "kind": "vault.claim",
-      "hash": "44d73d527d0bbf1f7e7167783eb2465dcaca160524a406b9a790b42de744ea7c",
-      "feeXLM": 0.0601275
+      "hash": "ab16a025fb688b551152dcca8763715007a40b04073dfc18a88d95f28f700481",
+      "feeXLM": 0.0601276
     }
   ],
   "log": [
@@ -154,12 +154,12 @@
     "[PASS] sender received 5 test shares",
     "   sender: gift created in 4.9 s",
     "[PASS] gift link has the key after # -> http://localhost:3000/g#…",
-    "   us-recipient: wallet created in 4.8 s",
+    "   us-recipient: wallet created in 3.9 s",
     "   us-recipient: verified as United States in 15.4 s",
     "[PASS] US resident refused on chain by the country rule -> Refused on chain. This stock cannot be held by residents of that country, so the issuer's rules refused it.",
-    "   ng-recipient: wallet created in 3.8 s",
-    "   ng-recipient: verified as Nigeria in 14.4 s",
-    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 24.0 s (includes verification)",
+    "   ng-recipient: wallet created in 3.9 s",
+    "   ng-recipient: verified as Nigeria in 15.4 s",
+    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 24.5 s (includes verification)",
     "[PASS] recipient wallet shows 1.5 tNVDA",
     "[PASS] link works once: second device sees it claimed",
     "[PASS] sender sees the gift as claimed",

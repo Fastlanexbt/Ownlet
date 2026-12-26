@@ -15,26 +15,27 @@ const ROWS: [string, string, string][] = [
 export default function RulesPage() {
   const p = useProof();
   return (
-    <div className="wrap wide stack-lg" style={{ paddingTop: 20, paddingBottom: 40 }}>
-      <div className="stack">
-        <h1>The stock decides who can hold it</h1>
+    <div className="wrap block-sm stack-lg">
+      <div className="pagehead stack">
+        <span className="eyebrow">Rules and contracts</span>
+        <h1>The stock decides<span className="soft">who can hold it.</span></h1>
         <p className="lede">
           Ownlet doesn&apos;t decide who may receive a share. The stock&apos;s own contracts do, on every transfer, including
           the one out of the gift vault. If a check fails, the whole claim is undone and the gift keeps waiting.
         </p>
       </div>
 
-      <div className="stack">
-        <h2>Who can hold {TOKEN.symbol}</h2>
-        <ul className="checklist">
+      <div className="panel stack">
+        <h3>Who can hold {TOKEN.symbol}</h3>
+        <ul style={{ margin: 0, paddingLeft: 20 }}>
           <li>A wallet the issuer has verified (a signed KYC claim in the identity registry).</li>
           <li>Resident outside: {BLOCKED.map(countryName).join(", ")}. These mirror where tokenized US stocks are not offered to retail clients today.</li>
         </ul>
         <p className="small muted">Error codes you may see on chain: #321 wallet not verified, #387 country not allowed.</p>
       </div>
 
-      <div className="stack">
-        <h2>Contracts on Stellar testnet</h2>
+      <div className="panel stack" style={{ overflowX: "auto" }}>
+        <h3>Contracts on Stellar testnet</h3>
         <table className="plain">
           <thead><tr><th>Contract</th><th>Address</th><th>Role</th></tr></thead>
           <tbody>
@@ -50,7 +51,7 @@ export default function RulesPage() {
       </div>
 
       <div className="stack">
-        <h2>The vault right now</h2>
+        <h3>The vault right now</h3>
         <Figures p={p} />
       </div>
     </div>

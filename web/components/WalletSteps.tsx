@@ -33,8 +33,8 @@ export function CreateWallet({ purpose }: { purpose: string }) {
         <label htmlFor="wname">Your name, to label the passkey</label>
         <input id="wname" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ada" autoComplete="name" />
       </div>
-      <div className="row">
-        <button className="btn" disabled={!!busy} onClick={() => run("Creating your wallet…", () => w.create(name.trim()))}>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <button className="btn lime" disabled={!!busy} onClick={() => run("Creating your wallet…", () => w.create(name.trim()))}>
           {busy === "Creating your wallet…" ? busy : "Create with a passkey"}
         </button>
         <button className="btn quiet" disabled={!!busy} onClick={() => run("Signing in…", () => w.signIn())}>
@@ -89,5 +89,17 @@ export function Verify({ onDone, intro }: { onDone?: (a: Approved) => void; intr
 }
 
 export function TxLink({ hash, label = "View on chain" }: { hash: string; label?: string }) {
-  return <a className="tx" href={txUrl(hash)} target="_blank" rel="noreferrer">{label}: {short(hash, 6)}</a>;
+  return <a className="tx" style={{ display: "inline-block" }} href={txUrl(hash)} target="_blank" rel="noreferrer">{label}: {short(hash, 6)}</a>;
+}
+
+export function Step({ n, state, title, children }: { n: number; state: "done" | "now" | "later"; title: string; children?: React.ReactNode }) {
+  return (
+    <li className={state} aria-current={state === "now" ? "step" : undefined}>
+      <span className="dot">{state === "done" ? "✓" : n}</span>
+      <div className="body">
+        <h3>{title}</h3>
+        {children}
+      </div>
+    </li>
+  );
 }

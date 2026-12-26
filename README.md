@@ -79,14 +79,14 @@ A public **probe gift** (its link key is published in [deployments/testnet.json]
 <!-- measured:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
 | What | Measured | Paid by |
 |---|---|---|
-| New user: open the link → owns the share (new passkey wallet, verification, claim) | **24 s** | |
-| Create a passkey wallet | 4.9 s, 0.011 XLM | Ownlet sponsor |
-| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.3 s, 0.015 XLM | Issuer |
+| New user: open the link → owns the share (new passkey wallet, verification, claim) | **25 s** | |
+| Create a passkey wallet | 4.5 s, 0.011 XLM | Ownlet sponsor |
+| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.7 s, 0.015 XLM | Issuer |
 | Create a gift link (lock shares in the vault) | 4.9 s, 0.038 XLM | Ownlet sponsor |
 | Claim a gift | 0.060 XLM | Ownlet sponsor |
 | **Sponsor cost to onboard a recipient and deliver a gift** | **0.072 XLM** | Ownlet sponsor |
 
-Measured by `npm run e2e` on 2026-12-25 against localhost:3000: three browsers, each with its own passkey device; 8 of 8 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
+Measured by `npm run e2e` on 2026-12-26 against localhost:3000: three browsers, each with its own passkey device; 8 of 8 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
 <!-- measured:end -->
 
 ## We attacked it first
@@ -184,4 +184,4 @@ The web app's settings are listed in [web/.env.example](web/.env.example).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The home page photo is by [freestocks on Unsplash](https://unsplash.com/photos/person-holding-present-box-zMdOBBNPB5o), used under the Unsplash License.

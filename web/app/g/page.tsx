@@ -5,8 +5,8 @@ import { C, TOKEN, formatShares, short } from "@/lib/config";
 import { tokenLabel } from "@/lib/config";
 import { ChainError, Gift, addr, bytes, claimMessage, getGift, giftIdForKey, u32 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
-import { CreateWallet, TxLink, Verify, useAction } from "@/components/WalletSteps";
-import { Certificate } from "@/components/Certificate";
+import { CreateWallet, Step, TxLink, Verify, useAction } from "@/components/WalletSteps";
+import { GiftCard } from "@/components/GiftCard";
 
 type Load = { state: "loading" } | { state: "bad" } | { state: "ok"; gift: Gift; secret: Uint8Array };
 
@@ -65,11 +65,11 @@ export default function GiftPage() {
     });
   }
 
-  if (load.state === "loading") return <div className="wrap" style={{ padding: "60px 20px" }}><p className="muted">Opening your gift…</p></div>;
+  if (load.state === "loading") return <div className="wrap narrow block-sm"><p className="muted" style={{ paddingTop: 40 }}>Opening your gift…</p></div>;
   if (load.state === "bad")
     return (
-      <div className="wrap stack" style={{ padding: "40px 20px" }}>
-        <h1>This link doesn&apos;t open a gift</h1>
+      <div className="wrap narrow block-sm stack" style={{ paddingTop: 64 }}>
+        <h1>This link doesn&apos;t open a gift<span className="soft">yet.</span></h1>
         <p className="lede">It may be cut off. Ask the sender to send the whole link again, including everything after the #.</p>
       </div>
     );
@@ -83,8 +83,8 @@ export default function GiftPage() {
     : g.status === "Refunded" ? { text: "Returned to the sender", tone: "plain" as const }
     : g.status === "Cancelled" ? { text: "Cancelled by the sender", tone: "plain" as const }
     : expired ? { text: "Expired", tone: "plain" as const }
-    : refusal ? { text: "Refused by the stock's rules, still waiting", tone: "refuse" as const }
-    : { text: "Waiting for you", tone: "plain" as const };
+    : refusal ? { text: "Refused by the rules, still waiting", tone: "refuse" as const }
+    : { text: "Waiting for you", tone: "vi" as const };
 
   const rows: [string, React.ReactNode][] = [
     ["From", <span key="f" className="mono" title={g.sender}>{short(g.sender, 5)}</span>],
@@ -97,17 +97,22 @@ export default function GiftPage() {
   const step = !w.id ? 1 : !w.approved ? 2 : 3;
 
   return (
-    <div className="wrap stack-lg" style={{ paddingTop: 20, paddingBottom: 40 }}>
-      <Certificate kind={g.token === C.token ? "A gift of shares" : "A test gift"} amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} name={TOKEN.name} note={g.note || undefined} rows={rows} state={state} arrive />
+    <div className="wrap narrow block-sm stack-lg">
+      <div style={{ paddingTop: 28 }}>
+        <GiftCard kind={g.token === C.token ? "A gift of shares" : "A test gift"} amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} note={g.note || undefined} rows={rows} state={state} arrive />
+      </div>
 
       {g.status === "Claimed" ? (
         <div className="stack">
-          <h2>{mine ? "The share is yours" : "This gift was already claimed"}</h2>
+          <h2>{mine ? <>The share is yours.<span className="soft">No crypto, no fee.</span></> : "This gift was already claimed"}</h2>
           {mine ? (
             <>
               <p className="lede">It sits in your passkey wallet. You never needed crypto or paid a fee.</p>
               {claimed ? <p className="note okline">From opening the link to owning the share: <b className="num">{claimed.seconds} s</b>. <TxLink hash={claimed.hash} label="Delivered" /></p> : null}
-              <p><Link href="/wallet">See your wallet</Link> · <Link href="/send">Send a share to someone</Link></p>
+              <div className="row" style={{ flexWrap: "wrap", maxWidth: 440 }}>
+                <Link href="/wallet" className="btn">See your wallet</Link>
+                <Link href="/send" className="btn quiet">Send a share to someone</Link>
+              </div>
             </>
           ) : <p className="muted">Each gift link works once.</p>}
         </div>
@@ -122,33 +127,31 @@ export default function GiftPage() {
       ) : (
         <div className="stack-lg">
           <div className="stack">
-            <h1>Someone sent you a share</h1>
-            <p className="lede">Claim it in three steps. You don&apos;t need crypto or an app, and you pay nothing.</p>
+            <span className="eyebrow">For you</span>
+            <h1>Someone sent you a share<span className="soft">claim it in three steps.</span></h1>
+            <p className="lede">You don&apos;t need crypto or an app, and you pay nothing.</p>
           </div>
           <ol className="steps">
-            <li className={step > 1 ? "done" : "now"}>
-              <h3>Make your wallet</h3>
+            <Step n={1} state={step > 1 ? "done" : "now"} title="Make your wallet">
               {step === 1 ? <CreateWallet purpose="A passkey wallet on this phone will hold the share." /> : <p className="muted small mono">{w.id}</p>}
-            </li>
-            <li className={step > 2 ? "done" : step === 2 ? "now" : "later"}>
-              <h3>Get verified</h3>
+            </Step>
+            <Step n={2} state={step > 2 ? "done" : step === 2 ? "now" : "later"} title="Get verified">
               {step === 2 ? <Verify intro="The stock's issuer only lets verified holders own it, in the countries it allows." /> : step > 2 ? <p className="muted small">Verified.</p> : null}
-            </li>
-            <li className={step === 3 ? "now" : "later"}>
-              <h3>Claim</h3>
+            </Step>
+            <Step n={3} state={step === 3 ? "now" : "later"} title="Claim">
               {step === 3 ? (
-                <div className="stack">
+                <>
                   {refusal ? (
                     <div className="note refused stack" role="alert">
                       <p><b>Refused on chain.</b> {refusal}</p>
                       <p className="small">Nothing moved. The share stays in the vault, and if nobody eligible claims it by {day(g.expiresAt)} it goes back to the sender.</p>
                     </div>
                   ) : null}
-                  <button className="btn full" disabled={!!claim.busy} onClick={doClaim}>{claim.busy ?? (refusal ? "Try again" : "Claim the share")}</button>
+                  <button className="btn lime full big" disabled={!!claim.busy} onClick={doClaim}>{claim.busy ?? (refusal ? "Try again" : "Claim the share")}</button>
                   {claim.error ? <p className="err" role="alert">{claim.error}</p> : null}
-                </div>
+                </>
               ) : null}
-            </li>
+            </Step>
           </ol>
         </div>
       )}
