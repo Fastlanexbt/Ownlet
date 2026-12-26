@@ -20,34 +20,36 @@ export function who(a: string, me?: string): string {
 const usd = (raw: bigint) => formatUsd(Number(raw) / 1e7);
 const when = (t: bigint | number) => new Date(Number(t) * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-export interface Review { title: string; rows: [string, string][]; warn?: string }
+/** `rows` are the few facts shown up front; `more` opens on request. */
+export interface Review { title: string; hero?: { big: string; small: string }; rows: [string, string][]; more?: [string, string][]; warn?: string }
 
 /** What an unsigned transaction will do, in words, for the approval screen. */
 export function review(txXdr: string, me: string): Review {
   const tx = TransactionBuilder.fromXDR(txXdr, NETWORK.passphrase) as Transaction;
   const op = tx.operations[0];
+  const fee: [string, string] = ["Network fee", "Paid by Ownlet"];
   const common: [string, string][] = [
     ["Network", "Stellar Testnet"],
     ["Signed by", `${short(me, 6)} (your wallet)`],
-    ["Network fee", "Paid by Ownlet (fee-bump). Your XLM doesn't move."],
+    ["How the fee is paid", "Ownlet wraps this in a fee-bump. Your XLM doesn't move."],
     ["Valid until", tx.timeBounds?.maxTime && tx.timeBounds.maxTime !== "0" ? when(BigInt(tx.timeBounds.maxTime)) : "no limit"],
   ];
   if (op.type === "manageData" && op.name === "ownlet verify") {
     const val = op.value ? Buffer.from(op.value).toString() : "";
     return {
       title: "Prove this wallet is yours",
+      hero: { big: "Free signature", small: "Never sent to the network" },
       rows: [
-        ["What it says", `This wallet declares ${val.replace("country ", "country code ")} to the stock's issuer`],
-        ["Sent to the network", "No. The issuer's server only checks the signature, so it costs nothing."],
-        ["Network", "Stellar Testnet"],
-        ["Signed by", `${short(me, 6)} (your wallet)`],
-        ["Valid until", tx.timeBounds?.maxTime ? when(BigInt(tx.timeBounds.maxTime)) : ""],
+        ["Says", `you live in ${val.replace("country ", "country code ")}`],
+        ["For", "the stock's issuer"],
+        ["Cost", "Nothing"],
       ],
+      more: [["Network", "Stellar Testnet"], ["Signed by", `${short(me, 6)} (your wallet)`], ["Valid until", tx.timeBounds?.maxTime ? when(BigInt(tx.timeBounds.maxTime)) : ""]],
     };
   }
   if (op.type === "changeTrust") {
     const a = op.line as Asset;
-    return { title: "Allow this wallet to hold USDC", rows: [["Asset", `${a.code} issued by ${short(a.issuer ?? "", 5)} (Circle, testnet)`], ["Effect", "Adds a USDC trustline. Nothing is paid."], ...common] };
+    return { title: "Allow this wallet to hold USDC", hero: { big: "Add USDC", small: "Circle's USDC on Stellar Testnet" }, rows: [["Pays", "Nothing"], fee], more: [["Asset", `${a.code} issued by ${short(a.issuer ?? "", 5)}`], ["Effect", "Adds a USDC trustline"], ...common] };
   }
   if (op.type === "invokeHostFunction" && op.func.type === "hostFunctionTypeInvokeContract") {
     const inv = op.func.invokeContract;
@@ -58,25 +60,34 @@ export function review(txXdr: string, me: string): Review {
     if (target === C.desk && (fn === "buy_gift" || fn === "buy_send")) {
       const st = s(n[1]);
       const paid = BigInt(n[2] as bigint), price = BigInt(n[3] as bigint);
+      const shares = formatShares((paid * U) / price);
       const rows: [string, string][] = [
-        ["You pay", `${usd(paid)} in USDC, from your wallet to the issuer's treasury`],
-        ["You get", `about ${formatShares((paid * U) / price)} ${st?.symbol ?? "shares"} (${st?.company ?? ""})`],
-        ["Price", `${usd(price)} a share, signed by the issuer, good until ${when(BigInt(n[4] as bigint))}`],
+        ["Price", `${usd(price)} a share`],
+        ["Goes to", fn === "buy_gift" ? "Gift vault, behind your link" : short(String(n[6]), 6)],
+        fee,
+      ];
+      const more: [string, string][] = [
+        ["USDC goes to", "the issuer's treasury"],
+        ["Price signed until", when(BigInt(n[4] as bigint))],
       ];
       if (fn === "buy_gift") {
-        rows.push(["Goes to", "the Ownlet gift vault, behind your link"], ["If unopened", `back to you after ${when(BigInt(n[7] as bigint))}`]);
-        if (n[8]) rows.push(["Note", `“${String(n[8])}”`]);
-      } else rows.push(["Goes to", `${short(String(n[6]), 6)}, straight to that wallet`]);
-      rows.push(["Contract", `Ownlet stock desk ${short(C.desk, 5)}, ${fn}`]);
-      return { title: fn === "buy_gift" ? `Buy ${st?.company ?? ""} shares as a gift` : `Buy ${st?.company ?? ""} shares and send them`, rows: [...rows, ...common] };
+        more.push(["If unopened", `back to you after ${when(BigInt(n[7] as bigint))}`]);
+        if (n[8]) more.push(["Note", `“${String(n[8])}”`]);
+      }
+      more.push(["Contract", `Ownlet stock desk ${short(C.desk, 5)}, ${fn}`], ...common);
+      return {
+        title: fn === "buy_gift" ? `Buy ${st?.company ?? ""} shares as a gift` : `Buy ${st?.company ?? ""} shares and send them`,
+        hero: { big: `${usd(paid)} USDC`, small: `for about ${shares} ${st?.symbol ?? "shares"}` },
+        rows, more,
+      };
     }
-    if (target === C.vault && fn === "claim") return { title: `Claim gift #${n[0]} into this wallet`, rows: [["Contract", `Ownlet gift vault ${short(C.vault, 5)}, claim`], ["Receives", "your wallet"], ...common] };
-    if (target === C.vault && (fn === "cancel" || fn === "refund")) return { title: `${fn === "cancel" ? "Cancel" : "Take back"} gift #${n[0]}`, rows: [["Effect", "The shares go back to the sender's wallet."], ...common] };
+    if (target === C.vault && fn === "claim") return { title: `Claim gift #${n[0]}`, hero: { big: `Gift #${n[0]}`, small: "into this wallet" }, rows: [["Receives", "your wallet"], ["You pay", "Nothing"], fee], more: [["Contract", `Ownlet gift vault ${short(C.vault, 5)}, claim`], ...common] };
+    if (target === C.vault && (fn === "cancel" || fn === "refund")) return { title: `${fn === "cancel" ? "Cancel" : "Take back"} gift #${n[0]}`, rows: [["Effect", "Shares go back to the sender"], fee], more: common };
     const st = s(target);
-    if (st && fn === "transfer") return { title: `Send ${formatShares(BigInt(n[2] as bigint))} ${st.symbol}`, rows: [["To", short(String(n[1]), 6)], ["Contract", `${st.symbol} ${short(st.contract, 5)}, transfer`], ...common] };
-    return { title: `Call ${fn}`, rows: [["Contract", short(target, 6)], ...common], warn: "Ownlet doesn't recognise this action." };
+    if (st && fn === "transfer") return { title: `Send ${st.symbol}`, hero: { big: `${formatShares(BigInt(n[2] as bigint))} ${st.symbol}`, small: st.company }, rows: [["To", short(String(n[1]), 6)], fee], more: [["Contract", `${st.symbol} ${short(st.contract, 5)}, transfer`], ...common] };
+    return { title: `Call ${fn}`, rows: [["Contract", short(target, 6)], fee], more: common, warn: "Ownlet doesn't recognise this action." };
   }
-  return { title: op.type, rows: common, warn: "Ownlet doesn't recognise this action." };
+  return { title: op.type, rows: [fee], more: common, warn: "Ownlet doesn't recognise this action." };
 }
 
 export interface Proof {

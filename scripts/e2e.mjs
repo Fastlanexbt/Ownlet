@@ -64,7 +64,7 @@ async function phone(name) {
         const rows = await sheet.locator("dt").allInnerTexts().catch(() => []);
         p.signed.push(title);
         say(`   ${name}: signing screen "${title}" (${rows.join(", ")}) -> Sign`);
-        if (!p.firstSheet) { p.firstSheet = true; await page.screenshot({ path: `${SHOTS}/${name}-sign-${p.signed.length}.png` }).catch(() => {}); }
+        await page.screenshot({ path: `${SHOTS}/sign-${name}-${p.signed.length}.png` }).catch(() => {});
         await sheet.getByRole("button", { name: "Sign", exact: true }).click();
         await sheet.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
       } catch { return; }

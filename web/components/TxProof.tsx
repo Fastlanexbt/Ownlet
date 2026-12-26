@@ -24,7 +24,7 @@ export function TxProof({ hash, me, title = "On chain" }: { hash: string; me?: s
       </div>
       {err ? <p className="err small">{err}</p> : !p ? <p className="small muted">Reading the transaction from Stellar…</p> : p.status !== "SUCCESS" ? <p className="err small">Status: {p.status}</p> : (
         <>
-          <dl className="signrows">
+          <dl className="proofrows">
             <div><dt>Status</dt><dd><span className="chip ok">Confirmed</span> ledger {p.ledger?.toLocaleString()}</dd></div>
             <div><dt>Signed by</dt><dd>{who(p.signer, me)} <span className="mono small">{short(p.signer, 5)}</span></dd></div>
             <div><dt>Fee paid by</dt><dd>{who(p.feePayer, me)}{p.feeXLM ? `, ${p.feeXLM} XLM` : ""}</dd></div>
