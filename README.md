@@ -103,14 +103,14 @@ A public **probe gift** (its link key is published in [deployments/testnet.json]
 | What | Measured | Paid by |
 |---|---|---|
 | New user: open the link → owns the share (new passkey wallet, verification, claim) | **30 s** | |
-| Create a wallet (one click: opened on testnet, able to hold USDC) | 8.2 s, 0.000 XLM | Ownlet sponsor |
-| Issuer verification (identity, KYC claim, registry: 3 transactions) | 18.7 s, 0.015 XLM | Issuer |
+| Create a wallet (one click: opened on testnet, able to hold USDC) | 9.1 s, 0.000 XLM | Ownlet sponsor |
+| Issuer verification (identity, KYC claim, registry: 3 transactions) | 18.5 s, 0.015 XLM | Issuer |
 | Pay USDC for a stock and lock it in a gift link (one transaction) | 4.4 s, 0.057 XLM | Ownlet sponsor |
 | Pay USDC for a stock sent straight to a verified address | 7.4 s, 0.004 XLM | Ownlet sponsor |
 | Claim a gift | 0.040 XLM | Ownlet sponsor |
 | **Sponsor cost to onboard a recipient and deliver a gift** | **0.040 XLM** | Ownlet sponsor |
 
-Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each with its own passkey device; 15 of 15 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
+Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each with its own passkey device; 17 of 17 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
 <!-- measured:end -->
 
 ## We attacked it first
