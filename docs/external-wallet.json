@@ -1,20 +1,20 @@
 {
-  "ranAt": "2026-12-26T10:22:51.464Z",
-  "site": "http://localhost:3000",
+  "ranAt": "2026-12-26T10:28:05.975Z",
+  "site": "https://ownlet.vercel.app",
   "passed": 21,
   "failed": 0,
   "results": [
     {
       "name": "a new wallet is activated on testnet and verified by the issuer (Nigeria)",
       "ok": true,
-      "extra": "GBNO2EGYVYQLNXMP5CI35AYEFZ4D7CJFO3HY4FSWMUZ3LJ2F34KFHQ74",
+      "extra": "GDILRCMAAAWFPMIKUNFIUQ3F3H7XLISE42R5C4CNOFXCYS4XCR2UJ6MK",
       "evidence": ""
     },
     {
       "name": "the wallet adds USDC with Ownlet paying the fee",
       "ok": true,
-      "extra": "fee-bump 71fcd530a1…",
-      "evidence": "71fcd530a164dbfa805eefdbae7d177580cba2bb47d841235211e2132064c095"
+      "extra": "fee-bump a274da26f2…",
+      "evidence": "a274da26f268455e0a222dcd81a965abe192ba8ca416ab7ab132fd2a5d5bbe08"
     },
     {
       "name": "the wallet gets 100 test USDC",
@@ -25,8 +25,8 @@
     {
       "name": "the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet",
       "ok": true,
-      "extra": "gift #39 in 4.5 s",
-      "evidence": "1cb03010d3cf5805b6ec13309448d717cc8102cc5460c5cfd162aab84b652bc8"
+      "extra": "gift #42 in 4.5 s",
+      "evidence": "af50de6229a271f68448a30a8fdc176ed2bbe3b5e8739e9caab5c86ae04c793d"
     },
     {
       "name": "the sender's own XLM did not pay any fee",
@@ -50,7 +50,7 @@
       "name": "a Nigerian's own wallet claims the gift, fee by Ownlet",
       "ok": true,
       "extra": "0.0723233 tAAPL",
-      "evidence": "a1ad0950c7533b5eed1b4a583ddbe0ccf857148cd243cad84cdf8b1e2598250b"
+      "evidence": "5756a7bb27d3c6b516a77e41306981f881222a96b61bb8169a0dbc3522e6acf1"
     },
     {
       "name": "the recipient's own XLM did not pay any fee",
@@ -68,7 +68,7 @@
       "name": "buying 10 USDC of tMSFT straight to the Nigerian's address works",
       "ok": true,
       "extra": "desk.buy_send",
-      "evidence": "69ef1ca0e3fd1df28270853c9cb486a07e3e50331c36cb98a02860bf298ce20e"
+      "evidence": "bd504108b383bd9e8f04b2f2f7bf4715822cc0f5a8304c32b9943e689544fd7d"
     },
     {
       "name": "verify a wallet without its signature: refused",
@@ -132,11 +132,11 @@
     }
   ],
   "log": [
-    "Ownlet \"connect a Stellar wallet\" path, site http://localhost:3000\n",
-    "[PASS] a new wallet is activated on testnet and verified by the issuer (Nigeria) -> GBNO2EGYVYQLNXMP5CI35AYEFZ4D7CJFO3HY4FSWMUZ3LJ2F34KFHQ74",
-    "[PASS] the wallet adds USDC with Ownlet paying the fee -> fee-bump 71fcd530a1…",
+    "Ownlet \"connect a Stellar wallet\" path, site https://ownlet.vercel.app\n",
+    "[PASS] a new wallet is activated on testnet and verified by the issuer (Nigeria) -> GDILRCMAAAWFPMIKUNFIUQ3F3H7XLISE42R5C4CNOFXCYS4XCR2UJ6MK",
+    "[PASS] the wallet adds USDC with Ownlet paying the fee -> fee-bump a274da26f2…",
     "[PASS] the wallet gets 100 test USDC -> 100 USDC",
-    "[PASS] the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet -> gift #39 in 4.5 s",
+    "[PASS] the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet -> gift #42 in 4.5 s",
     "[PASS] the sender's own XLM did not pay any fee -> 10000 → 10000 XLM",
     "[PASS] exactly 25 USDC left the wallet -> 75 USDC left",
     "[PASS] a US resident's own wallet is refused by the country rule -> Error(Contract, #387)",

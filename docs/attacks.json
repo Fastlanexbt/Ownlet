@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T09:52:58.188Z",
+  "ranAt": "2026-12-26T10:28:06.235Z",
   "site": "https://ownlet.vercel.app",
   "vault": "CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK",
   "refused": 46,
@@ -51,7 +51,7 @@
       "name": "a stranger cancels someone else's gift",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the sender's approval)",
-      "evidence": "5d275a68dd91422fa011e0e174c5dbd67ac9af54e9986613f42e49f786cbdfcb",
+      "evidence": "823c5bd6b9ace12f1fd576e6ea4f91c58df085a5cfcd1f6c83de164f9410260c",
       "ok": true
     },
     {
@@ -83,7 +83,7 @@
       "name": "create a gift from someone else's balance",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "ffe71086cb4599e64cc9f196779a92f0cad33a10bc7772ad9acbb7656075abe1",
+      "evidence": "baaa60938d88319eaf7490cb9ce6c9693e0a68fa421b0fcab4f0db3c1f4dae33",
       "ok": true
     },
     {
@@ -123,7 +123,7 @@
       "name": "control: Bob claims with the right link key",
       "expected": "allowed",
       "outcome": "claimed",
-      "evidence": "c322e9c41c9d3f941d9fc0cba632447ee9a7d1ac4e8a34ff1cc57ad8a235b6f5",
+      "evidence": "846e3c658c5d9a0933e0aa30e16e6bde568304fcc9d0e77c347d0d318f2ff667",
       "ok": true,
       "control": true
     },
@@ -140,7 +140,7 @@
       "name": "control: pay 5 USDC for tAAPL at the signed price, sent to a verified Nigerian",
       "expected": "allowed",
       "outcome": "bought 0.0144646 tAAPL",
-      "evidence": "2332c2070929d31bc1d45505c6dd74cdaf92eb7b14f1c4c8d72058019454434f",
+      "evidence": "b7674f24499d3d5d8d15ebbb237ab3cc8cea3a6d5dd4b0fccb16d41fe468f852",
       "ok": true,
       "control": true
     },
@@ -229,7 +229,7 @@
       "name": "spend someone else's USDC",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "5116bd577f6536e94830d14010cc71f61e20891708e25d0c6a4aa0acfe3e1282",
+      "evidence": "41b25f340de088fa2baf66f9e9cf71f4451ce99ad1167582d9e0eabc3ad153ab",
       "ok": true
     },
     {
@@ -237,7 +237,7 @@
       "name": "replace the issuer's quote key with an attacker's",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the issuer's approval)",
-      "evidence": "ff4b65f8e0ddfd28457d730d179e5ea35febcd534eb05fe27656209622669fa3",
+      "evidence": "ece18e3a301415b23b6706bd85826074a5b653059bd9112329451d13bb7aa8ab",
       "ok": true
     },
     {
@@ -245,7 +245,7 @@
       "name": "list a token of the attacker's choosing",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the issuer's approval)",
-      "evidence": "948257621cf60784ad469cea66f0679a09b5c571a687c1670ff19a0cfba4cfce",
+      "evidence": "b92ad55c0146f2fe393e4182d9b5367953b8b58d1fb6048b315498f30a4c31b4",
       "ok": true
     },
     {
