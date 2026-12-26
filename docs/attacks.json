@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-26T10:28:06.235Z",
+  "ranAt": "2026-12-26T12:38:51.108Z",
   "site": "https://ownlet.vercel.app",
   "vault": "CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK",
-  "refused": 46,
-  "total": 46,
+  "refused": 61,
+  "total": 61,
   "results": [
     {
       "group": "Stock rules",
@@ -51,7 +51,7 @@
       "name": "a stranger cancels someone else's gift",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the sender's approval)",
-      "evidence": "823c5bd6b9ace12f1fd576e6ea4f91c58df085a5cfcd1f6c83de164f9410260c",
+      "evidence": "da38972ca901db8588ff47440a9467a72509967b7b02ee4d60001bf7e9e97581",
       "ok": true
     },
     {
@@ -83,7 +83,7 @@
       "name": "create a gift from someone else's balance",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "baaa60938d88319eaf7490cb9ce6c9693e0a68fa421b0fcab4f0db3c1f4dae33",
+      "evidence": "2107b1dacff9ad881ff859626fb07f1eb0122bef6bdcca321b4bd9d3e2a71b1d",
       "ok": true
     },
     {
@@ -123,7 +123,7 @@
       "name": "control: Bob claims with the right link key",
       "expected": "allowed",
       "outcome": "claimed",
-      "evidence": "846e3c658c5d9a0933e0aa30e16e6bde568304fcc9d0e77c347d0d318f2ff667",
+      "evidence": "2535c4a2edb02fdb14be8998aa1d972559ba596f2e18c293bbf67b0c3a65a0bd",
       "ok": true,
       "control": true
     },
@@ -140,7 +140,7 @@
       "name": "control: pay 5 USDC for tAAPL at the signed price, sent to a verified Nigerian",
       "expected": "allowed",
       "outcome": "bought 0.0144646 tAAPL",
-      "evidence": "b7674f24499d3d5d8d15ebbb237ab3cc8cea3a6d5dd4b0fccb16d41fe468f852",
+      "evidence": "b28ebec8c66158a9deddde948dec3acda12334a56d48be2e78e2b7ea75a19f1f",
       "ok": true,
       "control": true
     },
@@ -229,7 +229,7 @@
       "name": "spend someone else's USDC",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "41b25f340de088fa2baf66f9e9cf71f4451ce99ad1167582d9e0eabc3ad153ab",
+      "evidence": "6695f89b4b9014a195c76e0ceee77476565167826e1d14e86f21038cf6701ccd",
       "ok": true
     },
     {
@@ -237,7 +237,7 @@
       "name": "replace the issuer's quote key with an attacker's",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the issuer's approval)",
-      "evidence": "ece18e3a301415b23b6706bd85826074a5b653059bd9112329451d13bb7aa8ab",
+      "evidence": "9ce5f296a0ef16a2e50095cfe7b494d90091851d760c7ee14e75e367dc8dcfd5",
       "ok": true
     },
     {
@@ -245,7 +245,7 @@
       "name": "list a token of the attacker's choosing",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the issuer's approval)",
-      "evidence": "b92ad55c0146f2fe393e4182d9b5367953b8b58d1fb6048b315498f30a4c31b4",
+      "evidence": "93f49cc1b3b7f6cfcd4ac09a6df12a18e5d53eff604b6866291c998d407088ed",
       "ok": true
     },
     {
@@ -269,6 +269,144 @@
       "name": "call \"transfer\" to take the desk's shares or change its code",
       "expected": "function does not exist",
       "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "control: pay 3 USDC for a group gift of tMSFT for 3 people",
+      "expected": "allowed",
+      "outcome": "group gift #5 created",
+      "evidence": "88319057edb24febb8ecf34aa83e1459b103314f9087092faa1cafd42e49deec",
+      "ok": true,
+      "control": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim with a key that isn't the link's (a guessed link)",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "reuse a claim signature made for another wallet",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim a share into a verified wallet resident in the US",
+      "expected": "Error(Contract, #387)",
+      "outcome": "Error(Contract, #387)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim a share into a wallet the issuer never verified",
+      "expected": "Error(Contract, #321)",
+      "outcome": "Error(Contract, #321)",
+      "evidence": "simulated against the live contracts",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "control: a verified Nigerian wallet claims one share",
+      "expected": "allowed",
+      "outcome": "claimed 0.002143 tMSFT",
+      "evidence": "cf5c0b067e4cff4e58db10d76155608048e35eed4dd018edafd1b9bb35a737e9",
+      "ok": true,
+      "control": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "the same wallet claims a second share",
+      "expected": "Error(Contract, #11)",
+      "outcome": "Error(Contract, #11)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "return the drop to the sender before it expires",
+      "expected": "Error(Contract, #4)",
+      "outcome": "Error(Contract, #4)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "close someone else's group gift to end it early",
+      "expected": "authorization refused",
+      "outcome": "failed on chain (missing the sender's approval)",
+      "evidence": "5f510dde41b142e7b0a09aaf6e8456280b490f018a261562965fe92caf97aae7",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "make a 'group' of 1 to dodge the per-gift checks",
+      "expected": "Error(Contract, #10)",
+      "outcome": "Error(Contract, #10)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "make a group of 501 people",
+      "expected": "Error(Contract, #10)",
+      "outcome": "Error(Contract, #10)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "split 2 USDC among 3 people (under $1 each)",
+      "expected": "Error(Contract, #11)",
+      "outcome": "Error(Contract, #11)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "open a second group gift with a link key already in use",
+      "expected": "Error(Contract, #8)",
+      "outcome": "Error(Contract, #8)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"withdraw\" to take the drops contract's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"upgrade\" to take the drops contract's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"set_admin\" to take the drops contract's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Fee sponsor",
+      "name": "get Ownlet to pay for a group claim into someone else's wallet",
+      "expected": "refused",
+      "outcome": "HTTP 403: You can only claim into your own account.",
       "evidence": "",
       "ok": true
     },
