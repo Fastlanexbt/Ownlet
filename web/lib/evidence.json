@@ -1,17 +1,17 @@
 {
-  "e2eRanAt": "2026-12-26T11:40:55.582Z",
-  "e2ePassed": 17,
-  "e2eTotal": 17,
-  "openToOwnSeconds": 29.8,
-  "walletSeconds": 8.069333333333333,
-  "verifySeconds": 18.71575,
-  "giftSeconds": 3.35,
+  "e2eRanAt": "2026-12-26T12:25:06.803Z",
+  "e2ePassed": 24,
+  "e2eTotal": 25,
+  "openToOwnSeconds": 29.2,
+  "walletSeconds": 8.182,
+  "verifySeconds": 18.59625,
+  "giftSeconds": 4.341,
   "costWalletXLM": 0.00002,
-  "costGiftXLM": 0.05696,
+  "costGiftXLM": 0.07704,
   "costClaimXLM": 0.04017,
-  "attacksRefused": 47,
-  "attacksTotal": 47,
-  "attacksRanAt": "2026-12-26T10:28:06.235Z",
+  "attacksRefused": 61,
+  "attacksTotal": 62,
+  "attacksRanAt": "2026-12-26T12:26:11.770Z",
   "attackSamples": [
     {
       "group": "Stock rules",
@@ -162,6 +162,76 @@
       "group": "Stock desk",
       "name": "call \"transfer\" to take the desk's shares or change its code",
       "outcome": "no such function"
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim with a key that isn't the link's (a guessed link)",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "reuse a claim signature made for another wallet",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim a share into a verified wallet resident in the US",
+      "outcome": "Error(Contract, #387)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "claim a share into a wallet the issuer never verified",
+      "outcome": "Error(Contract, #321)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "the same wallet claims a second share",
+      "outcome": "Error(Contract, #11)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "return the drop to the sender before it expires",
+      "outcome": "Error(Contract, #4)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "close someone else's group gift to end it early",
+      "outcome": "failed on chain (missing the sender's approval)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "make a 'group' of 1 to dodge the per-gift checks",
+      "outcome": "Error(Contract, #10)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "split 2 USDC among 3 people (under $1 each)",
+      "outcome": "Error(Contract, #11)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "open a second group gift with a link key already in use",
+      "outcome": "Error(Contract, #8)"
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"withdraw\" to take the drops contract's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"upgrade\" to take the drops contract's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Group gifts",
+      "name": "call \"set_admin\" to take the drops contract's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Fee sponsor",
+      "name": "get Ownlet to pay for a group claim into someone else's wallet",
+      "outcome": "HTTP 403: You can only claim into your own account."
     },
     {
       "group": "Sponsor relay",

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { C, NETWORK, STOCKS, contractUrl, short, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
 import { StrKey } from "@stellar/stellar-sdk";
-import { Gift, addr, getGift, giftsOf, i128, isApproved, u32 } from "@/lib/chain";
+import { Drop, Gift, addr, dropsOf, explainDrop, getDrop, getGift, giftsOf, i128, isApproved, u32 } from "@/lib/chain";
+import type { GiftMeta } from "@/lib/giftNames";
 import { TxLink } from "@/components/WalletSteps";
 import { useWallet } from "@/components/WalletProvider";
 import { ChooseWallet, ReadyAccount, Verify, useAction } from "@/components/WalletSteps";
@@ -22,15 +23,38 @@ export default function WalletPage() {
     }).catch(() => {});
   }, []);
 
-  const [names, setNames] = useState<Record<number, string>>({});
+  const [meta, setMeta] = useState<Record<string, GiftMeta>>({});
+  const [drops, setDrops] = useState<Drop[]>([]);
   const load = useCallback(async () => {
     if (!w.id) return setGifts(undefined);
-    const ids = await giftsOf(w.id);
-    const list = await Promise.all(ids.reverse().map((i) => getGift(i)));
-    const { giftName } = await import("@/lib/giftNames");
-    setNames(Object.fromEntries(list.map((g) => [g.id, giftName(g.id) ?? ""])));
+    const [ids, dids] = await Promise.all([giftsOf(w.id), dropsOf(w.id).catch(() => [] as number[])]);
+    const [list, dlist] = await Promise.all([Promise.all(ids.reverse().map((i) => getGift(i))), Promise.all(dids.reverse().map((i) => getDrop(i)))]);
+    const { giftMeta } = await import("@/lib/giftNames");
+    setMeta(Object.fromEntries([...list.map((g) => [String(g.id), giftMeta(g.id)]), ...dlist.map((d) => [`d${d.id}`, giftMeta(`d${d.id}`)])]));
     setGifts(list);
+    setDrops(dlist);
   }, [w.id]);
+  /** The note as this browser knows it: sealed notes are only readable here if this browser sent them. */
+  const noteText = (key: string, onChain: string) => {
+    if (!onChain) return "";
+    if (!onChain.startsWith("s1.")) return ` · “${onChain.slice(0, 40)}”`;
+    const m = meta[key]?.note;
+    return m ? ` · “${m.slice(0, 40)}” (sealed)` : " · sealed note";
+  };
+  async function closeDrop(d: Drop) {
+    await act.run(`close-d${d.id}`, async () => {
+      const { callAsWallet } = await import("@/lib/wallet");
+      try { await callAsWallet(C.drops, "close", [u32(d.id)]); } catch (e) { throw new Error(explainDrop(e)); }
+      await Promise.all([load(), w.refresh()]);
+    });
+  }
+  async function refundDrop(d: Drop) {
+    await act.run(`refund-d${d.id}`, async () => {
+      const { callSponsored } = await import("@/lib/wallet");
+      try { await callSponsored(C.drops, "refund", [u32(d.id)]); } catch (e) { throw new Error(explainDrop(e)); }
+      await Promise.all([load(), w.refresh()]);
+    });
+  }
   useEffect(() => { void load(); }, [load]);
 
   async function cancel(g: Gift) {
@@ -54,7 +78,7 @@ export default function WalletPage() {
       <div className="wrap narrow block-sm">
         <div className="pagehead stack">
           <span className="eyebrow">Wallet</span>
-          <h1>Your wallet<span className="soft">opens with your passkey.</span></h1>
+          <h1>Your wallet<span className="soft">make one or connect yours.</span></h1>
         </div>
         <div className="panel"><ChooseWallet purpose="Make a wallet in this browser, or connect the Stellar wallet you send from or received shares in." /></div>
       </div>
@@ -95,7 +119,34 @@ export default function WalletPage() {
 
       <div className="panel stack">
         <h3>Gifts you sent</h3>
-        {!gifts ? <p className="muted">Loading…</p> : gifts.length === 0 ? (
+        {drops.length ? (
+          <ul className="gifts" aria-label="Group gifts you sent">
+            {drops.map((d) => {
+              const expired = d.status === "Open" && now >= d.expiresAt;
+              const m = meta[`d${d.id}`];
+              return (
+                <li key={`d${d.id}`}>
+                  <div>
+                    <b className="num">{formatShares(d.perClaim)} {tokenLabel(d.token)} each</b> <span className="muted small">group #{d.id}{m?.name ? ` · for ${m.name}` : ""}{noteText(`d${d.id}`, d.note)}</span>
+                    <div className="small muted">
+                      {d.claimed} of {d.slots} claimed · {d.status === "Done" ? `all claimed ${day(d.closedAt)}`
+                        : d.status === "Closed" ? `closed ${day(d.closedAt)}, the rest came back to you`
+                        : d.status === "Refunded" ? `ended ${day(d.closedAt)}, the rest came back to you`
+                        : expired ? `expired ${day(d.expiresAt)}` : `open until ${day(d.expiresAt)}`}
+                    </div>
+                    <div className="slots" style={{ margin: "8px 0 0", maxWidth: 260 }}><span style={{ width: `${(d.claimed / d.slots) * 100}%` }} /></div>
+                  </div>
+                  {d.status === "Open" ? (
+                    expired
+                      ? <button className="btn quiet" disabled={!!act.busy} onClick={() => refundDrop(d)}>{act.busy === `refund-d${d.id}` ? "Returning…" : "Take the rest back"}</button>
+                      : <button className="btn quiet" disabled={!!act.busy} onClick={() => closeDrop(d)}>{act.busy === `close-d${d.id}` ? "Closing…" : "Close"}</button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {!gifts ? <p className="muted">Loading…</p> : gifts.length === 0 && drops.length === 0 ? (
           <p className="muted">None yet. <Link href="/send">Send a stock</Link>.</p>
         ) : (
           <ul className="gifts">
@@ -104,7 +155,7 @@ export default function WalletPage() {
               return (
                 <li key={g.id}>
                   <div>
-                    <b className="num">{formatShares(g.amount)} {tokenLabel(g.token)}</b> <span className="muted small">#{g.id}{names[g.id] ? ` · for ${names[g.id]}` : ""}{g.note ? ` · “${g.note.slice(0, 40)}”` : ""}</span>
+                    <b className="num">{formatShares(g.amount)} {tokenLabel(g.token)}</b> <span className="muted small">#{g.id}{meta[String(g.id)]?.name ? ` · for ${meta[String(g.id)].name}` : ""}{noteText(String(g.id), g.note)}</span>
                     <div className="small muted">
                       {g.status === "Claimed" ? <>Claimed {day(g.closedAt)} by <a className="mono" href={`${NETWORK.explorer}/${g.recipient?.startsWith("C") ? "contract" : "account"}/${g.recipient}`} target="_blank" rel="noreferrer">{short(g.recipient ?? "", 5)}</a>{g.recipient === w.id ? " (you)" : ""}</>
                         : g.status === "Refunded" ? `Returned to you ${day(g.closedAt)}`

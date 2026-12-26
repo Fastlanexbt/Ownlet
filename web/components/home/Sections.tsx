@@ -16,7 +16,7 @@ export function UseCases() {
     {
       img: "/use-milestone.jpg", alt: "A graduate blowing confetti", tag: "Milestones",
       title: "Mark a moment that matters",
-      text: "Graduations, birthdays, a first job. A gift of a real company lasts longer than a card, and it can be part of a share.",
+      text: "Graduations, birthdays, a great year at work. A real company lasts longer than a card. Send one link to the whole team and each person claims their own share.",
       quote: "Congratulations. Your first piece of the market.",
     },
     {

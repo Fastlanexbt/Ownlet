@@ -3,11 +3,13 @@
 // a sender (Nigeria) who pays test USDC for a stock gift, a recipient resident in the US (must be
 // refused on chain) and a recipient in Nigeria (opens the same link from the Open a gift page and
 // claims it). Then the sender buys a stock straight to the Nigerian's address, and tries the same for
-// the US resident (refused, no USDC taken). Records what each step costs and how long it takes.
+// the US resident (refused, no USDC taken), and makes a group gift that the Nigerian claims once, the
+// US resident is refused, and the sender closes. The note is checked sealed on chain and readable with
+// the link. Records what each step costs and how long it takes.
 //   BASE=https://ownlet.vercel.app CHROME=/path/to/chrome node scripts/e2e.mjs
 import { chromium } from "playwright-core";
 import fs from "node:fs";
-import { rpc as R } from "@stellar/stellar-sdk";
+import { Account, Contract, TransactionBuilder, nativeToScVal, rpc as R, scValToNative } from "@stellar/stellar-sdk";
 
 const ROOT = new URL("..", import.meta.url);
 const dep = JSON.parse(fs.readFileSync(new URL("deployments/testnet.json", ROOT), "utf8"));
@@ -21,6 +23,14 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const log = [];
 const say = (s) => { console.log(s); log.push(s); };
 let pass = 0, fail = 0;
+async function view(contract, fn, ...args) {
+  const tx = new TransactionBuilder(new Account(dep.sponsor, "0"), { fee: "100", networkPassphrase: dep.networkPassphrase }).addOperation(new Contract(contract).call(fn, ...args)).setTimeout(30).build();
+  const sim = await rpc.simulateTransaction(tx);
+  if (R.Api.isSimulationError(sim)) throw new Error(sim.error);
+  return scValToNative(sim.result.retval);
+}
+const u32 = (n) => nativeToScVal(n, { type: "u32" });
+const NOTE = "Happy birthday. Your first share.";
 const check = (label, ok, extra = "") => { ok ? pass++ : fail++; say(`[${ok ? "PASS" : "FAILTEST"}] ${label}${extra ? " -> " + extra : ""}`); };
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
@@ -118,7 +128,7 @@ try {
   check("sender received 100 test USDC", await S.page.getByText(/holds\s*\$100\.00/).isVisible());
   await S.page.getByRole("radio", { name: /AAPL/ }).click();
   await S.page.getByRole("textbox", { name: "Amount in dollars", exact: true }).fill("25");
-  await S.page.getByRole("textbox", { name: "Note for them" }).fill("Happy birthday. Your first share.");
+  await S.page.getByRole("textbox", { name: "Note for them" }).fill(NOTE);
   await S.page.waitForTimeout(400);
   const est = await S.page.locator(".sendside .amount").innerText();
   await shot(S, "03-send-form");
@@ -132,11 +142,15 @@ try {
   check("gift link has the key after #", /\/g#[A-Za-z0-9_-]{43}$/.test(link), link.replace(/#.*/, "#…"));
   check("$25 of USDC bought the previewed number of tAAPL shares", bought === est && Number(bought) > 0, `${bought} tAAPL`);
   await shot(S, "04-gift-ready");
+  const giftId = Number((await S.page.locator(".eyebrow", { hasText: "Gift #" }).innerText()).replace(/\D/g, ""));
+  const onChainNote = String((await view(dep.contracts.vault, "get", u32(giftId))).note);
+  check("the note is sealed on chain: ciphertext, not the words", onChainNote.startsWith("s1.") && !onChainNote.includes("birthday"), `gift #${giftId} note on chain: ${onChainNote.slice(0, 24)}…`);
 
   // ---- US recipient: refused by the country rule
   const U = await phone("us-recipient");
   await U.page.goto(link);
   await U.page.getByText("Someone sent you a share").waitFor({ timeout: 60_000 });
+  check("the link opens the sealed note in the recipient's browser", await U.page.getByText(NOTE).isVisible() && await U.page.getByText(/Sealed note, opened with your link/).isVisible());
   await shot(U, "05-open-link");
   await makeWalletAndVerify(U, "Uma", "United States");
   await U.page.getByRole("button", { name: "Claim the share" }).click();
@@ -213,9 +227,45 @@ try {
   await R.page.locator(".gifts li", { hasText: "tTSLA" }).waitFor({ timeout: 30_000 });
   check("recipient wallet shows the tTSLA sent to its address", (await R.page.locator(".gifts li", { hasText: "tTSLA" }).innerText()).includes(sentTsla));
 
+  // ---- group gift: one link for 3 people; one claim per wallet; the country rule on each claim
+  await S.page.goto(BASE + "/send");
+  await S.page.getByRole("radio", { name: /AMZN/ }).click();
+  await S.page.getByRole("textbox", { name: "Amount in dollars", exact: true }).fill("9");
+  await S.page.getByRole("tab", { name: "A group link" }).click();
+  await S.page.getByRole("textbox", { name: "How many people", exact: true }).fill("3");
+  await S.page.getByRole("textbox", { name: "Note for them" }).fill("Thanks for a great year, team.");
+  await S.page.waitForTimeout(400);
+  await shot(S, "12-group-form");
+  const tgd = Date.now();
+  await S.page.getByRole("button", { name: /Pay \$9\.00 and make the group link/ }).click();
+  await S.page.getByText("Your group gift is ready").waitFor({ timeout: 90_000 });
+  timings["sender: pay USDC and create a group link for 3"] = (Date.now() - tgd) / 1000;
+  const groupLink = await S.page.getByLabel("Gift link").inputValue();
+  const per = await S.page.locator(".giftcard .amount").innerText();
+  const dropId = Number((await S.page.locator(".eyebrow", { hasText: "Group gift #" }).innerText()).replace(/\D/g, ""));
+  const drop = await view(dep.contracts.drops, "get", u32(dropId));
+  check("group gift on chain: 3 equal shares, note sealed", Number(drop.slots) === 3 && (Number(drop.per_claim) / 1e7).toFixed(7).replace(/0+$/, "").replace(/\.$/, "") === per.replace(/,/g, "") && String(drop.note).startsWith("s1."), `group #${dropId}: ${per} tAMZN each`);
+  await shot(S, "13-group-ready");
+  await R.page.goto(groupLink);
+  await R.page.getByText("A share for each of you").waitFor({ timeout: 60_000 });
+  await shot(R, "14-group-open");
+  await R.page.getByRole("button", { name: "Claim my share" }).click();
+  await R.page.getByText("Your share is in your wallet").waitFor({ timeout: 90_000 });
+  check("Nigerian claims one share of the group gift", (await view(dep.contracts.drops, "get", u32(dropId))).claimed === 1);
+  await shot(R, "15-group-claimed");
+  await R.page.reload();
+  await R.page.getByText("Your share is in your wallet").waitFor({ timeout: 60_000 });
+  check("the same wallet can't claim a second share (button gone after reload)", !(await R.page.getByRole("button", { name: "Claim my share" }).isVisible()));
+  await U.page.goto(groupLink);
+  await U.page.getByRole("button", { name: "Claim my share" }).click();
+  await U.page.getByText("Refused on chain.").waitFor({ timeout: 90_000 });
+  const uRef = await U.page.getByRole("alert").first().innerText();
+  check("US resident refused on the group claim; the spot stays free", /cannot be held by residents/.test(uRef) && (await view(dep.contracts.drops, "get", u32(dropId))).claimed === 1, uRef.split("\n")[0]);
+  await shot(U, "16-group-refused-us");
+
   check("each new wallet offered its secret key to save right after it was made", S.backedUp && R.backedUp && U.backedUp);
   // ---- every signature went through the signing screen
-  check("every signature was shown and approved on the signing screen", S.signed.length >= 4 && R.signed.some((t) => /Claim gift/.test(t)), `sender: ${S.signed.join(" · ")} | recipient: ${R.signed.join(" · ")}`);
+  check("every signature was shown and approved on the signing screen", S.signed.length >= 5 && R.signed.some((t) => /Claim gift/.test(t)) && R.signed.some((t) => /group gift/.test(t)), `sender: ${S.signed.join(" · ")} | recipient: ${R.signed.join(" · ")}`);
 
   // ---- disconnect from the header, then open the same wallet again
   await S.page.goto(BASE + "/send");
@@ -231,9 +281,16 @@ try {
   // ---- sender wallet
   await S.page.goto(BASE + "/wallet");
   await S.page.getByText(/Claimed/).first().waitFor({ timeout: 30_000 });
-  const claimedLine = await S.page.locator(".gifts li", { hasText: "Claimed" }).first().innerText();
+  const claimedLine = await S.page.locator(".gifts li", { hasText: /Claimed .* by [GC]/ }).first().innerText();
   check("sender's gift list shows who claimed it", /by [GC][A-Z2-7]{4}…[A-Z2-7]{5}/.test(claimedLine), claimedLine.split("\n").pop());
+  const groupRow = S.page.locator(".gifts li", { hasText: `group #${dropId}` });
+  check("sender's list shows the group gift's progress and the sealed note in words", /1 of 3 claimed/.test(await groupRow.innerText()) && /Thanks for a great year/.test(await groupRow.innerText()));
   await shot(S, "09-sender-wallet");
+  await groupRow.getByRole("button", { name: "Close" }).click();
+  await groupRow.getByText(/closed/).waitFor({ timeout: 90_000 });
+  const closed = await view(dep.contracts.drops, "get", u32(dropId));
+  const st = Array.isArray(closed.status) ? closed.status[0] : closed.status;
+  check("sender closes the group gift; the 2 unclaimed shares come back", st === "Closed", `status ${st}`);
 } catch (e) {
   say("ERROR " + (e.stack || e).toString().slice(0, 300));
   for (const p of PHONES) { const errs = await p.page.locator(".err").allInnerTexts().catch(() => []); if (errs.length) say(`   [${p.name} on-screen error] ${errs.join(" | ")}`); await shot(p, `zz-fail-${p.name}`).catch(() => {}); }

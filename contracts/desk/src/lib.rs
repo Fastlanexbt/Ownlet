@@ -8,6 +8,9 @@
 //! * [`Desk::buy_gift`]: the shares go into the Ownlet gift vault behind a one-time link key, with
 //!   the buyer as the gift's sender, so an unclaimed gift goes back to the buyer.
 //! * [`Desk::buy_send`]: the shares go straight to a Stellar address.
+//! * [`Desk::buy_drop`]: the shares are split evenly into a group gift (one link, 2 to 500 people,
+//!   one claim per wallet) in the Ownlet drops contract; any remainder too small to split stays
+//!   with the buyer.
 //!
 //! Every delivery is an ordinary transfer of the regulated stock token, so the issuer's own rules
 //! (verified holder, allowed country) still decide who may receive it. If the rules refuse, the
@@ -47,12 +50,28 @@ pub trait VaultApi {
     ) -> u32;
 }
 
+#[contractclient(name = "DropsClient")]
+pub trait DropsApi {
+    #[allow(clippy::too_many_arguments)]
+    fn create(
+        e: Env,
+        sender: Address,
+        token: Address,
+        per_claim: i128,
+        slots: u32,
+        claim_key: BytesN<32>,
+        expires_at: u64,
+        note: String,
+    ) -> u32;
+}
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Config {
     pub admin: Address,
     pub usdc: Address,
     pub vault: Address,
+    pub drops: Address,
     pub treasury: Address,
     pub quote_key: BytesN<32>,
 }
@@ -63,6 +82,7 @@ pub struct Stats {
     pub purchases: u32,
     pub gifts: u32,
     pub sends: u32,
+    pub drops: u32,
     pub usdc_in: i128,
 }
 
@@ -87,6 +107,7 @@ pub enum Error {
     AlreadyListed = 8,
     TooManyStocks = 9,
     SelfSend = 10,
+    PerPersonTooSmall = 11,
 }
 
 #[contractevent(topics = ["desk", "bought"])]
@@ -101,6 +122,8 @@ pub struct Bought {
     pub price: i128,
     /// Gift id in the vault, when bought as a gift.
     pub gift: Option<u32>,
+    /// Drop id in the drops contract, when bought as a group gift.
+    pub drop: Option<u32>,
     /// Recipient, when sent straight to an address.
     pub to: Option<Address>,
 }
@@ -128,10 +151,11 @@ impl Desk {
         admin: Address,
         usdc: Address,
         vault: Address,
+        drops: Address,
         treasury: Address,
         quote_key: BytesN<32>,
     ) {
-        e.storage().instance().set(&Key::Config, &Config { admin, usdc, vault, treasury, quote_key });
+        e.storage().instance().set(&Key::Config, &Config { admin, usdc, vault, drops, treasury, quote_key });
     }
 
     // ---- admin -------------------------------------------------------------------------------
@@ -218,7 +242,7 @@ impl Desk {
         // and records the buyer as sender, so refunds go back to them.
         let id = VaultClient::new(&e, &c.vault).create(&buyer, &stock, &shares, &claim_key, &expires_at, &note);
         Self::record(&e, |s| s.gifts += 1, usdc);
-        Bought { buyer, stock, usdc, shares, price, gift: Some(id), to: None }.publish(&e);
+        Bought { buyer, stock, usdc, shares, price, gift: Some(id), drop: None, to: None }.publish(&e);
         id
     }
 
@@ -241,8 +265,40 @@ impl Desk {
         let c = cfg(&e);
         let shares = Self::settle(&e, &c, &buyer, &stock, usdc, price, valid_until, &signature, &to);
         Self::record(&e, |s| s.sends += 1, usdc);
-        Bought { buyer, stock, usdc, shares, price, gift: None, to: Some(to) }.publish(&e);
+        Bought { buyer, stock, usdc, shares, price, gift: None, drop: None, to: Some(to) }.publish(&e);
         shares
+    }
+
+    /// Pay `usdc` and split the shares it buys into a group gift for `slots` people (2 to 500),
+    /// each claiming once with the same link. At least 1 USDC per person. Returns the drop id.
+    #[allow(clippy::too_many_arguments)]
+    pub fn buy_drop(
+        e: Env,
+        buyer: Address,
+        stock: Address,
+        usdc: i128,
+        price: i128,
+        valid_until: u64,
+        signature: BytesN<64>,
+        slots: u32,
+        claim_key: BytesN<32>,
+        expires_at: u64,
+        note: String,
+    ) -> u32 {
+        buyer.require_auth();
+        if slots == 0 || usdc < MIN_USDC * slots as i128 {
+            panic_with_error!(&e, Error::PerPersonTooSmall);
+        }
+        let c = cfg(&e);
+        let shares = Self::settle(&e, &c, &buyer, &stock, usdc, price, valid_until, &signature, &buyer);
+        let per = shares / slots as i128;
+        if per <= 0 {
+            panic_with_error!(&e, Error::TooSmall);
+        }
+        let id = DropsClient::new(&e, &c.drops).create(&buyer, &stock, &per, &slots, &claim_key, &expires_at, &note);
+        Self::record(&e, |s| s.drops += 1, usdc);
+        Bought { buyer, stock, usdc, shares, price, gift: None, drop: Some(id), to: None }.publish(&e);
+        id
     }
 }
 

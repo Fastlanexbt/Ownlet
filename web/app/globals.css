@@ -566,3 +566,12 @@ body:has(.notice) .hero { margin-top: -72px; }
   .mobilemenu .btn { margin-top: 14px; }
 }
 @media (min-width: 761px) and (max-width: 1024px) { .mobilemenu .btn { display: none; } .mobilemenu { padding-left: max(20px, calc((100vw - 1180px) / 2 + 20px)); } }
+
+/* ---- group gifts & sealed notes ---- */
+.giftcard .sealed { margin: -4px 0 0; font-size: 12.5px; color: var(--grey); }
+.slots { height: 6px; border-radius: 99px; background: var(--line); margin: 14px 4px 0; overflow: hidden; }
+.slots > span { display: block; height: 100%; background: var(--violet); border-radius: inherit; transition: width .4s ease; }
+.amt.people input { text-align: left; }
+.amt.people span { font-size: 15px; font-weight: 500; opacity: .6; }
+.tabs { flex-wrap: wrap; }
+@media (max-width: 520px) { .tabs[role="tablist"] > button { flex: 1 1 30%; padding-left: 8px; padding-right: 8px; font-size: 13.5px; } }

@@ -4,6 +4,7 @@ import { Figures, useProof } from "@/components/LiveProof";
 
 const ROWS: [string, string, string][] = [
   ["Gift vault", C.vault, "Holds gifts. No admin, no upgrade: nobody can move, freeze or seize a gift."],
+  ["Group gifts", C.drops, "One link for 2 to 500 people; each wallet claims one share, once. No admin, no upgrade: unclaimed shares only go back to the sender."],
   ["Stock desk", C.desk, "Sells listed stocks for USDC at a price the issuer signed in the last 3 minutes, and delivers in the same transaction. Never holds a buyer's USDC."],
   ["USDC", USDC.contract, "Circle's testnet USDC on Stellar (the Stellar Asset Contract for USDC:GBBD…LA5)."],
   ["Identity registry", C.identityRegistry, "Wallet → verified identity, with country of residence."],
@@ -44,6 +45,16 @@ export default function RulesPage() {
           <li>The stock&apos;s own rules check the recipient on that transfer. If they refuse, everything is undone, USDC included.</li>
         </ol>
         <p className="small muted">The issuer can list or delist stocks and rotate the quote key. It cannot move a buyer&apos;s USDC or anyone&apos;s shares through the desk. On mainnet the price would come from a market data provider or an on-chain oracle such as Pyth.</p>
+      </div>
+
+      <div className="panel stack">
+        <h3>Group gifts and sealed notes</h3>
+        <ul style={{ margin: 0, paddingLeft: 20 }} className="stack">
+          <li>A group link holds an even split of the shares for 2 to 500 people. Each wallet can claim once, and the stock&apos;s rules check every person on their own claim: a refused person&apos;s share stays for someone eligible.</li>
+          <li>The sender can close a group gift at any time, and once it expires anyone can return what&apos;s left. Either way, it only goes back to the sender.</li>
+          <li>Notes are sealed in the sender&apos;s browser with a key from the link itself (AES-256-GCM). The chain holds only ciphertext, so only someone holding the link can read the note.</li>
+          <li>Expired gifts are returned every hour by a job that needs no keys, because returning a gift can only ever pay the sender.</li>
+        </ul>
       </div>
 
       <div className="panel stack" style={{ overflowX: "auto" }}>

@@ -4,6 +4,7 @@ extern crate std;
 use super::*;
 use ed25519_dalek::{Signer, SigningKey};
 use ownlet_vault::{Status, Vault, VaultClient as RealVault};
+use ownlet_drops::{Drops, DropsClient as RealDrops, Status as DropStatus};
 use soroban_sdk::{
     contract, contractimpl, contracttype,
     testutils::{Address as _, Ledger},
@@ -55,6 +56,8 @@ struct S {
     desk_id: Address,
     vault: RealVault<'static>,
     vault_id: Address,
+    drops: RealDrops<'static>,
+    drops_id: Address,
     usdc: TokenClient<'static>,
     nvda: GatedClient<'static>,
     nvda_id: Address,
@@ -76,16 +79,17 @@ fn setup() -> S {
     let usdc_id = usdc_sac.address();
     StellarAssetClient::new(&e, &usdc_id).mint(&buyer, &(500 * U));
     let vault_id = e.register(Vault, ());
+    let drops_id = e.register(Drops, ());
     let qk = SigningKey::from_bytes(&[7; 32]);
     let desk_id = e.register(
         Desk,
-        (admin.clone(), usdc_id.clone(), vault_id.clone(), treasury.clone(), BytesN::from_array(&e, &qk.verifying_key().to_bytes())),
+        (admin.clone(), usdc_id.clone(), vault_id.clone(), drops_id.clone(), treasury.clone(), BytesN::from_array(&e, &qk.verifying_key().to_bytes())),
     );
     let nvda_id = e.register(Gated, ());
     let aapl_id = e.register(Gated, ());
     for t in [&nvda_id, &aapl_id] {
         let g = GatedClient::new(&e, t);
-        for who in [&desk_id, &vault_id, &buyer] {
+        for who in [&desk_id, &vault_id, &drops_id, &buyer] {
             g.approve(who);
         }
         g.mint(&desk_id, &(100 * U));
@@ -98,6 +102,8 @@ fn setup() -> S {
         desk_id,
         vault: RealVault::new(&e, &vault_id),
         vault_id,
+        drops: RealDrops::new(&e, &drops_id),
+        drops_id,
         usdc: TokenClient::new(&e, &usdc_id),
         nvda: GatedClient::new(&e, &nvda_id),
         nvda_id,
@@ -209,7 +215,7 @@ fn quote_for_another_desk_is_refused() {
     let s = setup();
     let other_id = s.e.register(
         Desk,
-        (s.admin.clone(), s.usdc.address.clone(), s.vault_id.clone(), s.treasury.clone(), BytesN::from_array(&s.e, &s.qk.verifying_key().to_bytes())),
+        (s.admin.clone(), s.usdc.address.clone(), s.vault_id.clone(), s.drops_id.clone(), s.treasury.clone(), BytesN::from_array(&s.e, &s.qk.verifying_key().to_bytes())),
     );
     let other = DeskClient::new(&s.e, &other_id);
     let until = T0 + 60;
@@ -278,6 +284,41 @@ fn only_admin_lists_and_delisting_stops_sales() {
 
     // Without mocked auth, a stranger cannot list a stock.
     let e2 = Env::default();
-    let id = e2.register(Desk, (Address::generate(&e2), Address::generate(&e2), Address::generate(&e2), Address::generate(&e2), BytesN::from_array(&e2, &[1; 32])));
+    let id = e2.register(Desk, (Address::generate(&e2), Address::generate(&e2), Address::generate(&e2), Address::generate(&e2), Address::generate(&e2), BytesN::from_array(&e2, &[1; 32])));
     assert!(DeskClient::new(&e2, &id).try_list_stock(&Address::generate(&e2)).is_err());
+}
+
+#[test]
+fn buy_drop_splits_shares_evenly_and_keeps_the_remainder_with_the_buyer() {
+    let s = setup();
+    let until = T0 + 60;
+    let sig = sign(&s, &s.qk, &s.desk, &s.nvda_id, PRICE, until);
+    let id = s.desk.buy_drop(&s.buyer, &s.nvda_id, &(30 * U), &PRICE, &until, &sig, &7, &link(&s.e, 5), &(T0 + 86_400), &String::from_str(&s.e, "team"));
+    let shares = 30 * U * U / PRICE; // 2,142,857
+    let per = shares / 7; // 306,122
+    let d = s.drops.get(&id);
+    assert_eq!((d.per_claim, d.slots, d.status, d.sender.clone()), (per, 7, DropStatus::Open, s.buyer.clone()));
+    assert_eq!(s.nvda.balance(&s.drops_id), per * 7);
+    assert_eq!(s.nvda.balance(&s.buyer), shares - per * 7, "the remainder stays with the buyer");
+    assert_eq!(s.usdc.balance(&s.treasury), 30 * U);
+    assert_eq!(s.desk.stats().drops, 1);
+}
+
+#[test]
+fn buy_drop_needs_at_least_one_usdc_per_person() {
+    let s = setup();
+    let until = T0 + 60;
+    let sig = sign(&s, &s.qk, &s.desk, &s.nvda_id, PRICE, until);
+    assert_eq!(s.desk.try_buy_drop(&s.buyer, &s.nvda_id, &(5 * U), &PRICE, &until, &sig, &6, &link(&s.e, 6), &(T0 + 86_400), &String::from_str(&s.e, "")), Err(Ok(err(Error::PerPersonTooSmall))));
+    assert_eq!(s.usdc.balance(&s.buyer), 500 * U, "no USDC moved");
+}
+
+#[test]
+fn buy_drop_bad_group_size_reverts_the_payment() {
+    let s = setup();
+    let until = T0 + 60;
+    let sig = sign(&s, &s.qk, &s.desk, &s.nvda_id, PRICE, until);
+    assert!(s.desk.try_buy_drop(&s.buyer, &s.nvda_id, &(10 * U), &PRICE, &until, &sig, &1, &link(&s.e, 7), &(T0 + 86_400), &String::from_str(&s.e, "")).is_err());
+    assert_eq!(s.usdc.balance(&s.buyer), 500 * U);
+    assert_eq!(s.desk.inventory(&s.nvda_id), 100 * U);
 }

@@ -99,6 +99,57 @@ export async function holdings(who: string): Promise<Record<string, bigint>> {
 export async function claimMessage(id: number, recipient: string): Promise<Uint8Array> {
   return new Uint8Array((await view(C.vault, "claim_message", u32(id), addr(recipient))) as Uint8Array);
 }
+// ---- group gifts (drops) ---------------------------------------------------------------------
+export type DropStatus = "Open" | "Done" | "Closed" | "Refunded";
+export interface Drop {
+  id: number;
+  sender: string;
+  token: string;
+  perClaim: bigint;
+  slots: number;
+  claimed: number;
+  createdAt: number;
+  expiresAt: number;
+  note: string;
+  status: DropStatus;
+  closedAt: number;
+}
+export async function getDrop(id: number): Promise<Drop> {
+  const g = (await view(C.drops, "get", u32(id))) as Record<string, unknown>;
+  return {
+    id,
+    sender: String(g.sender),
+    token: String(g.token),
+    perClaim: BigInt(g.per_claim as bigint),
+    slots: Number(g.slots),
+    claimed: Number(g.claimed),
+    createdAt: Number(g.created_at),
+    expiresAt: Number(g.expires_at),
+    note: String(g.note ?? ""),
+    status: (Array.isArray(g.status) ? g.status[0] : g.status) as DropStatus,
+    closedAt: Number(g.closed_at),
+  };
+}
+export async function dropIdForKey(pub: Uint8Array): Promise<number> {
+  return Number(await view(C.drops, "id_for_key", bytes(pub)));
+}
+export async function dropsOf(sender: string): Promise<number[]> {
+  return ((await view(C.drops, "drops_of", addr(sender))) as number[]).map(Number);
+}
+export async function hasClaimedDrop(id: number, who: string): Promise<boolean> {
+  return Boolean(await view(C.drops, "has_claimed", u32(id), addr(who)));
+}
+export async function dropClaimMessage(id: number, recipient: string): Promise<Uint8Array> {
+  return new Uint8Array((await view(C.drops, "claim_message", u32(id), addr(recipient))) as Uint8Array);
+}
+/** What a link key opens: a one-person gift in the vault, or a group gift in the drops contract. */
+export async function openLinkKey(pub: Uint8Array): Promise<{ kind: "gift"; id: number } | { kind: "drop"; id: number } | null> {
+  const [g, d] = await Promise.allSettled([giftIdForKey(pub), dropIdForKey(pub)]);
+  if (g.status === "fulfilled") return { kind: "gift", id: g.value };
+  if (d.status === "fulfilled") return { kind: "drop", id: d.value };
+  return null;
+}
+
 /** True once the issuer has registered an identity for this account. */
 export async function isApproved(account: string): Promise<boolean> {
   try {
@@ -128,7 +179,7 @@ const KNOWN: Record<string, string> = {
   "Error(Contract, #4)": "This gift has not expired yet.",
   "Error(Contract, #5)": "Enter an amount above zero.",
   "Error(Contract, #6)": "Pick an expiry between 1 hour and 90 days.",
-  "Error(Contract, #7)": "The note is too long (280 characters at most).",
+  "Error(Contract, #7)": "The note is too long.",
   "Error(Contract, #8)": "This link key was already used.",
   "Error(Contract, #9)": "This wallet has reached its gift limit.",
   "Error(Crypto, InvalidInput)": "This link is not valid for this gift.",
@@ -149,8 +200,27 @@ const DESK: Record<string, string> = {
   "Error(Contract, #5)": "Pick an amount between $1 and $1,000.",
   "Error(Contract, #6)": "That amount is too small to buy any of this stock.",
   "Error(Contract, #7)": "The desk has run out of this stock.",
+  "Error(Contract, #11)": "Pick at least $1 for each person in the group.",
   "Error(Crypto, InvalidInput)": "The price quote's signature was refused.",
 };
+/** Messages for the drops contract's own errors. */
+const DROPS: Record<string, string> = {
+  "Error(Contract, #1)": "No group gift found for this link.",
+  "Error(Contract, #2)": "This group gift is finished: every share was claimed, or the sender closed it.",
+  "Error(Contract, #3)": "This group gift has expired. What's left goes back to the sender.",
+  "Error(Contract, #4)": "This group gift has not expired yet.",
+  "Error(Contract, #10)": "A group gift is for 2 to 500 people.",
+  "Error(Contract, #11)": "This wallet already claimed its share of this group gift.",
+  "Error(Crypto, InvalidInput)": "This link is not valid for this group gift.",
+};
+export function explainDrop(e: unknown): string {
+  if (e instanceof ChainError && e.code) {
+    if (/#3\d\d\)/.test(e.code)) return e.message;
+    if (DROPS[e.code]) return DROPS[e.code];
+  }
+  return String((e as Error)?.message ?? e);
+}
+
 /** Turn an error from a desk purchase into a plain message. */
 export function explainDesk(e: unknown): string {
   if (e instanceof ChainError && e.code) {

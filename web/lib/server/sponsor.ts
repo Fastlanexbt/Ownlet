@@ -11,8 +11,8 @@ import { MAX_FEE, sponsorKey } from "./submit";
  * transaction and pays the fee. The sponsor signs only the fee-bump envelope, never an operation or
  * an approval, so it cannot be made to move its own funds. Only these transactions are sponsored:
  *  - adding a USDC trustline (one changeTrust for Circle's USDC)
- *  - buying at the desk (buy_gift, buy_send) with the wallet itself as buyer
- *  - claiming a gift into the wallet itself; cancelling or refunding a gift
+ *  - buying at the desk (buy_gift, buy_send, buy_drop) with the wallet itself as buyer
+ *  - claiming a gift or a group-gift share into the wallet itself; cancelling, closing or refunding
  *  - sending a listed stock the wallet holds
  */
 const USDC_ASSET = new Asset(USDC.asset.split(":")[0], USDC.asset.split(":")[1]);
@@ -39,7 +39,7 @@ export function checkInner(tx: Transaction): string {
   const arg = (i: number) => {
     try { return Address.fromScVal(inv.args[i]).toString(); } catch { throw new Refused("Unexpected arguments."); }
   };
-  if (target === C.desk && (fn === "buy_gift" || fn === "buy_send")) {
+  if (target === C.desk && (fn === "buy_gift" || fn === "buy_send" || fn === "buy_drop")) {
     if (arg(0) !== src) throw new Refused("You can only buy with your own account.");
     if (!stockOf(arg(1))) throw new Refused("That stock is not on sale.");
     return `desk.${fn}`;
@@ -49,6 +49,11 @@ export function checkInner(tx: Transaction): string {
     return "vault.claim";
   }
   if (target === C.vault && (fn === "cancel" || fn === "refund")) return `vault.${fn}`;
+  if (target === C.drops && fn === "claim") {
+    if (arg(1) !== src) throw new Refused("You can only claim into your own account.");
+    return "drops.claim";
+  }
+  if (target === C.drops && (fn === "close" || fn === "refund")) return `drops.${fn}`;
   if (stockOf(target) && fn === "transfer") {
     if (arg(0) !== src) throw new Refused("You can only send your own shares.");
     return "stock.transfer";

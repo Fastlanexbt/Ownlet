@@ -120,6 +120,31 @@ try {
   r = await sponsor(await walletSigns(alice, call(D, "buy_send", sendArgs(bob.publicKey()))));
   check("buying 10 USDC of tMSFT straight to the Nigerian's address works", r.success, r.success ? r.data.kind : r.error, r.data?.hash);
 
+  // ---- a group gift from the wallet: one link, each wallet claims once
+  const DR = dep.contracts.drops;
+  const q4 = (await api("/api/quote", { ticker: "GOOGL" })).data;
+  const gl = Keypair.random();
+  r = await sponsor(await walletSigns(alice, call(D, "buy_drop", [a(alice.publicKey()), a(stock("GOOGL")), i128(6_0000000n), i128(BigInt(q4.price)), u64(q4.validUntil), bytes(Buffer.from(q4.signature, "hex")), u32(3), bytes(gl.rawPublicKey()), u64(Math.floor(Date.now() / 1000) + 86400), nativeToScVal("s1.from-a-stellar-wallet", { type: "string" })])));
+  const dropId = r.success ? Number(await view(DR, "id_for_key", [bytes(gl.rawPublicKey())])) : -1;
+  check("the wallet pays 6 USDC for a tGOOGL group gift for 3, fee by Ownlet", r.success, r.success ? `group gift #${dropId}` : r.error, r.data?.hash);
+  const dropClaim = async (kp) => {
+    const msg = await view(DR, "claim_message", [u32(dropId), a(kp.publicKey())]);
+    return walletSigns(kp, call(DR, "claim", [u32(dropId), a(kp.publicKey()), bytes(gl.sign(Buffer.from(msg)))]));
+  };
+  const bg0 = BigInt(await view(stock("GOOGL"), "balance", [a(bob.publicKey())]));
+  r = await sponsor(await dropClaim(bob));
+  const bg1 = BigInt(await view(stock("GOOGL"), "balance", [a(bob.publicKey())]));
+  check("the Nigerian's own wallet claims one share of the group gift, fee by Ownlet", r.success && bg1 > bg0, r.success ? `${Number(bg1 - bg0) / 1e7} tGOOGL` : r.error, r.data?.hash);
+  err = "";
+  try { await dropClaim(bob); } catch (e) { err = String(e.message).match(/Error\(Contract, #\d+\)/)?.[0] ?? String(e.message).slice(0, 80); }
+  check("the same wallet can't claim a second share", err === "Error(Contract, #11)", err);
+  err = "";
+  try { await dropClaim(carol); } catch (e) { err = String(e.message).match(/Error\(Contract, #\d+\)/)?.[0] ?? String(e.message).slice(0, 80); }
+  check("the US resident's wallet is refused a share by the country rule", err === "Error(Contract, #387)", err);
+  const ax0 = await xlm(alice.publicKey());
+  r = await sponsor(await walletSigns(alice, call(DR, "close", [u32(dropId)])));
+  check("the sender closes the group gift and the 2 unclaimed shares come back, fee by Ownlet", r.success && (await xlm(alice.publicKey())) === ax0, r.success ? r.data.kind : r.error, r.data?.hash);
+
   // ---- verification needs the wallet's own signature
   const eve = Keypair.random();
   await api("/api/activate", { account: eve.publicKey() });

@@ -1,0 +1,19 @@
+name: Return expired gifts
+# Hourly, no secrets: refund is open to anyone on chain and always pays the sender.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refund:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save @stellar/stellar-sdk@17.5.0
+      - run: node scripts/refund-expired.mjs

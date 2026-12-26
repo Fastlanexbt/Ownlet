@@ -17,7 +17,9 @@ const xlm = (v) => `${v.toFixed(3)} XLM`;
 function contracts() {
   const roles = {
     vault: "Ownlet gift vault (this repo). No admin, no upgrade.",
-    desk: "Ownlet stock desk (this repo). Sells listed stocks for USDC at an issuer-signed price; never holds USDC.",
+    desk: "Ownlet stock desk v2 (this repo). Sells listed stocks for USDC at an issuer-signed price, into a gift link, a group link or an address; never holds USDC.",
+    deskV1: "Ownlet stock desk v1, retired: every stock delisted, so it can't sell anything",
+    drops: "Ownlet group gifts (this repo). One link for 2 to 500 people, one claim per wallet. No admin, no upgrade.",
     token: `${dep.token.symbol}, the test stock: OpenZeppelin regulated token (ERC-3643 / SEP-57)`,
     identityRegistry: "Wallet → verified identity + country of residence",
     identityVerifier: "Checks a wallet holds a valid KYC claim from a trusted issuer",
@@ -29,7 +31,7 @@ function contracts() {
   const rows = Object.entries(dep.contracts).filter(([k]) => k !== "token").map(([k, c]) => `| ${roles[k] ?? k} | ${ct(c)} |`).join("\n");
   const stocks = dep.stocks.map((x) => `| \`${x.symbol}\`, test ${x.company} share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | ${ct(x.contract)} |`).join("\n");
   const usdc = `| USDC: Circle's testnet USDC on Stellar (\`${dep.usdc.asset.split(":")[0]}:${dep.usdc.asset.split(":")[1].slice(0, 4)}…${dep.usdc.asset.slice(-4)}\`) | ${ct(dep.usdc.contract)} |`;
-  return `| Contract | Address |\n|---|---|\n${rows}\n${usdc}\n${stocks}\n\nDeployed ${dep.deployedAt.slice(0, 10)} from OpenZeppelin \`stellar-contracts\` @ \`${dep.openzeppelinCommit.slice(0, 7)}\`; vault code hash \`${dep.vaultWasmHash.slice(0, 16)}…\`, desk code hash \`${dep.deskWasmHash.slice(0, 16)}…\` (CI rebuilds both and compares).`;
+  return `| Contract | Address |\n|---|---|\n${rows}\n${usdc}\n${stocks}\n\nDeployed ${dep.deployedAt.slice(0, 10)} from OpenZeppelin \`stellar-contracts\` @ \`${dep.openzeppelinCommit.slice(0, 7)}\`; vault code hash \`${dep.vaultWasmHash.slice(0, 16)}…\`, desk code hash \`${dep.deskWasmHash.slice(0, 16)}…\`, group-gift code hash \`${dep.dropsWasmHash.slice(0, 16)}…\` (CI rebuilds all three and compares).`;
 }
 
 function measured() {
@@ -46,15 +48,17 @@ function measured() {
   return [
     "| What | Measured | Paid by |",
     "|---|---|---|",
-    `| New user: open the link → owns the share (new passkey wallet, verification, claim) | **${openToOwn.toFixed(0)} s** | |`,
+    `| New user: open the link → owns the share (new wallet, verification, claim) | **${openToOwn.toFixed(0)} s** | |`,
     `| Create a wallet (one click: opened on testnet, able to hold USDC) | ${avg(pick(/create (passkey )?wallet/)).toFixed(1)} s, ${xlm(walletCost)} | Ownlet sponsor |`,
     `| Issuer verification (identity, KYC claim, registry: 3 transactions) | ${avg(pick(/verification/)).toFixed(1)} s, ${xlm(verify)} | Issuer |`,
     `| Pay USDC for a stock and lock it in a gift link (one transaction) | ${sec("sender: pay USDC and create gift link")} s, ${xlm(get("desk.buy_gift"))} | Ownlet sponsor |`,
     `| Pay USDC for a stock sent straight to a verified address | ${sec("sender: pay USDC and send to an address")} s, ${xlm(get("desk.buy_send"))} | Ownlet sponsor |`,
+    `| Pay USDC for a stock split into a group link for 3 people (one transaction) | ${sec("sender: pay USDC and create a group link for 3")} s, ${xlm(get("desk.buy_drop"))} | Ownlet sponsor |`,
     `| Claim a gift | ${xlm(get("vault.claim"))} | Ownlet sponsor |`,
+    `| Claim one share of a group gift | ${xlm(get("drops.claim"))} | Ownlet sponsor |`,
     `| **Sponsor cost to onboard a recipient and deliver a gift** | **${xlm(sponsorPerGift)}** | Ownlet sponsor |`,
     "",
-    `Measured by \`npm run e2e\` on ${e2e.ranAt.slice(0, 10)} against ${e2e.site.replace(/^https?:\/\//, "")}: three browsers, each with its own passkey device; ${e2e.passed} of ${e2e.passed + e2e.failed} checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).`,
+    `Measured by \`npm run e2e\` on ${e2e.ranAt.slice(0, 10)} against ${e2e.site.replace(/^https?:\/\//, "")}: three browsers, each making its own wallet; ${e2e.passed} of ${e2e.passed + e2e.failed} checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).`,
   ].join("\n");
 }
 

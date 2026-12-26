@@ -11,12 +11,18 @@ export function who(a: string, me?: string): string {
   if (me && a === me) return "your wallet";
   if (a === C.desk) return "Ownlet stock desk";
   if (a === C.vault) return "Ownlet gift vault";
+  if (a === C.drops) return "Ownlet group gifts";
   if (a === DEPLOYMENT.issuer) return "issuer's treasury";
   if (a === SPONSOR) return "Ownlet fee sponsor";
   const s = stockOf(a);
   if (s) return `${s.symbol} contract`;
   return short(a, 5);
 }
+const noteRow = (v: unknown): [string, string] | undefined => {
+  const t = String(v ?? "");
+  if (!t) return undefined;
+  return t.startsWith("s1.") ? ["Note", "Sealed: only the gift link can read it"] : ["Note", `“${t}”`];
+};
 const usd = (raw: bigint) => formatUsd(Number(raw) / 1e7);
 const when = (t: bigint | number) => new Date(Number(t) * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -72,7 +78,8 @@ export function review(txXdr: string, me: string): Review {
       ];
       if (fn === "buy_gift") {
         more.push(["If unopened", `back to you after ${when(BigInt(n[7] as bigint))}`]);
-        if (n[8]) more.push(["Note", `“${String(n[8])}”`]);
+        const nr = noteRow(n[8]);
+        if (nr) more.push(nr);
       }
       more.push(["Contract", `Ownlet stock desk ${short(C.desk, 5)}, ${fn}`], ...common);
       return {
@@ -81,6 +88,29 @@ export function review(txXdr: string, me: string): Review {
         rows, more,
       };
     }
+    if (target === C.desk && fn === "buy_drop") {
+      const st = s(n[1]);
+      const paid = BigInt(n[2] as bigint), price = BigInt(n[3] as bigint), people = Number(n[6]);
+      const shares = (paid * U) / price;
+      const more: [string, string][] = [
+        ["Each person can claim", `${formatShares(shares / BigInt(people))} ${st?.symbol ?? ""}, once per wallet`],
+        ["Left over", "a remainder too small to split stays in your wallet"],
+        ["USDC goes to", "the issuer's treasury"],
+        ["Price signed until", when(BigInt(n[4] as bigint))],
+        ["If unclaimed", `what's left comes back to you after ${when(BigInt(n[8] as bigint))}`],
+      ];
+      const nr = noteRow(n[9]);
+      if (nr) more.push(nr);
+      more.push(["Contract", `Ownlet stock desk ${short(C.desk, 5)}, buy_drop`], ...common);
+      return {
+        title: `Buy ${st?.company ?? ""} shares as a group gift`,
+        hero: { big: `${usd(paid)} USDC`, small: `split among ${people} people, about ${usd(paid / BigInt(people))} each` },
+        rows: [["Price", `${usd(price)} a share`], ["Goes to", `Group gift for ${people}, behind one link`], fee],
+        more,
+      };
+    }
+    if (target === C.drops && fn === "claim") return { title: `Claim your share of group gift #${n[0]}`, hero: { big: `Group gift #${n[0]}`, small: "one share into this wallet" }, rows: [["Receives", "your wallet"], ["You pay", "Nothing"], fee], more: [["Contract", `Ownlet group gifts ${short(C.drops, 5)}, claim`], ...common] };
+    if (target === C.drops && (fn === "close" || fn === "refund")) return { title: `${fn === "close" ? "Close" : "Return"} group gift #${n[0]}`, rows: [["Effect", "Unclaimed shares go back to the sender"], fee], more: common };
     if (target === C.vault && fn === "claim") return { title: `Claim gift #${n[0]}`, hero: { big: `Gift #${n[0]}`, small: "into this wallet" }, rows: [["Receives", "your wallet"], ["You pay", "Nothing"], fee], more: [["Contract", `Ownlet gift vault ${short(C.vault, 5)}, claim`], ...common] };
     if (target === C.vault && (fn === "cancel" || fn === "refund")) return { title: `${fn === "cancel" ? "Cancel" : "Take back"} gift #${n[0]}`, rows: [["Effect", "Shares go back to the sender"], fee], more: common };
     const st = s(target);
@@ -125,6 +155,10 @@ export async function proofOf(hash: string, me?: string): Promise<Proof> {
       lines.push(`${label}: ${who(String(topics[1]), me)} → ${who(String(topics[2]), me)}`);
     } else if (topics[0] === "gift") {
       lines.push(`Gift #${topics[2]} ${topics[1]} in the vault`);
+    } else if (topics[0] === "drop") {
+      const d = data as { slots?: number; left?: number };
+      const what = topics[1] === "created" ? `opened for ${d?.slots} people` : topics[1] === "claimed" ? `share claimed, ${d?.left} left` : "returned to the sender";
+      lines.push(`Group gift #${topics[2]} ${what}`);
     } else if (topics[0] === "desk" && topics[1] === "bought") {
       const d = data as { price: bigint; shares: bigint; usdc: bigint };
       lines.push(`Desk sale recorded at ${usd(BigInt(d.price))} a share`);

@@ -8,10 +8,12 @@ export interface GiftCardProps {
   state?: { text: string; tone?: "ok" | "refuse" | "plain" | "vi" };
   arrive?: boolean;
   kind?: string;
+  /** The note was sealed with the link key and opened in this browser. */
+  sealed?: boolean;
 }
 
 /** A gift, shown the same way everywhere: amount, the stock, the note, and what happened to it. */
-export function GiftCard({ amount, symbol, note, rows, state, arrive, kind }: GiftCardProps) {
+export function GiftCard({ amount, symbol, note, rows, state, arrive, kind, sealed }: GiftCardProps) {
   const tone = state?.tone === "ok" ? "chip ok" : state?.tone === "refuse" ? "chip no" : state?.tone === "vi" ? "chip vi" : "chip";
   return (
     <article className={`giftcard${arrive ? " arrive" : ""}`} aria-label={`${amount} ${symbol} gift`}>
@@ -26,6 +28,7 @@ export function GiftCard({ amount, symbol, note, rows, state, arrive, kind }: Gi
       <p className="amount">{amount}</p>
       <p className="what">{symbol}</p>
       {note ? <p className="msg">“{note}”</p> : null}
+      {note && sealed ? <p className="sealed">Sealed note, opened with your link. On chain it&apos;s unreadable.</p> : null}
       <dl>
         {rows.map(([k, v]) => (
           <div key={k} style={{ display: "contents" }}>

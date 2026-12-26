@@ -16,3 +16,4 @@ soroban-sdk = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 ed25519-dalek = "2"
 ownlet-vault = { path = "../vault" }
+ownlet-drops = { path = "../drops" }

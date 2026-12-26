@@ -6,14 +6,16 @@ import { C, SMART_ACCOUNT, stockOf } from "../config";
  * What the sponsor relay will pay for, and nothing else:
  *  - deploying a passkey wallet from the OpenZeppelin smart-account code Ownlet accepts
  *  - calls to the Ownlet vault (create, claim, cancel, refund); `create` only for a listed stock
- *  - buying at the Ownlet stock desk (buy_gift, buy_send), paid in the buyer's own USDC
+ *  - buying at the Ownlet stock desk (buy_gift, buy_send, buy_drop), paid in the buyer's own USDC
+ *  - claiming, closing or refunding a group gift in the Ownlet drops contract
  *  - sending a listed stock the wallet already holds to another address
  * Every authorization must come from the caller's own wallet. An entry that would be signed by the
  * sponsor's account (source-account credentials) is refused, so nobody can spend the sponsor's
  * funds or act as the sponsor.
  */
 const VAULT_FNS = new Set(["create", "claim", "cancel", "refund"]);
-const DESK_FNS = new Set(["buy_gift", "buy_send"]);
+const DESK_FNS = new Set(["buy_gift", "buy_send", "buy_drop"]);
+const DROPS_FNS = new Set(["claim", "close", "refund"]);
 const passkey = (a: string, what: string) => {
   if (!StrKey.isValidContract(a)) throw new Refused(`Only passkey wallets can ${what} through the relay.`);
 };
@@ -44,6 +46,10 @@ export function checkHostFunction(func: xdr.HostFunction): string {
       if (stockOf(target) && fn === "transfer") {
         passkey(arg(0), "send shares");
         return "stock.transfer";
+      }
+      if (target === C.drops && DROPS_FNS.has(fn)) {
+        if (fn === "claim") passkey(arg(1), "claim");
+        return `drops.${fn}`;
       }
       if (target !== C.vault || !VAULT_FNS.has(fn)) throw new Refused("The relay only pays for Ownlet gift actions.");
       if (fn === "create") {
