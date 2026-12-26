@@ -28,7 +28,7 @@ async function phone(name) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   // Only for sandboxes whose browser cannot reach Stellar RPC directly: relay those calls via Node.
-  if (process.env.RELAY_RPC_VIA_NODE) await ctx.route(/^https:\/\/(?!ownlet)/, async (route) => {
+  if (process.env.RELAY_RPC_VIA_NODE) await ctx.route(/^https:\/\//, async (route) => {
     const q = route.request();
     if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     try {

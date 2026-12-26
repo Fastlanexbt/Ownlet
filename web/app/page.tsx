@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BLOCKED, C, TOKEN, contractUrl, countryName, formatShares, short } from "@/lib/config";
-import { GiftCard } from "@/components/GiftCard";
+import { BLOCKED, C, TOKEN, contractUrl, countryName, short } from "@/lib/config";
 import { useProof } from "@/components/LiveProof";
+import { PhoneDemo } from "@/components/home/PhoneDemo";
+import { Boundaries, Compare, FAQ, FinalCTA, Journey, Proof, Stack, UseCases } from "@/components/home/Sections";
 
 const PRESETS = [
   { id: "birthday", label: "Birthday", note: "Happy birthday. Your first share." },
@@ -53,6 +54,18 @@ function Composer() {
           <button className="btn" style={{ flex: "0 0 auto" }} onClick={go}>Create gift link</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Trust() {
+  const i = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d8f35c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+  return (
+    <div className="trust" aria-label="Built with">
+      <span>{i("M4 7l8-4 8 4v10l-8 4-8-4z")}Stellar Soroban contracts</span>
+      <span>{i("M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z")}OpenZeppelin regulated tokens</span>
+      <span>{i("M7 11a5 5 0 0 1 10 0v1M12 11v3c0 2-.7 3.9-2 5.5")}Passkey wallets</span>
+      <span>{i("M20 6L9 17l-5-5")}Fees paid by Ownlet</span>
     </div>
   );
 }
@@ -204,39 +217,9 @@ function HowItWorks() {
   );
 }
 
-function Preview() {
-  const p = useProof();
-  const [tab, setTab] = useState<"waiting" | "refused" | "yours">("yours");
-  const g = p?.latest;
-  const amount = g ? formatShares(g.amount) : "1.5";
-  const note = g?.note || "Happy birthday. Your first share.";
-  const sym = `${TOKEN.symbol} shares`;
-  const card =
-    tab === "waiting" ? <GiftCard amount={amount} symbol={sym} note={note} rows={[["Claim by", "within 7 days"], ["If unclaimed", "comes back to the sender"]]} state={{ text: "Waiting for you" }} />
-    : tab === "refused" ? <GiftCard amount={amount} symbol={sym} note={note} rows={[["Claimed by", "a verified US resident"], ["Result", "refused on chain, error #387"], ["The gift", "still waiting in the vault"]]} state={{ text: "Refused by the rules", tone: "refuse" }} />
-    : <GiftCard amount={amount} symbol={sym} note={note} rows={g ? [["From", <span key="f" className="mono">{short(g.sender, 5)}</span>], ["Owner", <span key="o" className="mono">{short(g.recipient ?? "", 5)}</span>], ["Claimed", new Date(g.closedAt * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })]] : [["Owner", "the person who opened the link"]]} state={{ text: g ? `Gift #${g.id}, live` : "Yours", tone: "ok" }} />;
-  return (
-    <section className="wrap block">
-      <div className="center stack">
-        <span className="eyebrow">What they see</span>
-        <h2>One gift,<span className="soft">three ways it can go.</span></h2>
-        <div className="tabs" role="tablist" aria-label="Gift state" style={{ marginTop: 26 }}>
-          <button role="tab" aria-selected={tab === "waiting"} onClick={() => setTab("waiting")}>Waiting</button>
-          <button role="tab" aria-selected={tab === "refused"} onClick={() => setTab("refused")}>Refused by the rules</button>
-          <button role="tab" aria-selected={tab === "yours"} onClick={() => setTab("yours")}>Claimed</button>
-        </div>
-      </div>
-      <div className="glow" style={{ marginTop: 34 }}>
-        <div style={{ maxWidth: 460, margin: "0 auto" }}>{card}</div>
-        {tab === "yours" && g ? <p className="small muted center" style={{ marginTop: 16 }}>The latest real claimed gift, read from the vault.</p> : null}
-      </div>
-    </section>
-  );
-}
-
 function Judges() {
   return (
-    <section className="wrap block" id="judges">
+    <section className="wrap block" id="judges" style={{ paddingTop: 0 }}>
       <div className="center stack">
         <span className="eyebrow">Judges start here</span>
         <h2>Check it in three minutes,<span className="soft">or with one command.</span></h2>
@@ -280,13 +263,29 @@ export default function Home() {
             </div>
           </div>
           <div className="over"><Composer /></div>
+          <Trust />
         </div>
       </section>
       <Stats />
+      <section className="wrap block">
+        <div className="sec-head">
+          <span className="eyebrow">On their phone</span>
+          <h2>What the person you send it to<span className="soft">actually sees.</span></h2>
+          <p className="lede">The real claim flow, step by step. It runs in a phone browser, with no app to install.</p>
+        </div>
+        <PhoneDemo />
+      </section>
+      <UseCases />
       <Problems />
+      <Journey />
       <HowItWorks />
-      <Preview />
+      <Compare />
+      <Proof />
+      <Boundaries />
+      <Stack />
+      <FAQ />
       <Judges />
+      <FinalCTA />
     </>
   );
 }

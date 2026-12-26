@@ -132,4 +132,5 @@ for (const [h, { why, expectOk }] of hashes) {
 }
 
 console.log(`\n${passed} checks passed, ${failed} failed.`);
+fs.writeFileSync(new URL("docs/verify.json", ROOT), JSON.stringify({ ranAt: new Date().toISOString(), passed, failed }, null, 2) + "\n");
 process.exit(failed ? 1 : 0);

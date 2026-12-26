@@ -1,0 +1,149 @@
+{
+  "e2eRanAt": "2026-12-26T00:30:10.541Z",
+  "e2ePassed": 8,
+  "e2eTotal": 8,
+  "openToOwnSeconds": 24.5,
+  "walletSeconds": 4.547666666666667,
+  "verifySeconds": 17.695,
+  "giftSeconds": 4.852,
+  "costWalletXLM": 0.01142,
+  "costGiftXLM": 0.03783,
+  "costClaimXLM": 0.06013,
+  "attacksRefused": 27,
+  "attacksTotal": 27,
+  "attacksRanAt": "2026-12-25T23:49:34.589Z",
+  "attackSamples": [
+    {
+      "group": "Stock rules",
+      "name": "claim to an unverified wallet",
+      "outcome": "Error(Contract, #321)"
+    },
+    {
+      "group": "Stock rules",
+      "name": "claim to a verified wallet resident in the US (blocked country)",
+      "outcome": "Error(Contract, #387)"
+    },
+    {
+      "group": "Vault",
+      "name": "claim with a wrong link key",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Vault",
+      "name": "reuse Bob's claim signature to claim for Mallory",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Vault",
+      "name": "a stranger cancels someone else's gift",
+      "outcome": "failed on chain (missing the sender's approval)"
+    },
+    {
+      "group": "Vault",
+      "name": "refund before expiry",
+      "outcome": "Error(Contract, #4)"
+    },
+    {
+      "group": "Vault",
+      "name": "reuse a link key for a second gift",
+      "outcome": "Error(Contract, #8)"
+    },
+    {
+      "group": "Vault",
+      "name": "gift that expires in a minute (below the 1 hour minimum)",
+      "outcome": "Error(Contract, #6)"
+    },
+    {
+      "group": "Vault",
+      "name": "create a gift from someone else's balance",
+      "outcome": "failed on chain (missing the owner's approval)"
+    },
+    {
+      "group": "Vault",
+      "name": "call \"upgrade\" to seize funds or change the code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Vault",
+      "name": "call \"set_admin\" to seize funds or change the code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Vault",
+      "name": "call \"withdraw\" to seize funds or change the code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Vault",
+      "name": "call \"transfer_admin\" to seize funds or change the code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Vault",
+      "name": "claim the same gift twice",
+      "outcome": "Error(Contract, #2)"
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "move the sponsor's XLM to an attacker",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "gift from the sponsor's own account (source-account approval)",
+      "outcome": "HTTP 403: Only passkey wallets can send through the relay."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "gift of the sponsor's XLM through the vault",
+      "outcome": "HTTP 403: Gifts through the relay are limited to the Ownlet test stock."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "claim into an ordinary account (relay serves passkey wallets only)",
+      "outcome": "HTTP 403: Only passkey wallets can claim through the relay."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "any approval that borrows the sponsor's signature",
+      "outcome": "HTTP 403: Every approval must come from your own wallet."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "deploy arbitrary contract code",
+      "outcome": "HTTP 403: Unsupported action."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "call the stock contract directly",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "hand the sponsor a ready-signed transaction",
+      "outcome": "HTTP 400: Signed transactions are not relayed; send { func, auth }."
+    },
+    {
+      "group": "Issuer API",
+      "name": "verify an ordinary account (not a passkey wallet)",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can be verified here."
+    },
+    {
+      "group": "Issuer API",
+      "name": "verify an arbitrary contract",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can be verified here."
+    },
+    {
+      "group": "Issuer API",
+      "name": "declare a country that is not on the list",
+      "outcome": "HTTP 400: Pick a country from the list."
+    },
+    {
+      "group": "Issuer API",
+      "name": "take test shares into an ordinary account",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test shares."
+    }
+  ],
+  "verifyPassed": 42,
+  "verifyFailed": 0
+}
