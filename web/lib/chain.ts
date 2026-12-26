@@ -11,6 +11,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { Buffer } from "buffer";
 import { C, NETWORK, SPONSOR } from "./config";
+import { whenFree } from "./busy";
 
 export const rpc = new R.Server(NETWORK.rpcUrl);
 
@@ -41,7 +42,7 @@ export async function view(contract: string, fn: string, ...args: xdr.ScVal[]): 
     .addOperation(new Contract(contract).call(fn, ...args))
     .setTimeout(30)
     .build();
-  const sim = await rpc.simulateTransaction(tx);
+  const sim = await whenFree(() => rpc.simulateTransaction(tx));
   if (R.Api.isSimulationError(sim)) throw new ChainError(sim.error);
   return sim.result ? scValToNative(sim.result.retval) : undefined;
 }

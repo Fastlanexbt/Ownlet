@@ -32,14 +32,24 @@ const addr = (a) => new Address(a).toScVal();
 const bytes = (b) => xdr.ScVal.scvBytes(Buffer.from(b));
 const str = (s) => nativeToScVal(s, { type: "string" });
 
-async function simulate(source, contract, fn, args) {
+// The public testnet RPC sometimes answers "preflight queue full" when busy. Wait and try again.
+const busy = (e) => /queue full|retry later|503|429/i.test(String(e?.message ?? e ?? ""));
+async function patient(f) {
+  for (let i = 0; ; i++) {
+    try { const r = await f(); if (i < 6 && r && busy(r.error)) throw r.error; return r; }
+    catch (e) { if (i >= 6 || !busy(e)) throw e; await new Promise((ok) => setTimeout(ok, 2000 * (i + 1))); }
+  }
+}
+async function simulate(...a) { return patient(() => simulateOnce(...a)); }
+async function send(...a) { return patient(() => sendOnce(...a)); }
+async function simulateOnce(source, contract, fn, args) {
   const tx = new TransactionBuilder(new Account(source, "0"), { fee: "100", networkPassphrase: PASS })
     .addOperation(new Contract(contract).call(fn, ...args)).setTimeout(30).build();
   const s = await rpc.simulateTransaction(tx);
   if (R.Api.isSimulationError(s)) return { error: s.error };
   return { value: s.result ? scValToNative(s.result.retval) : undefined };
 }
-async function send(kp, contract, fn, args) {
+async function sendOnce(kp, contract, fn, args) {
   const acct = await rpc.getAccount(kp.publicKey());
   const tx = new TransactionBuilder(acct, { fee: "1000000", networkPassphrase: PASS })
     .addOperation(new Contract(contract).call(fn, ...args)).setTimeout(60).build();

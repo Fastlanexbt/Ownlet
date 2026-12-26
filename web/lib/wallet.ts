@@ -1,6 +1,7 @@
 "use client";
 // Passkey wallet (OpenZeppelin smart account via Smart Account Kit). Fees go through /api/relay.
 import { Buffer } from "buffer";
+import { whenFree } from "./busy";
 import { SmartAccountKit, IndexedDBStorage } from "smart-account-kit";
 import { Account, Contract, TransactionBuilder, rpc as R, xdr } from "@stellar/stellar-sdk";
 import { NETWORK, SMART_ACCOUNT, SPONSOR } from "./config";
@@ -58,7 +59,7 @@ export async function callAsWallet(contract: string, fn: string, args: xdr.ScVal
     .addOperation(op)
     .setTimeout(60)
     .build();
-  const sim = await rpc.simulateTransaction(tx);
+  const sim = await whenFree(() => rpc.simulateTransaction(tx));
   if (R.Api.isSimulationError(sim)) throw new ChainError(sim.error);
   const latest = (await rpc.getLatestLedger()).sequence;
   const auth: string[] = [];

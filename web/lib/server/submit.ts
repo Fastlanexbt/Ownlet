@@ -2,6 +2,7 @@ import "server-only";
 import { Keypair, Operation, TransactionBuilder, rpc as R, scValToNative, xdr, Transaction } from "@stellar/stellar-sdk";
 import { NETWORK } from "../config";
 import { rpc, ChainError } from "../chain";
+import { whenFree } from "../busy";
 
 /** A server setting with stray spaces or line breaks (common when pasting into a host's form) removed. */
 export function env(name: string): string | undefined {
@@ -47,7 +48,7 @@ export async function submit(
         .build();
       let tx: Transaction;
       try {
-        tx = (await rpc.prepareTransaction(raw)) as Transaction;
+        tx = (await whenFree(() => rpc.prepareTransaction(raw))) as Transaction;
       } catch (e) {
         throw new ChainError(String((e as Error).message ?? e));
       }
