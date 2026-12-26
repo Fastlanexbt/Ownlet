@@ -3,8 +3,14 @@ import { Keypair, Operation, TransactionBuilder, rpc as R, scValToNative, xdr, T
 import { NETWORK } from "../config";
 import { rpc, ChainError } from "../chain";
 
+/** A server setting with stray spaces or line breaks (common when pasting into a host's form) removed. */
+export function env(name: string): string | undefined {
+  const v = process.env[name]?.trim();
+  return v ? v : undefined;
+}
+
 function key(name: string): Keypair {
-  const v = process.env[name];
+  const v = env(name);
   if (!v) throw new Error(`${name} is not set`);
   return Keypair.fromSecret(v);
 }

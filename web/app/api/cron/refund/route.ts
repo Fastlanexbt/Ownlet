@@ -3,14 +3,14 @@
 import { C } from "@/lib/config";
 import { getGift, giftCount, u32 } from "@/lib/chain";
 import { Operation } from "@stellar/stellar-sdk";
-import { sponsorKey, submit } from "@/lib/server/submit";
+import { env, sponsorKey, submit } from "@/lib/server/submit";
 import { fail, json } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = env("CRON_SECRET");
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return fail("Unauthorized", 401);
   const now = Math.floor(Date.now() / 1000);
   const n = await giftCount();

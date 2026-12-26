@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { Address, Operation, hash, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { C, NETWORK, SMART_ACCOUNT, isBlocked } from "../config";
 import { addr, bytes, isApproved, rpc, u32 } from "../chain";
-import { issuerKey, submit } from "./submit";
+import { env, issuerKey, submit } from "./submit";
 
 /**
  * Message an identity claim is signed over, byte for byte as OpenZeppelin's `rwa-sign-claim`
@@ -78,7 +78,7 @@ export async function approve(account: string, country: number): Promise<Approva
   }));
   txs.push(dep.hash);
   const identity = String(dep.ret);
-  const secret = process.env.CLAIM_SIGNING_KEY;
+  const secret = env("CLAIM_SIGNING_KEY");
   if (!secret) throw new Error("CLAIM_SIGNING_KEY is not set");
   const { data, sigData } = signClaim(secret, C.claimIssuer, identity);
   const add = await submit(issuer, Operation.invokeContractFunction({
@@ -111,8 +111,8 @@ let cachedWasm: string | undefined;
 /** Wasm hash of the identity contract, read from the vault's own identity on chain. */
 async function identityWasmHash(): Promise<string> {
   if (cachedWasm) return cachedWasm;
-  const env = process.env.IDENTITY_WASM_HASH;
-  if (env) return (cachedWasm = env);
+  const preset = env("IDENTITY_WASM_HASH");
+  if (preset) return (cachedWasm = preset);
   const idOfVault = await (await import("../chain")).view(C.identityRegistry, "stored_identity", addr(C.vault));
   const h = await wasmHashOf(String(idOfVault));
   if (!h) throw new Error("Could not read the identity contract code.");
