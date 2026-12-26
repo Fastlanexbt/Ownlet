@@ -29,6 +29,18 @@ Each browser profile is a separate person: a private window, another browser, or
 - **The stocks are test assets.** Eight of them (`tNVDA`, `tAAPL`, `tTSLA`, `tMSFT`, `tAMZN`, `tGOOGL`, `tMETA`, `tNFLX`), each issued with the same OpenZeppelin regulated-token contracts a real issuer would use, and it has no value. Real tokenized US stocks are not on Stellar yet: [DTCC expects DTC-tokenized assets on Stellar in the first half of 2027](https://www.dtcc.com/news/2026/may/27/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy). Ownlet works with any token built on this standard (ERC-3643 / SEP-57); pointing it at a real issuer's token is a configuration change.
 - **Verification is a demo.** On testnet you declare your country and the issuer service registers it: an identity contract, a KYC claim signed by the issuer's key, and a registry entry with your country. In production, that step is where a KYC provider's result goes. Everything after it (the checks on every transfer) is the production path.
 
+## Tested with a real wallet
+
+On 26 Dec 2026 a person ran the connect-a-wallet path with the **Varial (Freighter) browser extension** on testnet, against the live site: connect, activate, add USDC, sign the ownership proof, take test USDC, and pay **$100 USDC for tAAPL as a gift link (gift #55)**, approving each step in Varial. The wallet's XLM is exactly what friendbot gave it, 10,000.0000000, because every fee went to Ownlet's sponsor:
+
+| Step | Transaction | Fee paid by |
+|---|---|---|
+| Add USDC | [`42b3d5f7…`](https://stellar.expert/explorer/testnet/tx/42b3d5f73989c720bfa1ed10feafc63c33f6e25cbe1094d4f8f09be5d6337539) | Ownlet sponsor (fee-bump) |
+| Test USDC sent | [`f9062029…`](https://stellar.expert/explorer/testnet/tx/f906202933cb44d30cd63c4cafe0e1803951cd1562ce5c34faab929df6ba39a8) | Ownlet sponsor |
+| $100 USDC → 0.2892932 tAAPL into gift #55 | [`2c3bb429…`](https://stellar.expert/explorer/testnet/tx/2c3bb429cf1869b5ba22bb99f017b2fea0baee47b6898e10312c6929e34484a7) | Ownlet sponsor (fee-bump, 0.0565 XLM) |
+
+Varial's confirm screen shows the fee written inside the transaction (about 0.065 XLM); the fee-bump pays it, and the app says so next to the button.
+
 ## The problem
 
 **A tokenized stock can't legally go to everyone.** Today's tokenized US stocks are geo-restricted: [Kraken's xStocks are not available in the United States, Canada, the UK or Australia](https://support.kraken.com/gb/articles/xstocks-availability). A gift link that ignored those rules would be a compliance problem for the issuer and a dead end for the recipient. Ownlet doesn't decide who may receive a share: **the stock's own contracts decide**, on the transfer out of the vault. If the recipient isn't allowed, the claim is undone and the gift keeps waiting.

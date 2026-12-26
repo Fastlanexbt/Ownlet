@@ -160,7 +160,7 @@ export function ReadyAccount({ needUsdc = true }: { needUsdc?: boolean }) {
   if (needUsdc && !w.account.usdcTrust)
     return (
       <div className="stack">
-        <p>Let this wallet hold USDC. Your wallet asks you to approve adding Circle&apos;s USDC; Ownlet pays the fee.</p>
+        <p>Let this wallet hold USDC. Your wallet asks you to approve adding Circle&apos;s USDC. It may show a fee: Ownlet pays it, so your XLM doesn&apos;t move.</p>
         <button className="btn" disabled={!!busy} onClick={() => run("Approve in your wallet…", async () => {
           const { addUsdcTrustline } = await import("@/lib/wallet");
           await addUsdcTrustline(w.id!);

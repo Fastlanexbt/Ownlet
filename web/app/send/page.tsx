@@ -250,7 +250,7 @@ export default function SendPage() {
                 <button className="btn full big" disabled={!canPay || !!pay.busy} onClick={buy}>
                   {pay.busy ?? (mode === "link" ? `Pay ${units ? formatUsd(units) : ""} and make the link` : `Pay ${units ? formatUsd(units) : ""} and send`)}
                 </button>
-                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. {w.kind === "stellar" ? "You approve once in your wallet; t" : w.kind === "local" ? "T" : "You approve once with your passkey; t"}he price is fixed for 3 minutes, and Ownlet pays the network fee.</p>
+                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. {w.kind === "stellar" ? "You approve once in your wallet; t" : w.kind === "local" ? "T" : "You approve once with your passkey; t"}he price is fixed for 3 minutes, and Ownlet pays the network fee.{w.kind === "stellar" ? " Your wallet may show a fee on its confirm screen: Ownlet pays it with a fee-bump, so your XLM doesn't move." : ""}</p>
                 {pay.error ? <p className="err" role="alert">{pay.error}</p> : null}
               </div>
             ) : null}
