@@ -124,14 +124,14 @@ export function ChooseWallet({ purpose }: { purpose: string; lead?: string }) {
       <p>{purpose}</p>
       <div className="walletpick">
         <button className="btn lime big" disabled={!!busy} onClick={() => run("create", () => w.createLocal(setLabel))}>
-          {busy === "create" ? label ?? "Creating your wallet…" : "Create a wallet"}
+          {busy === "create" ? label ?? "Creating your wallet…" : w.localAddress ? `Open my wallet ${short(w.localAddress, 4)}` : "Create a wallet"}
         </button>
         <button className="btn big" disabled={!!busy} onClick={() => run("connect", () => w.connectStellar())}>
           {busy === "connect" ? "Opening your wallet…" : "Connect a Stellar wallet"}
         </button>
       </div>
       <p className="hint">
-        <b>Create a wallet</b> makes a Stellar wallet in this browser in a few seconds: no app, no passkey, nothing to write down.
+        {w.localAddress ? <><b>Open my wallet</b> uses the wallet already kept in this browser.</> : <><b>Create a wallet</b> makes a Stellar wallet in this browser in a few seconds: no app, no passkey. You can save its key right after.</>}
         {" "}<b>Connect</b> works with Freighter (now Varial), xBull, LOBSTR, Albedo, Hana and more, set to Testnet. Ownlet pays every network fee.
       </p>
       {error ? <p className="err" role="alert">{error}</p> : null}

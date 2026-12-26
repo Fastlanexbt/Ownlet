@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { C, NETWORK, STOCKS, contractUrl, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
+import { C, NETWORK, STOCKS, contractUrl, short, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
 import { StrKey } from "@stellar/stellar-sdk";
 import { Gift, addr, getGift, giftsOf, i128, isApproved, u32 } from "@/lib/chain";
 import { TxLink } from "@/components/WalletSteps";
@@ -22,10 +22,14 @@ export default function WalletPage() {
     }).catch(() => {});
   }, []);
 
+  const [names, setNames] = useState<Record<number, string>>({});
   const load = useCallback(async () => {
     if (!w.id) return setGifts(undefined);
     const ids = await giftsOf(w.id);
-    setGifts((await Promise.all(ids.reverse().map((i) => getGift(i)))));
+    const list = await Promise.all(ids.reverse().map((i) => getGift(i)));
+    const { giftName } = await import("@/lib/giftNames");
+    setNames(Object.fromEntries(list.map((g) => [g.id, giftName(g.id) ?? ""])));
+    setGifts(list);
   }, [w.id]);
   useEffect(() => { void load(); }, [load]);
 
@@ -100,9 +104,9 @@ export default function WalletPage() {
               return (
                 <li key={g.id}>
                   <div>
-                    <b className="num">{formatShares(g.amount)} {tokenLabel(g.token)}</b> <span className="muted small">#{g.id}{g.note ? ` · “${g.note.slice(0, 40)}”` : ""}</span>
+                    <b className="num">{formatShares(g.amount)} {tokenLabel(g.token)}</b> <span className="muted small">#{g.id}{names[g.id] ? ` · for ${names[g.id]}` : ""}{g.note ? ` · “${g.note.slice(0, 40)}”` : ""}</span>
                     <div className="small muted">
-                      {g.status === "Claimed" ? `Claimed ${day(g.closedAt)}`
+                      {g.status === "Claimed" ? <>Claimed {day(g.closedAt)} by <a className="mono" href={`${NETWORK.explorer}/${g.recipient?.startsWith("C") ? "contract" : "account"}/${g.recipient}`} target="_blank" rel="noreferrer">{short(g.recipient ?? "", 5)}</a>{g.recipient === w.id ? " (you)" : ""}</>
                         : g.status === "Refunded" ? `Returned to you ${day(g.closedAt)}`
                         : g.status === "Cancelled" ? `Cancelled ${day(g.closedAt)}`
                         : expired ? `Expired ${day(g.expiresAt)}` : `Waiting until ${day(g.expiresAt)}`}
@@ -184,6 +188,23 @@ function BackupKey() {
       <div className="row" style={{ flexWrap: "wrap" }}>
         <button className="btn quiet" onClick={async () => { const { localSecret } = await import("@/lib/localWallet"); setShown(shown ? undefined : localSecret()); }}>{shown ? "Hide the key" : "Show the secret key"}</button>
         {shown ? <button className="btn quiet" onClick={() => navigator.clipboard.writeText(shown)}>Copy it</button> : null}
+      </div>
+      <DeleteLocal />
+    </div>
+  );
+}
+
+/** Remove the browser wallet's key for good, after a clear warning. */
+function DeleteLocal() {
+  const w = useWallet();
+  const [ask, setAsk] = useState(false);
+  if (!ask) return <button className="linkish small" style={{ color: "var(--refuse)" }} onClick={() => setAsk(true)}>Delete this wallet from this browser</button>;
+  return (
+    <div className="note refused stack" role="alert">
+      <p><b>Delete the wallet from this browser?</b> Without its secret key saved elsewhere, its USDC and shares can&apos;t be reached again by anyone.</p>
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <button className="btn quiet" onClick={() => setAsk(false)}>Keep it</button>
+        <button className="btn" style={{ background: "var(--refuse)" }} onClick={() => w.deleteLocal()}>Delete it</button>
       </div>
     </div>
   );

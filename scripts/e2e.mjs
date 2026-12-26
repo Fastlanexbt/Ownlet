@@ -61,6 +61,16 @@ async function phone(name) {
       try {
         await sheet.waitFor({ timeout: 0 });
         const title = (await sheet.locator("h2").innerText().catch(() => "")).trim();
+        if (title === "Save your wallet") {
+          await sheet.getByRole("button", { name: "Show the secret key" }).click();
+          const key = (await sheet.locator(".backupkey").innerText()).trim();
+          p.backedUp = /^S[A-Z2-7]{55}$/.test(key);
+          say(`   ${name}: save-your-wallet screen showed a ${p.backedUp ? "valid" : "MISSING"} secret key -> saved, Done`);
+          await sheet.getByRole("checkbox").check();
+          await sheet.getByRole("button", { name: "Done" }).click();
+          await sheet.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+          continue;
+        }
         const rows = await sheet.locator("dt").allInnerTexts().catch(() => []);
         p.signed.push(title);
         say(`   ${name}: signing screen "${title}" (${rows.join(", ")}) -> Sign`);
@@ -173,7 +183,7 @@ try {
   await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(uAddr);
   await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });
   // Read the sender's USDC straight from the chain, before and after the refused purchase.
-  const senderAddr = await S.page.evaluate(() => { try { return JSON.parse(localStorage.getItem("ownlet.wallet") || "{}").secret || ""; } catch { return ""; } });
+  const senderAddr = await S.page.evaluate(() => { try { return JSON.parse(localStorage.getItem("ownlet.local") || "{}").secret || ""; } catch { return ""; } });
   const { Keypair } = await import("@stellar/stellar-sdk");
   const sAddr = senderAddr ? Keypair.fromSecret(senderAddr).publicKey() : "";
   const chainUsdc = async () => {
@@ -203,13 +213,26 @@ try {
   await R.page.locator(".gifts li", { hasText: "tTSLA" }).waitFor({ timeout: 30_000 });
   check("recipient wallet shows the tTSLA sent to its address", (await R.page.locator(".gifts li", { hasText: "tTSLA" }).innerText()).includes(sentTsla));
 
+  check("each new wallet offered its secret key to save right after it was made", S.backedUp && R.backedUp && U.backedUp);
   // ---- every signature went through the signing screen
   check("every signature was shown and approved on the signing screen", S.signed.length >= 4 && R.signed.some((t) => /Claim gift/.test(t)), `sender: ${S.signed.join(" · ")} | recipient: ${R.signed.join(" · ")}`);
+
+  // ---- disconnect from the header, then open the same wallet again
+  await S.page.goto(BASE + "/send");
+  await S.page.locator(".walletbtn").click();
+  await S.page.getByRole("menuitem", { name: /Disconnect/ }).click();
+  const reopen = S.page.getByRole("button", { name: /Open my wallet/ });
+  await reopen.waitFor({ timeout: 30_000 });
+  await reopen.click();
+  await S.page.locator(".walletbtn .mono").waitFor({ timeout: 60_000 });
+  const back = await S.page.locator(".walletbtn .mono").innerText();
+  check("disconnect keeps the wallet; 'Open my wallet' brings back the same address", sAddr.startsWith(back.split("…")[0]) && sAddr.endsWith(back.split("…")[1] ?? ""), `${back} = ${sAddr.slice(0, 4)}…${sAddr.slice(-4)}`);
 
   // ---- sender wallet
   await S.page.goto(BASE + "/wallet");
   await S.page.getByText(/Claimed/).first().waitFor({ timeout: 30_000 });
-  check("sender sees the gift as claimed", true);
+  const claimedLine = await S.page.locator(".gifts li", { hasText: "Claimed" }).first().innerText();
+  check("sender's gift list shows who claimed it", /by [GC][A-Z2-7]{4}…[A-Z2-7]{5}/.test(claimedLine), claimedLine.split("\n").pop());
   await shot(S, "09-sender-wallet");
 } catch (e) {
   say("ERROR " + (e.stack || e).toString().slice(0, 300));

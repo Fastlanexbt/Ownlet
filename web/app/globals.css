@@ -61,7 +61,7 @@ h1 .soft, h2 .soft { color: var(--grey); display: block; }
 .navlinks a { text-decoration: none; color: var(--ink); opacity: .85; }
 .navlinks a[aria-current="page"], .navlinks a:hover { opacity: 1; text-decoration: underline; text-decoration-thickness: 1.5px; }
 .navcta { display: flex; gap: 8px; }
-@media (max-width: 760px) { .navlinks { display: none; } .navcta .pill.soft { display: none; } }
+@media (max-width: 760px) { .navlinks { display: none; } }
 
 /* buttons */
 .pill, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 15px/1 var(--sans); letter-spacing: -0.01em;
@@ -219,7 +219,9 @@ table.plain th { font-weight: 500; color: var(--grey); font-size: 13.5px; }
 .panel img + .tx, .panel .tx { display: block; }
 html, body { overflow-x: clip; }
 @media (max-width: 760px) {
-  .navcta .pill:not(:last-child) { display: none; }
+  .navcta > .pill:not(:last-child):not(.walletbtn) { display: none; }
+  .navcta .pill { padding: 0 14px; font-size: 14px; }
+  .walletpop { position: fixed; left: 12px; right: 12px; top: 72px; width: auto; }
   .topbar .pill { padding: 11px 16px; min-height: 42px; font-size: 14.5px; }
   .composer-foot { flex-direction: column; align-items: stretch !important; }
   .composer-foot .btn { width: 100%; }
@@ -495,3 +497,14 @@ body:has(.notice) .hero { margin-top: -72px; }
 .proofrows > div:first-child { border-top: 0; }
 .proofrows dt { color: var(--grey); flex: none; }
 .proofrows dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.backupkey { display: block; width: 100%; word-break: break-all; background: #1d1d1d; border: 1px solid #2a2a2a; border-radius: 12px; padding: 12px; font-size: 13px; color: var(--lime); text-align: left; }
+.backupcheck { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 13.5px; color: #cfcfca; width: 100%; }
+.backupcheck input { width: 18px; height: 18px; margin-top: 2px; accent-color: #d8f35c; flex: none; }
+.walletmenu { position: relative; }
+.walletbtn { gap: 8px; }
+.walletbtn .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fbf6a; box-shadow: 0 0 0 3px rgba(63,191,106,.2); }
+.walletpop { position: absolute; right: 0; top: calc(100% + 8px); width: 300px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.15); display: grid; gap: 8px; z-index: 40; }
+.walletpopbtns { display: grid; gap: 2px; margin-top: 4px; }
+.walletpopbtns > * { text-align: left; background: none; border: 0; padding: 9px 10px; border-radius: 10px; font: 500 14px/1.3 var(--sans); color: var(--ink); cursor: pointer; text-decoration: none; }
+.walletpopbtns > *:hover { background: var(--field); }
+.walletpopbtns .danger { color: var(--refuse); }

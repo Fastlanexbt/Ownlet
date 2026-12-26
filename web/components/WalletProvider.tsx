@@ -19,8 +19,16 @@ interface WalletState {
   /** For a Stellar wallet: is the account active on testnet, and can it hold USDC. */
   account: { exists: boolean; usdcTrust: boolean };
   connectStellar: () => Promise<string | undefined>;
-  /** Make a Stellar wallet in this browser, activate it on testnet and let it hold USDC. */
+  /** Make a Stellar wallet in this browser (or reopen the one it has), activate it, let it hold USDC. */
   createLocal: (onStep?: (s: string) => void) => Promise<string>;
+  /** Address of the wallet kept in this browser, even when another wallet is in use. */
+  localAddress?: string;
+  /** True right after a new browser wallet is made, until its key is saved or put off. */
+  backupDue: boolean;
+  closeBackup: (saved: boolean) => void;
+  showBackup: () => void;
+  /** Remove the browser wallet's key from this browser for good. */
+  deleteLocal: () => Promise<void>;
   create: (label: string) => Promise<string>;
   signIn: () => Promise<string | undefined>;
   signOut: () => Promise<void>;
@@ -38,6 +46,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [usdc, setUsdc] = useState(0n);
   const [holdings, setHoldings] = useState<Record<string, bigint>>({});
   const [account, setAccount] = useState(READY);
+  const [localAddress, setLocalAddress] = useState<string>();
+  const [backupDue, setBackupDue] = useState(false);
 
   const load = useCallback(async (w?: string) => {
     if (!w) { setApproved(false); setUsdc(0n); setHoldings({}); setAccount(READY); return; }
@@ -64,8 +74,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     let live = true;
     (async () => {
       const { savedStellar } = await import("@/lib/stellarWallet");
-      const { savedLocal } = await import("@/lib/localWallet");
+      const { savedLocal, storedLocal } = await import("@/lib/localWallet");
       const loc = savedLocal();
+      if (live) setLocalAddress(storedLocal()?.publicKey());
       const s = savedStellar();
       if (loc) {
         if (live) await use(loc.publicKey(), "local");
@@ -96,18 +107,25 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       return a;
     },
     createLocal: async (onStep) => {
-      const { createLocal } = await import("@/lib/localWallet");
+      const { createLocal, isSaved } = await import("@/lib/localWallet");
       const { addUsdcTrustline, setStellarWallet } = await import("@/lib/wallet");
-      const kp = createLocal();
+      const { kp, fresh } = createLocal();
       const a = kp.publicKey();
+      setLocalAddress(a);
       setStellarWallet(a, true);
       try {
-        onStep?.("Opening your wallet on testnet…");
-        const r = await fetch("/api/activate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: a }) });
-        const j = await r.json().catch(() => ({}));
-        if (!j.success) throw new Error(j.error || "Could not open the wallet on testnet. Try again.");
-        onStep?.("Sign to let it hold USDC…");
-        await addUsdcTrustline(a);
+        const acc = await classicAccount(a).catch(() => ({ exists: false, usdcTrust: false }));
+        if (!acc.exists) {
+          onStep?.("Opening your wallet on testnet…");
+          const r = await fetch("/api/activate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: a }) });
+          const j = await r.json().catch(() => ({}));
+          if (!j.success) throw new Error(j.error || "Could not open the wallet on testnet. Try again.");
+        }
+        if (!acc.usdcTrust) {
+          onStep?.("Sign to let it hold USDC…");
+          await addUsdcTrustline(a);
+        }
+        if (fresh || !isSaved()) setBackupDue(true);
       } finally {
         // Show the wallet only now, set up or not; a step left undone is offered again.
         await use(a, "local");
@@ -128,8 +146,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     },
     signOut: async () => {
       if (kind === "local") {
-        const { forgetLocal } = await import("@/lib/localWallet");
-        forgetLocal();
+        // The key stays in this browser; the person can open this wallet again.
+        const { deactivateLocal } = await import("@/lib/localWallet");
+        deactivateLocal();
       } else if (kind === "stellar") {
         const { disconnectStellar } = await import("@/lib/stellarWallet");
         await disconnectStellar();
@@ -140,6 +159,19 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       await use(undefined, undefined);
     },
     refresh: () => load(id),
+    localAddress,
+    backupDue,
+    closeBackup: (saved) => {
+      if (saved) import("@/lib/localWallet").then(({ markSaved }) => markSaved());
+      setBackupDue(false);
+    },
+    showBackup: () => setBackupDue(true),
+    deleteLocal: async () => {
+      const { deleteLocal } = await import("@/lib/localWallet");
+      deleteLocal();
+      setLocalAddress(undefined);
+      if (kind === "local") await use(undefined, undefined);
+    },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

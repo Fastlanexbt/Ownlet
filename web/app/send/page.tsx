@@ -16,7 +16,7 @@ const U = 10_000_000n;
 interface Priced extends Stock { price?: number; changePct?: number | null }
 interface Prices { source: string; asOf: number; live: boolean; stocks: Priced[] }
 type Made =
-  | { kind: "link"; link: string; id: number; hash: string; shares: bigint; stock: Stock; note: string; expires: number; usd: number; from: string }
+  | { kind: "link"; link: string; id: number; hash: string; shares: bigint; stock: Stock; note: string; expires: number; usd: number; from: string; forName: string }
   | { kind: "address"; to: string; hash: string; shares: bigint; stock: Stock; usd: number; from: string };
 
 /** Dollars typed by the sender -> USDC base units (7 decimals), or null if not a valid amount. */
@@ -38,6 +38,7 @@ export default function SendPage() {
   const [to, setTo] = useState("");
   const [toState, setToState] = useState<"idle" | "checking" | "ok" | "unverified" | "invalid" | "self">("idle");
   const [note, setNote] = useState("");
+  const [forName, setForName] = useState("");
   const [days, setDays] = useState(7);
   const [made, setMade] = useState<Made>();
   const [qr, setQr] = useState<string>();
@@ -121,7 +122,8 @@ export default function SendPage() {
           const expires = Math.floor(Date.now() / 1000) + days * 86400;
           const r = await callAsWallet(C.desk, "buy_gift", [...head, bytes(key.pub), u64(expires), str(note.trim())]);
           const id = await giftIdForKey(key.pub);
-          setMade({ kind: "link", link: `${location.origin}/g#${encodeLink(key.secret)}`, id, hash: r.hash, shares, stock, note: note.trim(), expires, usd, from: w.id! });
+          (await import("@/lib/giftNames")).setGiftName(id, forName);
+          setMade({ kind: "link", link: `${location.origin}/g#${encodeLink(key.secret)}`, id, hash: r.hash, shares, stock, note: note.trim(), expires, usd, from: w.id!, forName: forName.trim() });
         } else {
           const r = await callAsWallet(C.desk, "buy_send", [...head, addr(to.trim())]);
           setMade({ kind: "address", to: to.trim(), hash: r.hash, shares, stock, usd, from: w.id! });
@@ -190,7 +192,10 @@ export default function SendPage() {
               <button role="tab" aria-selected={mode === "address"} onClick={() => setMode("address")}>A Stellar address</button>
             </div>
             {mode === "link" ? (
-              <p className="hint">You get a link to send by message, email or QR code. They open it, make a passkey wallet, and the share is theirs. Whoever holds the link can open it, so send it to them alone.</p>
+              <div className="stack" style={{ gap: 8 }}>
+              <input aria-label="Who it's for" placeholder="Who it's for, e.g. Mum (optional, only you see this)" value={forName} maxLength={60} onChange={(e) => setForName(e.target.value)} />
+              <p className="hint">You get a link to send by message, email or QR code. They open it, make a passkey wallet, and the share is theirs. Whoever holds the link can open it, so send it to them alone. Once they claim it, your gift list shows the wallet it went to.</p>
+              </div>
             ) : (
               <div className="stack" style={{ gap: 8 }}>
                 <input aria-label="Stellar address" className="mono" placeholder="G… or C… address" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} autoComplete="off" />
@@ -287,7 +292,7 @@ function Done({ made, qr, copied, onCopy, onAgain }: { made: Made; qr?: string; 
         note={made.kind === "link" && made.note ? made.note : undefined}
         state={made.kind === "link" ? { text: "Waiting for them", tone: "vi" } : { text: "Delivered", tone: "ok" }}
         rows={made.kind === "link"
-          ? [["Bought at", `${formatUsd(made.usd)} a share`], ["They can open it until", new Date(made.expires * 1000).toLocaleDateString(undefined, { dateStyle: "long" })], ["If unopened", "comes back to you"]]
+          ? [...(made.forName ? [["For", made.forName] as [string, string]] : []), ["Bought at", `${formatUsd(made.usd)} a share`], ["They can open it until", new Date(made.expires * 1000).toLocaleDateString(undefined, { dateStyle: "long" })], ["If unopened", "comes back to you"]]
           : [["Bought at", `${formatUsd(made.usd)} a share`], ["Sent to", short(made.to, 6)], ["Network fee", "paid by Ownlet"]]}
       />
       {made.kind === "link" ? (
@@ -295,6 +300,7 @@ function Done({ made, qr, copied, onCopy, onAgain }: { made: Made; qr?: string; 
           <h3>The gift link</h3>
           <p className="muted small">Anyone with the link can open the gift, so send it only to them. The part after the # is the key, and browsers never send it to a server.</p>
           <input readOnly value={made.link} onFocus={(e) => e.target.select()} aria-label="Gift link" className="mono" />
+          <p className="small muted">Once someone opens it, <a href="/wallet">your gift list</a> shows the wallet it went to.</p>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <button className="btn lime" onClick={() => onCopy(made.link)}>{copied ? "Copied" : "Copy link"}</button>
             {typeof navigator !== "undefined" && "share" in navigator ? (

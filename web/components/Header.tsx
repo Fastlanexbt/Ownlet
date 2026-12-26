@@ -3,11 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brand } from "./Logo";
+import { WalletMenu } from "./WalletMenu";
 
 const NAV = [
   { href: "/send", label: "Send" },
   { href: "/open", label: "Open a gift" },
-  { href: "/wallet", label: "Wallet" },
+  { href: "/wallet", label: "Your gifts" },
   { href: "/rules", label: "Rules" },
   { href: "/#how", label: "How it works" },
 ];
@@ -33,7 +34,7 @@ export function Header() {
           ))}
         </nav>
         <div className="navcta">
-          <Link href="/open" className={`pill ${clear ? "glass" : "soft"}`}>Open a gift</Link>
+          <WalletMenu clear={clear} />
           <Link href="/send" className={`pill ${clear ? "lime" : "ink"}`}>Send a stock</Link>
         </div>
       </div>

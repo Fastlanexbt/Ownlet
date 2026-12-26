@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WalletProvider } from "@/components/WalletProvider";
 import { SignSheet } from "@/components/SignSheet";
+import { BackupSheet } from "@/components/BackupSheet";
 
 export const metadata: Metadata = {
   title: "Ownlet: gift a stock with a link",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <Footer />
           <SignSheet />
+          <BackupSheet />
         </WalletProvider>
       </body>
     </html>
