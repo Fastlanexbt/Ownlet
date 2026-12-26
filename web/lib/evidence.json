@@ -1,17 +1,17 @@
 {
-  "e2eRanAt": "2026-12-26T08:38:14.119Z",
+  "e2eRanAt": "2026-12-26T09:06:29.393Z",
   "e2ePassed": 14,
   "e2eTotal": 14,
-  "openToOwnSeconds": 24.2,
-  "walletSeconds": 4.854,
-  "verifySeconds": 17.358999999999998,
-  "giftSeconds": 3.884,
+  "openToOwnSeconds": 24.5,
+  "walletSeconds": 4.853000000000001,
+  "verifySeconds": 17.313499999999998,
+  "giftSeconds": 3.874,
   "costWalletXLM": 0.01142,
-  "costGiftXLM": 0.08144,
+  "costGiftXLM": 0.07671,
   "costClaimXLM": 0.06013,
   "attacksRefused": 47,
   "attacksTotal": 47,
-  "attacksRanAt": "2026-12-26T08:40:42.964Z",
+  "attacksRanAt": "2026-12-26T09:03:56.928Z",
   "attackSamples": [
     {
       "group": "Stock rules",
@@ -136,7 +136,7 @@
     {
       "group": "Stock desk",
       "name": "spend someone else's USDC",
-      "outcome": "Error(Contract, #321)"
+      "outcome": "failed on chain (missing the owner's approval)"
     },
     {
       "group": "Stock desk",
@@ -244,6 +244,6 @@
       "outcome": "HTTP 400: That stock is not on sale."
     }
   ],
-  "verifyPassed": 63,
+  "verifyPassed": 64,
   "verifyFailed": 0
 }
