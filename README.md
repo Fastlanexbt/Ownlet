@@ -80,19 +80,19 @@ A public **probe gift** (its link key is published in [deployments/testnet.json]
 | What | Measured | Paid by |
 |---|---|---|
 | New user: open the link → owns the share (new passkey wallet, verification, claim) | **25 s** | |
-| Create a passkey wallet | 4.5 s, 0.011 XLM | Ownlet sponsor |
-| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.7 s, 0.015 XLM | Issuer |
+| Create a passkey wallet | 3.8 s, 0.011 XLM | Ownlet sponsor |
+| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.3 s, 0.015 XLM | Issuer |
 | Create a gift link (lock shares in the vault) | 4.9 s, 0.038 XLM | Ownlet sponsor |
 | Claim a gift | 0.060 XLM | Ownlet sponsor |
 | **Sponsor cost to onboard a recipient and deliver a gift** | **0.072 XLM** | Ownlet sponsor |
 
-Measured by `npm run e2e` on 2026-12-26 against localhost:3000: three browsers, each with its own passkey device; 8 of 8 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
+Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each with its own passkey device; 8 of 8 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
 <!-- measured:end -->
 
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**27 of 27 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([e424a3e7…](https://stellar.expert/explorer/testnet/tx/e424a3e7a181b833245c684be4999a22b090d537695c08290e5bea55bc089285)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([34d3e834…](https://stellar.expert/explorer/testnet/tx/34d3e834988c562523aae5a5fb5eedbbdfb75b940cfbfe5620c6ac95025e35d4)).
+**27 of 27 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([6faa8cac…](https://stellar.expert/explorer/testnet/tx/6faa8cac461f11318108c585a8801e66fe4061d2ae513a0bea059823638ce8fe)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([34d3e834…](https://stellar.expert/explorer/testnet/tx/34d3e834988c562523aae5a5fb5eedbbdfb75b940cfbfe5620c6ac95025e35d4)).
 
 | Target | Attack | Result |
 |---|---|---|
@@ -100,11 +100,11 @@ Measured by `npm run e2e` on 2026-12-26 against localhost:3000: three browsers, 
 | Stock rules | claim to a verified wallet resident in the US (blocked country) | refused: Error(Contract, #387) |
 | Vault | claim with a wrong link key | refused: Error(Crypto, InvalidInput) |
 | Vault | reuse Bob's claim signature to claim for Mallory | refused: Error(Crypto, InvalidInput) |
-| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [82952516…](https://stellar.expert/explorer/testnet/tx/829525163e20a3f7d9eecac16ef5ea8018e22b88a93c151c7a08e6f8bac4a43f) |
+| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [c8ee18a6…](https://stellar.expert/explorer/testnet/tx/c8ee18a69744ee1a64ed0831135c6c430821a01d4a6a5264ba4679a43f7495b8) |
 | Vault | refund before expiry | refused: Error(Contract, #4) |
 | Vault | reuse a link key for a second gift | refused: Error(Contract, #8) |
 | Vault | gift that expires in a minute (below the 1 hour minimum) | refused: Error(Contract, #6) |
-| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [d1af1c82…](https://stellar.expert/explorer/testnet/tx/d1af1c82fc32ad2857fb1e909ccccf09e5b27c6f576e0c98343c0127a4ed7712) |
+| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [7ca8a431…](https://stellar.expert/explorer/testnet/tx/7ca8a43190c65f5edb7a1e438c7bb3f08e866dc7b334ec8ba9e746ba30d8aa47) |
 | Vault | call "upgrade" to seize funds or change the code | refused: no such function |
 | Vault | call "set_admin" to seize funds or change the code | refused: no such function |
 | Vault | call "withdraw" to seize funds or change the code | refused: no such function |
@@ -124,7 +124,7 @@ Measured by `npm run e2e` on 2026-12-26 against localhost:3000: three browsers, 
 | Issuer API | take test shares into an ordinary account | refused: HTTP 400, Only Ownlet passkey wallets can get test shares. |
 | Passkey wallet | another wallet's passkey signs a claim into your wallet (submitted on chain) | refused: failed on chain [b55d859e…](https://stellar.expert/explorer/testnet/tx/b55d859e47c486373e92278ec63ed2565287c0faa9908a36856eb629866c61f7) |
 
-Run on 2026-12-25 by `npm run attacks` and `npm run attack:passkey` ([docs/attacks.md](docs/attacks.md), [docs/passkey-attack.txt](docs/passkey-attack.txt)). Neither needs secrets.
+Run on 2026-12-26 by `npm run attacks` and `npm run attack:passkey` ([docs/attacks.md](docs/attacks.md), [docs/passkey-attack.txt](docs/passkey-attack.txt)). Neither needs secrets.
 <!-- attacks:end -->
 
 The contract's own tests cover the same ground offline: 13 tests in [contracts/vault/src/test.rs](contracts/vault/src/test.rs), including a stand-in regulated token that refuses unapproved recipients, expiry and refund rules, replayed signatures across gifts and vaults, and that gift records outlive a 90-day gift. Security notes: [docs/security.md](docs/security.md).

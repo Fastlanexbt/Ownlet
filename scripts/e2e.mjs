@@ -77,7 +77,7 @@ try {
   await S.page.getByText("gifts created").waitFor();
   await S.page.waitForTimeout(2500);
   await shot(S, "01-landing");
-  check("landing renders with live vault figures", await S.page.getByText("Judges start here").isVisible());
+  check("landing renders with live vault figures", await S.page.locator("#judges").getByText("Judges start here").isVisible());
 
   // ---- sender
   await S.page.goto(BASE + "/send");

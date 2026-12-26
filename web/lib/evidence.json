@@ -1,17 +1,17 @@
 {
-  "e2eRanAt": "2026-12-26T00:30:10.541Z",
+  "e2eRanAt": "2026-12-26T07:55:30.958Z",
   "e2ePassed": 8,
   "e2eTotal": 8,
   "openToOwnSeconds": 24.5,
-  "walletSeconds": 4.547666666666667,
-  "verifySeconds": 17.695,
-  "giftSeconds": 4.852,
+  "walletSeconds": 3.839,
+  "verifySeconds": 17.297,
+  "giftSeconds": 4.862,
   "costWalletXLM": 0.01142,
   "costGiftXLM": 0.03783,
   "costClaimXLM": 0.06013,
   "attacksRefused": 27,
   "attacksTotal": 27,
-  "attacksRanAt": "2026-12-25T23:49:34.589Z",
+  "attacksRanAt": "2026-12-26T07:53:27.786Z",
   "attackSamples": [
     {
       "group": "Stock rules",

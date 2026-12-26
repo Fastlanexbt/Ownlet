@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-25T23:49:34.589Z",
-  "site": "http://localhost:3000",
+  "ranAt": "2026-12-26T07:53:27.786Z",
+  "site": "https://ownlet.vercel.app",
   "vault": "CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK",
   "refused": 26,
   "total": 26,
@@ -51,7 +51,7 @@
       "name": "a stranger cancels someone else's gift",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the sender's approval)",
-      "evidence": "829525163e20a3f7d9eecac16ef5ea8018e22b88a93c151c7a08e6f8bac4a43f",
+      "evidence": "c8ee18a69744ee1a64ed0831135c6c430821a01d4a6a5264ba4679a43f7495b8",
       "ok": true
     },
     {
@@ -83,7 +83,7 @@
       "name": "create a gift from someone else's balance",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "d1af1c82fc32ad2857fb1e909ccccf09e5b27c6f576e0c98343c0127a4ed7712",
+      "evidence": "7ca8a43190c65f5edb7a1e438c7bb3f08e866dc7b334ec8ba9e746ba30d8aa47",
       "ok": true
     },
     {
@@ -123,7 +123,7 @@
       "name": "control: Bob claims with the right link key",
       "expected": "allowed",
       "outcome": "claimed",
-      "evidence": "e424a3e7a181b833245c684be4999a22b090d537695c08290e5bea55bc089285",
+      "evidence": "6faa8cac461f11318108c585a8801e66fe4061d2ae513a0bea059823638ce8fe",
       "ok": true,
       "control": true
     },
