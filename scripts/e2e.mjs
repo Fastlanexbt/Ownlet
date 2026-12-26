@@ -155,15 +155,22 @@ try {
   await S.page.getByRole("tab", { name: "A Stellar address" }).click();
   await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(uAddr);
   await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });
-  const usdcBefore = await S.page.locator("text=/holds\\s*\\$[0-9.]+/").innerText();
+  // Read the sender's USDC straight from the chain, before and after the refused purchase.
+  const senderAddr = await S.page.evaluate(() => { try { return JSON.parse(localStorage.getItem("ownlet.wallet") || "{}").secret || ""; } catch { return ""; } });
+  const { Keypair } = await import("@stellar/stellar-sdk");
+  const sAddr = senderAddr ? Keypair.fromSecret(senderAddr).publicKey() : "";
+  const chainUsdc = async () => {
+    const r = await fetch(`https://horizon-testnet.stellar.org/accounts/${sAddr}`).then((x) => x.json());
+    return r.balances?.find((b) => b.asset_code === "USDC")?.balance;
+  };
+  const usdcBefore = await chainUsdc();
   await S.page.getByRole("button", { name: /Pay \$10\.00 and send/ }).click();
   await S.page.locator(".err").waitFor({ timeout: 90_000 });
   const usErr = await S.page.locator(".err").innerText();
   await S.page.waitForTimeout(1500);
-  const usdcAfter = await S.page.locator("text=/holds\\s*\\$[0-9.]+/").innerText();
+  const usdcAfter = await chainUsdc();
   check("buying for a US-verified address is refused on chain", /cannot be held by residents/.test(usErr), usErr);
-  const amt = (t) => t.match(/holds\s*(\$[0-9.,]+)/)?.[1];
-  check("no USDC moved when the rule refused", !!amt(usdcBefore) && amt(usdcBefore) === amt(usdcAfter), usdcAfter.replace(/.*holds\s*/, "").split(" ")[0]);
+  check("no USDC moved when the rule refused (read from the chain)", !!usdcBefore && usdcBefore === usdcAfter, `${usdcBefore} → ${usdcAfter} USDC`);
   await shot(S, "10-address-refused-us");
   await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(rAddr);
   await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });
