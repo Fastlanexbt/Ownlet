@@ -102,11 +102,11 @@ A public **probe gift** (its link key is published in [deployments/testnet.json]
 <!-- measured:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
 | What | Measured | Paid by |
 |---|---|---|
-| New user: open the link → owns the share (new passkey wallet, verification, claim) | **29 s** | |
-| Create a wallet (one click: opened on testnet, able to hold USDC) | 8.4 s, 0.000 XLM | Ownlet sponsor |
+| New user: open the link → owns the share (new passkey wallet, verification, claim) | **30 s** | |
+| Create a wallet (one click: opened on testnet, able to hold USDC) | 8.2 s, 0.000 XLM | Ownlet sponsor |
 | Issuer verification (identity, KYC claim, registry: 3 transactions) | 18.7 s, 0.015 XLM | Issuer |
 | Pay USDC for a stock and lock it in a gift link (one transaction) | 4.4 s, 0.057 XLM | Ownlet sponsor |
-| Pay USDC for a stock sent straight to a verified address | 3.8 s, 0.004 XLM | Ownlet sponsor |
+| Pay USDC for a stock sent straight to a verified address | 7.4 s, 0.004 XLM | Ownlet sponsor |
 | Claim a gift | 0.040 XLM | Ownlet sponsor |
 | **Sponsor cost to onboard a recipient and deliver a gift** | **0.040 XLM** | Ownlet sponsor |
 
