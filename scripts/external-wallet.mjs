@@ -55,11 +55,19 @@ async function walletSigns(kp, op) {
 const sponsor = (signed) => api("/api/sponsor", { xdr: signed });
 const call = (c, fn, args) => new Contract(c).call(fn, ...args);
 
+/** The free, never-submitted signature that proves the wallet is yours. */
+async function proof(kp, country, source = kp.publicKey()) {
+  // Never submitted, so the sequence number doesn't matter.
+  const t = new TransactionBuilder(new Account(source, "1"), { fee: "100", networkPassphrase: PASS }).addOperation(Operation.manageData({ name: "ownlet verify", value: `country ${country}` })).setTimeout(300).build();
+  t.sign(kp);
+  return t.toXDR();
+}
+
 async function newWallet(label, country) {
   const kp = Keypair.random();
   let r = await api("/api/activate", { account: kp.publicKey() });
   if (!r.success) throw new Error(`${label}: activate ${r.error}`);
-  r = await api("/api/approve", { account: kp.publicKey(), country });
+  r = await api("/api/approve", { account: kp.publicKey(), country, proof: await proof(kp, country) });
   if (!r.success) throw new Error(`${label}: verify ${r.error}`);
   return kp;
 }
@@ -111,6 +119,18 @@ try {
   check("buying for the US resident's address is refused before anything is signed", err === "Error(Contract, #387)", err);
   r = await sponsor(await walletSigns(alice, call(D, "buy_send", sendArgs(bob.publicKey()))));
   check("buying 10 USDC of tMSFT straight to the Nigerian's address works", r.success, r.success ? r.data.kind : r.error, r.data?.hash);
+
+  // ---- verification needs the wallet's own signature
+  const eve = Keypair.random();
+  await api("/api/activate", { account: eve.publicKey() });
+  let v = await api("/api/approve", { account: eve.publicKey(), country: 566 });
+  check("verify a wallet without its signature: refused", !v.success, v.error);
+  v = await api("/api/approve", { account: eve.publicKey(), country: 566, proof: await proof(Keypair.random(), 566, eve.publicKey()) });
+  check("verify a wallet with someone else's signature: refused", !v.success, v.error);
+  v = await api("/api/approve", { account: eve.publicKey(), country: 566, proof: await proof(alice, 566) });
+  check("verify a wallet with a proof made by another wallet: refused", !v.success, v.error);
+  v = await api("/api/approve", { account: eve.publicKey(), country: 566, proof: await proof(eve, 840) });
+  check("verify as Nigeria with the wallet's proof for the US: refused", !v.success, v.error);
 
   // ---- what the sponsor refuses
   const mal = Keypair.random();

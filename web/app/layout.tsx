@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WalletProvider } from "@/components/WalletProvider";
+import { SignSheet } from "@/components/SignSheet";
 
 export const metadata: Metadata = {
   title: "Ownlet: gift a stock with a link",
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main>{children}</main>
           <Footer />
+          <SignSheet />
         </WalletProvider>
       </body>
     </html>

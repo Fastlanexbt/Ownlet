@@ -5,8 +5,9 @@ import { C, formatShares, short } from "@/lib/config";
 import { stockOf, tokenLabel } from "@/lib/config";
 import { ChainError, Gift, addr, bytes, claimMessage, getGift, giftIdForKey, u32 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
-import { ChooseWallet, ReadyAccount, Step, TxLink, Verify, WalletBar, useAction } from "@/components/WalletSteps";
+import { ChooseWallet, ReadyAccount, Step, Verify, WalletBar, useAction } from "@/components/WalletSteps";
 import { GiftCard } from "@/components/GiftCard";
+import { TxProof } from "@/components/TxProof";
 
 type Load = { state: "loading" } | { state: "bad" } | { state: "ok"; gift: Gift; secret: Uint8Array };
 
@@ -108,7 +109,8 @@ export default function GiftPage() {
           {mine ? (
             <>
               <p className="lede">It sits in your {w.kind === "local" ? "new wallet in this browser" : w.kind === "stellar" ? "own Stellar wallet" : "passkey wallet"}. You paid no fee.</p>
-              {claimed ? <p className="note okline">From opening the link to owning the share: <b className="num">{claimed.seconds} s</b>. <TxLink hash={claimed.hash} label="Delivered" /></p> : null}
+              {claimed ? <p className="note okline">From opening the link to owning the share: <b className="num">{claimed.seconds} s</b>.</p> : null}
+              {claimed ? <TxProof hash={claimed.hash} me={w.id} title="Proof, read back from Stellar" /> : null}
               <div className="row" style={{ flexWrap: "wrap", maxWidth: 440 }}>
                 <Link href="/wallet" className="btn">See your wallet</Link>
                 <Link href="/send" className="btn quiet">Send a stock to someone</Link>

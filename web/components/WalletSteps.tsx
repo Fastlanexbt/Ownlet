@@ -56,7 +56,12 @@ export function Verify({ onDone, intro }: { onDone?: (a: Approved) => void; intr
   const [txs, setTxs] = useState<string[]>([]);
   async function go() {
     await run("Verifying with the issuer…", async () => {
-      const r = await fetch("/api/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: w.id, country }) });
+      let proof: string | undefined;
+      if (w.kind !== "passkey") {
+        const { proveOwnership } = await import("@/lib/wallet");
+        proof = await proveOwnership(w.id!, country);
+      }
+      const r = await fetch("/api/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: w.id, country, proof }) });
       const j = await r.json();
       if (!j.success) throw new Error(j.error);
       setTxs(j.data.txs ?? []);
@@ -81,6 +86,7 @@ export function Verify({ onDone, intro }: { onDone?: (a: Approved) => void; intr
         ) : null}
       </div>
       <button className="btn" disabled={!!busy || !w.id} onClick={go}>{busy ?? "Verify"}</button>
+      {w.kind !== "passkey" ? <p className="hint">Your wallet first signs a free message proving it&apos;s yours. It is never sent to the network.</p> : null}
       <p className="hint">Demo verification: on testnet you declare your country and the issuer service registers it. In production a KYC provider would confirm it.</p>
       {txs.length ? <p className="tx">Registered on chain: {txs.map((h, i) => <a key={h} href={txUrl(h)} target="_blank" rel="noreferrer">{i ? ", " : ""}{short(h, 6)}</a>)}</p> : null}
       {error ? <p className="err" role="alert">{error}</p> : null}

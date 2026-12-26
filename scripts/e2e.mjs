@@ -53,7 +53,24 @@ async function phone(name) {
     if (u.endsWith("/api/faucet")) sponsored.push({ phone: name, payer: "sponsor", kind: "sponsor: send test USDC", hash: j.data.hash });
   });
   page.on("console", (m) => { if (m.type() === "error") say(`   [${name} console] ${m.text().slice(0, 300)}`); });
-  const p = { ctx, page, name }; PHONES.push(p); return p;
+  const p = { ctx, page, name, signed: [] }; PHONES.push(p);
+  // The browser wallet stops at a signing screen for every signature. Read it, record it, tap Sign.
+  (async () => {
+    for (;;) {
+      const sheet = page.getByRole("dialog");
+      try {
+        await sheet.waitFor({ timeout: 0 });
+        const title = (await sheet.locator("h2").innerText().catch(() => "")).trim();
+        const rows = await sheet.locator("dt").allInnerTexts().catch(() => []);
+        p.signed.push(title);
+        say(`   ${name}: signing screen "${title}" (${rows.join(", ")}) -> Sign`);
+        if (!p.firstSheet) { p.firstSheet = true; await page.screenshot({ path: `${SHOTS}/${name}-sign-${p.signed.length}.png` }).catch(() => {}); }
+        await sheet.getByRole("button", { name: "Sign", exact: true }).click();
+        await sheet.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+      } catch { return; }
+    }
+  })();
+  return p;
 }
 const shot = (p, n) => p.page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
 
@@ -185,6 +202,9 @@ try {
   await R.page.reload();
   await R.page.locator(".gifts li", { hasText: "tTSLA" }).waitFor({ timeout: 30_000 });
   check("recipient wallet shows the tTSLA sent to its address", (await R.page.locator(".gifts li", { hasText: "tTSLA" }).innerText()).includes(sentTsla));
+
+  // ---- every signature went through the signing screen
+  check("every signature was shown and approved on the signing screen", S.signed.length >= 4 && R.signed.some((t) => /Claim gift/.test(t)), `sender: ${S.signed.join(" · ")} | recipient: ${R.signed.join(" · ")}`);
 
   // ---- sender wallet
   await S.page.goto(BASE + "/wallet");

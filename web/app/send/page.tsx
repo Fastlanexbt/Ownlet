@@ -5,8 +5,9 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { C, FAUCET_USDC, MAX_USDC, MIN_USDC, STOCKS, formatShares, formatUsd, short, type Stock } from "@/lib/config";
 import { addr, bytes, explainDesk, giftIdForKey, i128, isApproved, str, u64 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
-import { ChooseWallet, ReadyAccount, TxLink, Verify, WalletBar, useAction } from "@/components/WalletSteps";
+import { ChooseWallet, ReadyAccount, Verify, WalletBar, useAction } from "@/components/WalletSteps";
 import { GiftCard } from "@/components/GiftCard";
+import { TxProof } from "@/components/TxProof";
 
 const WAIT = [1, 7, 30, 90];
 const QUICK = [10, 25, 50, 100];
@@ -15,8 +16,8 @@ const U = 10_000_000n;
 interface Priced extends Stock { price?: number; changePct?: number | null }
 interface Prices { source: string; asOf: number; live: boolean; stocks: Priced[] }
 type Made =
-  | { kind: "link"; link: string; id: number; hash: string; shares: bigint; stock: Stock; note: string; expires: number; usd: number }
-  | { kind: "address"; to: string; hash: string; shares: bigint; stock: Stock; usd: number };
+  | { kind: "link"; link: string; id: number; hash: string; shares: bigint; stock: Stock; note: string; expires: number; usd: number; from: string }
+  | { kind: "address"; to: string; hash: string; shares: bigint; stock: Stock; usd: number; from: string };
 
 /** Dollars typed by the sender -> USDC base units (7 decimals), or null if not a valid amount. */
 function toUnits(s: string): bigint | null {
@@ -120,10 +121,10 @@ export default function SendPage() {
           const expires = Math.floor(Date.now() / 1000) + days * 86400;
           const r = await callAsWallet(C.desk, "buy_gift", [...head, bytes(key.pub), u64(expires), str(note.trim())]);
           const id = await giftIdForKey(key.pub);
-          setMade({ kind: "link", link: `${location.origin}/g#${encodeLink(key.secret)}`, id, hash: r.hash, shares, stock, note: note.trim(), expires, usd });
+          setMade({ kind: "link", link: `${location.origin}/g#${encodeLink(key.secret)}`, id, hash: r.hash, shares, stock, note: note.trim(), expires, usd, from: w.id! });
         } else {
           const r = await callAsWallet(C.desk, "buy_send", [...head, addr(to.trim())]);
-          setMade({ kind: "address", to: to.trim(), hash: r.hash, shares, stock, usd });
+          setMade({ kind: "address", to: to.trim(), hash: r.hash, shares, stock, usd, from: w.id! });
         }
         await w.refresh();
       } catch (e) {
@@ -301,14 +302,13 @@ function Done({ made, qr, copied, onCopy, onAgain }: { made: Made; qr?: string; 
             ) : null}
           </div>
           {qr ? <img src={qr} alt="QR code of the gift link" width={168} height={168} style={{ borderRadius: 12, border: "1px solid var(--line)" }} /> : null}
-          <div><TxLink hash={made.hash} label="Paid and locked in the vault" /></div>
         </div>
       ) : (
         <div className="panel stack">
           <p>The shares are in that wallet now. The stock&apos;s own rules checked the recipient before they moved.</p>
-          <div><TxLink hash={made.hash} label="Paid and delivered" /></div>
         </div>
       )}
+      <TxProof hash={made.hash} me={made.from} title="Proof, read back from Stellar" />
       <button className="btn quiet" onClick={onAgain}>Send another</button>
     </div>
   );

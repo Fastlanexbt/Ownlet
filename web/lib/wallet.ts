@@ -102,7 +102,7 @@ async function callAsStellar(address: string, op: xdr.Operation): Promise<Relaye
       throw new ChainError(String((e as Error).message ?? e));
     }
   }
-  const signed = stellarLocal ? (await import("./localWallet")).signLocal(tx.toXDR()) : await signWithStellar(tx.toXDR(), address);
+  const signed = stellarLocal ? await (await import("./localWallet")).signLocal(tx.toXDR()) : await signWithStellar(tx.toXDR(), address);
   const r = await fetch("/api/sponsor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ xdr: signed }) });
   const j = await r.json().catch(() => ({}));
   if (!j.success) {
@@ -110,6 +110,20 @@ async function callAsStellar(address: string, op: xdr.Operation): Promise<Relaye
     throw new Error(j.error || `Ownlet could not pay the fee (${r.status}).`);
   }
   return j.data;
+}
+
+/**
+ * Prove a Stellar wallet is yours: it signs a short transaction that names the country you declare,
+ * valid for 5 minutes and never sent to the network (so it costs nothing). The issuer's server checks
+ * the signature against the account before it registers the wallet.
+ */
+export async function proveOwnership(address: string, country: number): Promise<string> {
+  const acct = await rpc.getAccount(address).catch(() => { throw new Error("This wallet isn't active on testnet yet."); });
+  const tx = new TransactionBuilder(acct, { fee: "100", networkPassphrase: NETWORK.passphrase })
+    .addOperation(Operation.manageData({ name: "ownlet verify", value: `country ${country}` }))
+    .setTimeout(300)
+    .build();
+  return stellarLocal ? (await import("./localWallet")).signLocal(tx.toXDR()) : signWithStellar(tx.toXDR(), address);
 }
 
 /** Let a Stellar wallet hold Circle's USDC (a trustline). Ownlet pays the fee. */

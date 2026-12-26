@@ -31,9 +31,16 @@ export function localSecret(): string | undefined {
   return savedLocal()?.secret();
 }
 
-export function signLocal(xdr: string): string {
+/** Every signature waits for the person's approval on the signing screen. */
+type Approver = (xdr: string, address: string) => Promise<boolean>;
+let approver: Approver | undefined;
+export function setApprover(f: Approver | undefined) { approver = f; }
+
+export async function signLocal(xdr: string): Promise<string> {
   const kp = savedLocal();
   if (!kp) throw new Error("This browser's wallet is gone. Create or connect a wallet again.");
+  if (!approver) throw new Error("The signing screen isn't ready. Reload the page.");
+  if (!(await approver(xdr, kp.publicKey()))) throw new Error("You declined to sign. Nothing was sent.");
   const tx = TransactionBuilder.fromXDR(xdr, NETWORK.passphrase);
   tx.sign(kp);
   return tx.toXDR();

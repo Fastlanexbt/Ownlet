@@ -54,9 +54,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const use = useCallback(async (w: string | undefined, k: WalletKind | undefined) => {
     const { setStellarWallet } = await import("@/lib/wallet");
     setStellarWallet(k === "stellar" || k === "local" ? w : undefined, k === "local");
+    // Read the account before showing it, so no step is shown on a guess.
+    await load(w);
     setId(w);
     setKind(w ? k : undefined);
-    await load(w);
   }, [load]);
 
   useEffect(() => {
@@ -96,17 +97,21 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     },
     createLocal: async (onStep) => {
       const { createLocal } = await import("@/lib/localWallet");
+      const { addUsdcTrustline, setStellarWallet } = await import("@/lib/wallet");
       const kp = createLocal();
       const a = kp.publicKey();
-      onStep?.("Opening your wallet on testnet…");
-      const r = await fetch("/api/activate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: a }) });
-      const j = await r.json().catch(() => ({}));
-      await use(a, "local");
-      if (!j.success) throw new Error(j.error || "Could not open the wallet on testnet. Try again.");
-      onStep?.("Letting it hold USDC…");
-      const { addUsdcTrustline } = await import("@/lib/wallet");
-      await addUsdcTrustline(a);
-      await load(a);
+      setStellarWallet(a, true);
+      try {
+        onStep?.("Opening your wallet on testnet…");
+        const r = await fetch("/api/activate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: a }) });
+        const j = await r.json().catch(() => ({}));
+        if (!j.success) throw new Error(j.error || "Could not open the wallet on testnet. Try again.");
+        onStep?.("Sign to let it hold USDC…");
+        await addUsdcTrustline(a);
+      } finally {
+        // Show the wallet only now, set up or not; a step left undone is offered again.
+        await use(a, "local");
+      }
       return a;
     },
     create: async (label) => {
