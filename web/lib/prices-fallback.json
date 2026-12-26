@@ -1,0 +1,6 @@
+{
+  "source": "Yahoo Finance close",
+  "asOf": 1798146000,
+  "note": "Closing prices on 24 Dec 2026, used only when the live quote cannot be read.",
+  "prices": { "NVDA": 141.83, "AAPL": 345.67, "TSLA": 393.52, "MSFT": 466.63, "AMZN": 274.21, "GOOGL": 292.91, "META": 736.89, "NFLX": 65.59 }
+}

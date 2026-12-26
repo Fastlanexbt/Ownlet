@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // End-to-end test of the Ownlet web app on three "phones", each with its own virtual passkey device:
-// a sender (Nigeria), a recipient resident in the US (must be refused on chain) and a recipient in
-// Nigeria (claims the same link). Records what each step costs the sponsor and how long it takes.
+// a sender (Nigeria) who pays test USDC for a stock gift, a recipient resident in the US (must be
+// refused on chain) and a recipient in Nigeria (opens the same link from the Open a gift page and
+// claims it). Then the sender buys a stock straight to the Nigerian's address, and tries the same for
+// the US resident (refused, no USDC taken). Records what each step costs and how long it takes.
 //   BASE=https://ownlet.vercel.app CHROME=/path/to/chrome node scripts/e2e.mjs
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -48,7 +50,7 @@ async function phone(name) {
     if (!j?.success) return;
     if (u.endsWith("/api/relay")) sponsored.push({ phone: name, payer: "sponsor", kind: j.data.kind, hash: j.data.hash });
     if (u.endsWith("/api/approve")) for (const h of j.data.txs ?? []) sponsored.push({ phone: name, payer: "issuer", kind: "issuer: verify holder (per transaction)", hash: h });
-    if (u.endsWith("/api/faucet")) sponsored.push({ phone: name, payer: "issuer", kind: "issuer: send test shares", hash: j.data.hash });
+    if (u.endsWith("/api/faucet")) sponsored.push({ phone: name, payer: "sponsor", kind: "sponsor: send test USDC", hash: j.data.hash });
   });
   page.on("console", (m) => { if (m.type() === "error") say(`   [${name} console] ${m.text().slice(0, 300)}`); });
   const p = { ctx, page, name }; PHONES.push(p); return p;
@@ -79,23 +81,29 @@ try {
   await shot(S, "01-landing");
   check("landing renders with live vault figures", await S.page.locator("#judges").getByText("Judges start here").isVisible());
 
-  // ---- sender
+  // ---- sender: pays USDC for a stock gift
   await S.page.goto(BASE + "/send");
+  await S.page.getByRole("radio", { name: /AAPL/ }).waitFor();
   await shot(S, "02-send-start");
   await makeWalletAndVerify(S, "Sender", "Nigeria");
-  await S.page.getByRole("button", { name: /Get 5 test shares/ }).click();
-  await S.page.getByLabel("Shares").waitFor({ timeout: 90_000 });
-  check("sender received 5 test shares", await S.page.getByText(/You hold\s*5/).isVisible());
-  await S.page.getByLabel("Shares").fill("1.5");
-  await S.page.getByLabel("Note (optional)").fill("Happy birthday. Your first share.");
+  await S.page.getByRole("button", { name: /Get 100 test USDC/ }).click();
+  await S.page.getByRole("button", { name: /Pay \$25\.00 and make the link/ }).waitFor({ timeout: 90_000 });
+  check("sender received 100 test USDC", await S.page.getByText(/holds\s*\$100\.00/).isVisible());
+  await S.page.getByRole("radio", { name: /AAPL/ }).click();
+  await S.page.getByRole("textbox", { name: "Amount in dollars", exact: true }).fill("25");
+  await S.page.getByRole("textbox", { name: "Note for them" }).fill("Happy birthday. Your first share.");
+  await S.page.waitForTimeout(400);
+  const est = await S.page.locator(".sendside .amount").innerText();
   await shot(S, "03-send-form");
   const tg = Date.now();
-  await S.page.getByRole("button", { name: "Create gift link" }).click();
+  await S.page.getByRole("button", { name: /Pay \$25\.00 and make the link/ }).click();
   await S.page.getByText("Your gift is ready").waitFor({ timeout: 90_000 });
-  timings["sender: create gift link"] = (Date.now() - tg) / 1000;
-  say(`   sender: gift created in ${((Date.now() - tg) / 1000).toFixed(1)} s`);
+  timings["sender: pay USDC and create gift link"] = (Date.now() - tg) / 1000;
+  say(`   sender: paid and created the gift in ${((Date.now() - tg) / 1000).toFixed(1)} s`);
   const link = await S.page.getByLabel("Gift link").inputValue();
+  const bought = await S.page.locator(".giftcard .amount").innerText();
   check("gift link has the key after #", /\/g#[A-Za-z0-9_-]{43}$/.test(link), link.replace(/#.*/, "#…"));
+  check("$25 of USDC bought the previewed number of tAAPL shares", bought === est && Number(bought) > 0, `${bought} tAAPL`);
   await shot(S, "04-gift-ready");
 
   // ---- US recipient: refused by the country rule
@@ -110,11 +118,15 @@ try {
   check("US resident refused on chain by the country rule", /cannot be held by residents/.test(refusal), refusal.split("\n")[0]);
   await shot(U, "06-refused-us");
 
-  // ---- Nigerian recipient: claims the same link
+  // ---- Nigerian recipient: pastes the link on the Open a gift page and claims it
   const R = await phone("ng-recipient");
   const tOpen = Date.now();
-  await R.page.goto(link);
+  await R.page.goto(BASE + "/open");
+  await R.page.getByRole("textbox", { name: "Your gift link", exact: true }).fill(`Here you go: ${link}`);
+  await shot(R, "05b-open-page");
+  await R.page.getByRole("button", { name: "Open the gift" }).click();
   await R.page.getByText("Someone sent you a share").waitFor({ timeout: 60_000 });
+  check("Open a gift page finds the key in a pasted message", R.page.url().includes("/g#"));
   await makeWalletAndVerify(R, "Nkem", "Nigeria");
   await R.page.getByRole("button", { name: "Claim the share" }).click();
   await R.page.getByText("The share is yours").waitFor({ timeout: 90_000 });
@@ -124,14 +136,47 @@ try {
   await R.page.waitForTimeout(1000);
   await shot(R, "07-claimed");
   await R.page.goto(BASE + "/wallet");
-  await R.page.locator(".giftcard .amount", { hasText: "1.5" }).waitFor({ timeout: 30_000 });
-  check("recipient wallet shows 1.5 tNVDA", (await R.page.locator(".giftcard .what").innerText()).includes("tNVDA"));
+  await R.page.locator(".gifts li", { hasText: "tAAPL" }).waitFor({ timeout: 30_000 });
+  check(`recipient wallet shows ${bought} tAAPL`, (await R.page.locator(".gifts li", { hasText: "tAAPL" }).innerText()).includes(bought));
+  const rAddr = (await R.page.locator("code.mono").first().innerText()).trim();
   await shot(R, "08-recipient-wallet");
 
-  // ---- US recipient tries again: still refused, link now claimed
+  // ---- US recipient tries again: the link is spent
   await U.page.reload();
   await U.page.getByText("This gift was already claimed").waitFor({ timeout: 30_000 });
   check("link works once: second device sees it claimed", true);
+  await U.page.goto(BASE + "/wallet");
+  const uAddr = (await U.page.locator("code.mono").first().innerText()).trim();
+
+  // ---- sender buys straight to an address: allowed for Nigeria, refused for the US resident
+  await S.page.goto(BASE + "/send");
+  await S.page.getByRole("radio", { name: /TSLA/ }).click();
+  await S.page.getByRole("textbox", { name: "Amount in dollars", exact: true }).fill("10");
+  await S.page.getByRole("tab", { name: "A Stellar address" }).click();
+  await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(uAddr);
+  await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });
+  const usdcBefore = await S.page.locator("text=/holds\\s*\\$[0-9.]+/").innerText();
+  await S.page.getByRole("button", { name: /Pay \$10\.00 and send/ }).click();
+  await S.page.locator(".err").waitFor({ timeout: 90_000 });
+  const usErr = await S.page.locator(".err").innerText();
+  await S.page.waitForTimeout(1500);
+  const usdcAfter = await S.page.locator("text=/holds\\s*\\$[0-9.]+/").innerText();
+  check("buying for a US-verified address is refused on chain", /cannot be held by residents/.test(usErr), usErr);
+  check("no USDC moved when the rule refused", usdcBefore === usdcAfter, usdcAfter.replace(/.*holds\s*/, "").split(" ")[0]);
+  await shot(S, "10-address-refused-us");
+  await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(rAddr);
+  await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });
+  const ts = Date.now();
+  await S.page.getByRole("button", { name: /Pay \$10\.00 and send/ }).click();
+  await S.page.getByText("Sent").first().waitFor({ timeout: 90_000 });
+  await S.page.locator(".giftcard .chip.ok", { hasText: "Delivered" }).waitFor({ timeout: 30_000 });
+  timings["sender: pay USDC and send to an address"] = (Date.now() - ts) / 1000;
+  const sentTsla = await S.page.locator(".giftcard .amount").innerText();
+  check("buying straight to a verified Nigerian address delivers the shares", Number(sentTsla) > 0, `${sentTsla} tTSLA`);
+  await shot(S, "11-address-sent");
+  await R.page.reload();
+  await R.page.locator(".gifts li", { hasText: "tTSLA" }).waitFor({ timeout: 30_000 });
+  check("recipient wallet shows the tTSLA sent to its address", (await R.page.locator(".gifts li", { hasText: "tTSLA" }).innerText()).includes(sentTsla));
 
   // ---- sender wallet
   await S.page.goto(BASE + "/wallet");

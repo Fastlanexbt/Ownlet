@@ -20,6 +20,7 @@ const check = (ok, what, detail = "") => {
   console.log(`${ok ? "ok  " : "FAIL"}  ${what}${detail ? `  (${detail})` : ""}`);
 };
 const section = (t) => console.log(`\n${t}`);
+const short = (s, n = 4) => `${s.slice(0, n)}…${s.slice(-n)}`;
 const u32 = (n) => nativeToScVal(n, { type: "u32" });
 const addr = (a) => new Address(a).toScVal();
 async function view(contract, fn, args = []) {
@@ -97,6 +98,36 @@ for (const country of dep.blockedCountries) {
 }
 const ok566 = await view(C.countryRule, "is_country_restricted", [addr(C.token), u32(566)]);
 check(ok566.value === false, "country rule allows 566 (Nigeria)");
+
+section("3b. The stock desk and the stock list");
+if (C.desk) {
+  const dw = Buffer.from(await rpc.getContractWasmByContractId(C.desk));
+  const dh = crypto.createHash("sha256").update(dw).digest("hex");
+  check(dh === dep.deskWasmHash, "on-chain desk code matches deployments/testnet.json", dh.slice(0, 16));
+  try {
+    const local = crypto.createHash("sha256").update(fs.readFileSync(new URL("contracts/target/wasm32v1-none/release/ownlet_desk.wasm", ROOT))).digest("hex");
+    check(local === dh, "building contracts/desk here gives the same code hash", local.slice(0, 16));
+  } catch { console.log("skip  desk rebuild check (run `stellar contract build` in contracts/)"); }
+  const dfns = wasmExports(dw).filter((n) => !n.startsWith("_")).sort();
+  const dexp = ["buy_gift", "buy_send", "config", "delist_stock", "inventory", "list_stock", "quote_message", "set_quote_key", "set_treasury", "stats", "stocks"];
+  check(JSON.stringify(dfns) === JSON.stringify(dexp), "desk functions are only buying, listing and views", dfns.join(", "));
+  check(!dfns.some((f) => /upgrade|withdraw|pause|freeze|transfer/.test(f)), "desk has no upgrade, withdraw, pause, freeze or transfer function");
+  const cfg = (await view(C.desk, "config")).value;
+  check(cfg.usdc === dep.usdc.contract, "desk takes Circle's testnet USDC", `${dep.usdc.asset.split(":")[0]} ${short(cfg.usdc)}`);
+  check(cfg.vault === C.vault, "desk delivers gifts into the Ownlet vault");
+  check(Buffer.from(cfg.quote_key).toString("hex") === dep.quoteKey, "desk checks the quote key recorded in deployments/testnet.json");
+  const listed = ((await view(C.desk, "stocks")).value ?? []).map(String);
+  check(JSON.stringify([...listed].sort()) === JSON.stringify(dep.stocks.map((x) => x.contract).sort()), `${listed.length} stocks listed, the same as deployments/testnet.json`, dep.stocks.map((x) => x.ticker).join(", "));
+  for (const st of dep.stocks) {
+    let blocks = true;
+    for (const country of dep.blockedCountries) {
+      const r = await view(C.countryRule, "is_country_restricted", [addr(st.contract), u32(country)]);
+      blocks &&= r.value === true;
+    }
+    const inv = BigInt((await view(C.desk, "inventory", [addr(st.contract)])).value ?? 0);
+    check(blocks && inv > 0n, `${st.symbol}: country rule blocks ${dep.blockedCountries.join(", ")}; desk holds ${Number(inv) / 1e7} shares`);
+  }
+} else console.log("skip  no desk in deployments");
 
 section("4. Nothing is lost");
 const stats = (await view(C.vault, "stats")).value;

@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import {
-  rpc as R, Account, Address, Contract, Keypair, StrKey, TransactionBuilder, nativeToScVal, scValToNative, xdr,
+  rpc as R, Account, Address, Asset, Contract, Horizon, Keypair, Operation, StrKey, TransactionBuilder, nativeToScVal, scValToNative, xdr,
 } from "@stellar/stellar-sdk";
 
 const ROOT = new URL("..", import.meta.url);
@@ -142,6 +142,66 @@ async function vaultAttacks() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The stock desk: price quotes, amounts, listings, other people's USDC, admin powers.
+async function deskAttacks() {
+  const D = dep.contracts.desk;
+  if (!D) return console.log("(no desk in deployments; skipping desk attacks)");
+  const stock = (t) => dep.stocks.find((s) => s.ticker === t).contract;
+  const [alice, mallory] = [Keypair.random(), Keypair.random()];
+  await Promise.all([fund(alice), fund(mallory)]);
+  // Alice gets real Circle testnet USDC by swapping friendbot XLM on the testnet exchange.
+  const h = new Horizon.Server("https://horizon-testnet.stellar.org");
+  const [ucode, uissuer] = dep.usdc.asset.split(":");
+  const acct = await h.loadAccount(alice.publicKey());
+  const t = new TransactionBuilder(acct, { fee: "10000", networkPassphrase: PASS })
+    .addOperation(Operation.changeTrust({ asset: new Asset(ucode, uissuer) }))
+    .addOperation(Operation.pathPaymentStrictSend({ sendAsset: Asset.native(), sendAmount: "100", destination: alice.publicKey(), destAsset: new Asset(ucode, uissuer), destMin: "1", path: [] }))
+    .setTimeout(60).build();
+  t.sign(alice);
+  await h.submitTransaction(t);
+  const qr = await fetch(`${BASE}/api/quote`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ticker: "AAPL" }) }).then((r) => r.json());
+  if (!qr.success) throw new Error("quote: " + qr.error);
+  const q = qr.data;
+  const sig = Buffer.from(q.signature, "hex");
+  const P = BigInt(q.price);
+  const buy = (buyer, st, usdc, price, until, sg, to) => [addr(buyer), addr(st), i128(usdc), i128(price), u64(until), bytes(sg), addr(to)];
+  const A = alice.publicKey(), NG = dep.probe.verifiedNG.account, US = dep.probe.verifiedUS.account;
+  const five = 50_000_000n;
+
+  const ctrl = await send(alice, D, "buy_send", buy(A, stock("AAPL"), five, P, q.validUntil, sig, NG));
+  results.push({ group: "Stock desk", name: "control: pay 5 USDC for tAAPL at the signed price, sent to a verified Nigerian", expected: "allowed", outcome: ctrl.error ? code(ctrl.error) : `bought ${Number(ctrl.value) / 1e7} tAAPL`, evidence: ctrl.hash ?? "", ok: !ctrl.error, control: true });
+  console.log(`CONTROL  Stock desk | buy 5 USDC of tAAPL -> ${ctrl.hash ?? ctrl.error}`);
+
+  const forged = Keypair.random().sign(Buffer.from("x"));
+  const cases = [
+    ["buy at a price signed by someone other than the issuer ($0.0000001 a share)", buy(A, stock("AAPL"), five, 1n, q.validUntil, forged, NG), "Error(Crypto, InvalidInput)"],
+    ["use the issuer's AAPL quote to buy NFLX", buy(A, stock("NFLX"), five, P, q.validUntil, sig, NG), "Error(Crypto, InvalidInput)"],
+    ["keep the issuer's signature but lower the price", buy(A, stock("AAPL"), five, P / 10n, q.validUntil, sig, NG), "Error(Crypto, InvalidInput)"],
+    ["use a quote after its deadline", buy(A, stock("AAPL"), five, P, now() - 30, sig, NG), "Error(Contract, #2)"],
+    ["use a quote that claims to last an hour", buy(A, stock("AAPL"), five, P, now() + 3600, sig, NG), "Error(Contract, #3)"],
+    ["buy a token the desk doesn't list (test XLM)", buy(A, XLM, five, P, q.validUntil, sig, NG), "Error(Contract, #1)"],
+    ["pay less than 1 USDC", buy(A, stock("AAPL"), 5_000_000n, P, q.validUntil, sig, NG), "Error(Contract, #5)"],
+    ["pay more than 1,000 USDC in one purchase", buy(A, stock("AAPL"), 50_000_000_000n, P, q.validUntil, sig, NG), "Error(Contract, #5)"],
+    ["buy for a verified wallet resident in the US", buy(A, stock("AAPL"), five, P, q.validUntil, sig, US), "Error(Contract, #387)"],
+    ["buy for an address the issuer never verified", buy(A, stock("AAPL"), five, P, q.validUntil, sig, Keypair.random().publicKey()), "Error(Contract, #321)"],
+  ];
+  for (const [name, args, want] of cases) {
+    const r = await simulate(A, D, "buy_send", args);
+    record("Stock desk", name, want, code(r.error ?? "ALLOWED"), "", code(r.error ?? "") === want);
+  }
+  const steal = await send(mallory, D, "buy_send", buy(A, stock("AAPL"), five, P, q.validUntil, sig, NG));
+  record("Stock desk", "spend someone else's USDC", "authorization refused", steal.error ? (steal.hash ? "failed on chain (missing the owner's approval)" : code(steal.error)) : "ALLOWED", steal.hash ?? "", !!steal.error);
+  const rot = await send(mallory, D, "set_quote_key", [bytes(crypto.randomBytes(32))]);
+  record("Stock desk", "replace the issuer's quote key with an attacker's", "authorization refused", rot.error ? (rot.hash ? "failed on chain (missing the issuer's approval)" : code(rot.error)) : "ALLOWED", rot.hash ?? "", !!rot.error);
+  const lst = await send(mallory, D, "list_stock", [addr(XLM)]);
+  record("Stock desk", "list a token of the attacker's choosing", "authorization refused", lst.error ? (lst.hash ? "failed on chain (missing the issuer's approval)" : code(lst.error)) : "ALLOWED", lst.hash ?? "", !!lst.error);
+  for (const fn of ["withdraw", "upgrade", "transfer"]) {
+    const r = await simulate(mallory.publicKey(), D, fn, [addr(mallory.publicKey())]);
+    record("Stock desk", `call "${fn}" to take the desk's shares or change its code`, "function does not exist", r.error ? (/non-?existent|MissingValue|not found|#\d+\)/i.test(r.error) ? "no such function" : code(r.error)) : "ALLOWED", "", !!r.error);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 async function relayPost(body) {
   const r = await fetch(`${BASE}/api/relay`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
@@ -176,6 +236,9 @@ async function relayAttacks() {
     ["deploy arbitrary contract code", { func: xdr.HostFunction.hostFunctionTypeUploadContractWasm(Buffer.from("0061736d01000000", "hex")).toXDR("base64"), auth: [] }],
     ["call the stock contract directly", { func: invokeFunc(dep.contracts.token, "transfer", [addr(dep.issuer), addr(thief), i128(1n)]), auth: [] }],
     ["hand the sponsor a ready-signed transaction", { xdr: "AAAA" }],
+    ["buy at the desk from an ordinary account (relay serves passkey wallets only)", { func: invokeFunc(dep.contracts.desk, "buy_send", [addr(thief), addr(dep.contracts.token), i128(10_000_000n), i128(1n), u64(now() + 60), bytes(crypto.randomBytes(64)), addr(thief)]), auth: [] }],
+    ["have the sponsor pay for the desk's admin call", { func: invokeFunc(dep.contracts.desk, "set_quote_key", [bytes(crypto.randomBytes(32))]), auth: [] }],
+    ["move the sponsor's USDC to an attacker", { func: invokeFunc(dep.usdc.contract, "transfer", [addr(dep.sponsor), addr(thief), i128(1_000_000_000n)]), auth: [] }],
   ];
   for (const [name, body] of cases) {
     const r = await relayPost(body);
@@ -194,7 +257,9 @@ async function relayAttacks() {
   r = await ap("/api/approve", { account: V, country: 999 });
   record("Issuer API", "declare a country that is not on the list", "refused", r.ok ? "VERIFIED" : `HTTP ${r.status}: ${r.error}`, "", !r.ok);
   r = await ap("/api/faucet", { account: thief });
-  record("Issuer API", "take test shares into an ordinary account", "refused", r.ok ? "SENT" : `HTTP ${r.status}: ${r.error}`, "", !r.ok);
+  record("Issuer API", "take test USDC into an ordinary account", "refused", r.ok ? "SENT" : `HTTP ${r.status}: ${r.error}`, "", !r.ok);
+  r = await ap("/api/quote", { ticker: "FAKE" });
+  record("Issuer API", "get a signed quote for a stock that isn't listed", "refused", r.ok ? "SIGNED" : `HTTP ${r.status}: ${r.error}`, "", !r.ok);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -202,6 +267,7 @@ const started = new Date().toISOString();
 console.log(`Ownlet attack suite, vault ${V}, site ${BASE}\n`);
 await stockRules();
 await vaultAttacks();
+await deskAttacks().catch((e) => { console.log(`!! desk attacks could not run: ${e.message}`); results.push({ group: "Stock desk", name: "desk attack setup", expected: "runs", outcome: e.message, evidence: "", ok: false }); });
 await relayAttacks().catch((e) => console.log(`(relay/API attacks skipped: ${e.message}; set BASE to a running site)`));
 const attacks = results.filter((r) => !r.control);
 const refused = attacks.filter((r) => r.ok).length;

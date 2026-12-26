@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { C, TOKEN, contractUrl, formatShares, tokenLabel } from "@/lib/config";
-import { Gift, getGift, giftsOf, u32 } from "@/lib/chain";
+import { C, STOCKS, contractUrl, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
+import { StrKey } from "@stellar/stellar-sdk";
+import { Gift, addr, getGift, giftsOf, i128, isApproved, u32 } from "@/lib/chain";
+import { TxLink } from "@/components/WalletSteps";
 import { useWallet } from "@/components/WalletProvider";
 import { CreateWallet, Verify, useAction } from "@/components/WalletSteps";
 
@@ -13,6 +15,12 @@ export default function WalletPage() {
   const [gifts, setGifts] = useState<Gift[]>();
   const act = useAction();
   const [copied, setCopied] = useState(false);
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/prices").then((r) => r.json()).then((j) => {
+      if (j.success) setPrices(Object.fromEntries(j.data.stocks.map((x: { ticker: string; price: number }) => [x.ticker, x.price])));
+    }).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     if (!w.id) return setGifts(undefined);
@@ -49,14 +57,15 @@ export default function WalletPage() {
     );
 
   const now = Date.now() / 1000;
+  const held = STOCKS.filter((s) => (w.holdings[s.contract] ?? 0n) > 0n);
   return (
     <div className="wrap narrow block-sm stack-lg">
       <div className="glow" style={{ marginTop: 28 }}>
       <div className="giftcard stack">
-        <div className="top"><span className="kind">Your balance</span>{w.approved ? <span className="chip ok">Verified by the issuer</span> : <span className="chip">Not verified yet</span>}</div>
-        <p className="amount num" style={{ margin: "8px 0 0" }}>{formatShares(w.balance)}</p>
-        <p className="what">{TOKEN.symbol} shares</p>
-        <p className="muted small">The shares sit in your own passkey wallet. Ownlet&apos;s vault and relay can&apos;t move them.</p>
+        <div className="top"><span className="kind">Your wallet</span>{w.approved ? <span className="chip ok">Verified by the issuer</span> : <span className="chip">Not verified yet</span>}</div>
+        <p className="amount num" style={{ margin: "8px 0 0" }}>{formatUsd(held.reduce((t, s) => t + (Number(w.holdings[s.contract]) / 1e7) * (prices[s.ticker] ?? 0), 0))}</p>
+        <p className="what">in stocks, at today&apos;s prices · plus <span className="num">{formatUsd(w.usdc)}</span> USDC</p>
+        <p className="muted small">Everything sits in your own passkey wallet. Ownlet&apos;s vault, desk and relay can&apos;t move it.</p>
         <div className="row" style={{ alignItems: "center" }}>
           <code className="mono" style={{ flex: 3 }}>{w.id}</code>
           <button className="btn quiet" style={{ flex: 1 }} onClick={async () => { await navigator.clipboard.writeText(w.id!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>{copied ? "Copied" : "Copy"}</button>
@@ -65,12 +74,23 @@ export default function WalletPage() {
       </div>
       </div>
 
+      <div className="panel stack">
+        <h3>Your stocks</h3>
+        {held.length === 0 ? (
+          <p className="muted">No shares yet. Open a gift someone sent you, or <Link href="/send">send one</Link> to see how it works.</p>
+        ) : (
+          <ul className="gifts">
+            {held.map((s) => <Holding key={s.contract} stock={s} amount={w.holdings[s.contract]} price={prices[s.ticker]} />)}
+          </ul>
+        )}
+      </div>
+
       {!w.approved ? <div className="panel"><h3 style={{ marginBottom: 10 }}>Get verified</h3><Verify /></div> : null}
 
       <div className="panel stack">
         <h3>Gifts you sent</h3>
         {!gifts ? <p className="muted">Loading…</p> : gifts.length === 0 ? (
-          <p className="muted">None yet. <Link href="/send">Send a share</Link>.</p>
+          <p className="muted">None yet. <Link href="/send">Send a stock</Link>.</p>
         ) : (
           <ul className="gifts">
             {gifts.map((g) => {
@@ -102,5 +122,51 @@ export default function WalletPage() {
 
       <button className="btn quiet" onClick={() => w.signOut()}>Sign out on this device</button>
     </div>
+  );
+}
+
+/** One stock the wallet holds, with a way to send some of it to another verified address. */
+function Holding({ stock, amount, price }: { stock: Stock; amount: bigint; price?: number }) {
+  const w = useWallet();
+  const act = useAction();
+  const [open, setOpen] = useState(false);
+  const [to, setTo] = useState("");
+  const [qty, setQty] = useState("");
+  const [done, setDone] = useState<string>();
+  async function send() {
+    await act.run("Sending…", async () => {
+      const a = to.trim();
+      if (!StrKey.isValidEd25519PublicKey(a) && !StrKey.isValidContract(a)) throw new Error("That isn't a Stellar address.");
+      if (a === w.id) throw new Error("That's your own wallet.");
+      const raw = parseShares(qty);
+      if (raw <= 0n || raw > amount) throw new Error(`You can send up to ${formatShares(amount)}.`);
+      if (!(await isApproved(a))) throw new Error("That address isn't verified by the issuer, so the stock can't go to it.");
+      const { callAsWallet } = await import("@/lib/wallet");
+      const r = await callAsWallet(stock.contract, "transfer", [addr(w.id!), addr(a), i128(raw)]);
+      setDone(r.hash);
+      setOpen(false);
+      await w.refresh();
+    });
+  }
+  return (
+    <li style={{ flexWrap: "wrap" }}>
+      <div>
+        <b className="num">{formatShares(amount)} {stock.symbol}</b> <span className="muted small">{stock.company}</span>
+        <div className="small muted">{price ? <>about <span className="num">{formatUsd((Number(amount) / 1e7) * price)}</span> at <span className="num">{formatUsd(price)}</span> a share</> : "\u00a0"}</div>
+        {done ? <div><TxLink hash={done} label="Sent" /></div> : null}
+      </div>
+      <button className="btn quiet" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? "Close" : "Send"}</button>
+      {open ? (
+        <div className="stack" style={{ flexBasis: "100%", gap: 8, marginTop: 6 }}>
+          <input className="mono" aria-label="Send to address" placeholder="G… or C… address (verified by the issuer)" value={to} onChange={(e) => setTo(e.target.value)} spellCheck={false} />
+          <div className="row">
+            <input className="num" aria-label="Shares to send" inputMode="decimal" placeholder={`Shares, up to ${formatShares(amount)}`} value={qty} onChange={(e) => setQty(e.target.value)} />
+            <button className="btn" disabled={!!act.busy} onClick={send}>{act.busy ?? "Send on chain"}</button>
+          </div>
+          <p className="hint">Ownlet pays the network fee. The stock&apos;s rules check the recipient as the shares move.</p>
+          {act.error ? <p className="err" role="alert">{act.error}</p> : null}
+        </div>
+      ) : null}
+    </li>
   );
 }

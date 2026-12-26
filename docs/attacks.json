@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-26T07:53:27.786Z",
-  "site": "https://ownlet.vercel.app",
+  "ranAt": "2026-12-26T08:40:42.964Z",
+  "site": "http://localhost:3000",
   "vault": "CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK",
-  "refused": 26,
-  "total": 26,
+  "refused": 46,
+  "total": 46,
   "results": [
     {
       "group": "Stock rules",
@@ -51,7 +51,7 @@
       "name": "a stranger cancels someone else's gift",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the sender's approval)",
-      "evidence": "c8ee18a69744ee1a64ed0831135c6c430821a01d4a6a5264ba4679a43f7495b8",
+      "evidence": "790f305450cdb3459319b020cd96d18340c5caf0d4b861fe7373d9368cc084c8",
       "ok": true
     },
     {
@@ -83,7 +83,7 @@
       "name": "create a gift from someone else's balance",
       "expected": "authorization refused",
       "outcome": "failed on chain (missing the owner's approval)",
-      "evidence": "7ca8a43190c65f5edb7a1e438c7bb3f08e866dc7b334ec8ba9e746ba30d8aa47",
+      "evidence": "cf4c341496987ca2bf3b8cf5b45d0b455bb635a3012ef5e7b0ac9fd99e70221b",
       "ok": true
     },
     {
@@ -123,7 +123,7 @@
       "name": "control: Bob claims with the right link key",
       "expected": "allowed",
       "outcome": "claimed",
-      "evidence": "6faa8cac461f11318108c585a8801e66fe4061d2ae513a0bea059823638ce8fe",
+      "evidence": "d5689c18ef4625e09407fb4ff70d212eced3481c1e0478d38f6928f54efe3718",
       "ok": true,
       "control": true
     },
@@ -132,6 +132,143 @@
       "name": "claim the same gift twice",
       "expected": "Error(Contract, #2)",
       "outcome": "Error(Contract, #2)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "control: pay 5 USDC for tAAPL at the signed price, sent to a verified Nigerian",
+      "expected": "allowed",
+      "outcome": "bought 0.0144646 tAAPL",
+      "evidence": "9ad63dda32557134fc15e5eb578229cf10e76474b239662291b3b1be6b47ac5d",
+      "ok": true,
+      "control": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy at a price signed by someone other than the issuer ($0.0000001 a share)",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "use the issuer's AAPL quote to buy NFLX",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "keep the issuer's signature but lower the price",
+      "expected": "Error(Crypto, InvalidInput)",
+      "outcome": "Error(Crypto, InvalidInput)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "use a quote after its deadline",
+      "expected": "Error(Contract, #2)",
+      "outcome": "Error(Contract, #2)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "use a quote that claims to last an hour",
+      "expected": "Error(Contract, #3)",
+      "outcome": "Error(Contract, #3)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy a token the desk doesn't list (test XLM)",
+      "expected": "Error(Contract, #1)",
+      "outcome": "Error(Contract, #1)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "pay less than 1 USDC",
+      "expected": "Error(Contract, #5)",
+      "outcome": "Error(Contract, #5)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "pay more than 1,000 USDC in one purchase",
+      "expected": "Error(Contract, #5)",
+      "outcome": "Error(Contract, #5)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy for a verified wallet resident in the US",
+      "expected": "Error(Contract, #387)",
+      "outcome": "Error(Contract, #387)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy for an address the issuer never verified",
+      "expected": "Error(Contract, #321)",
+      "outcome": "Error(Contract, #321)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "spend someone else's USDC",
+      "expected": "authorization refused",
+      "outcome": "Error(Contract, #321)",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "replace the issuer's quote key with an attacker's",
+      "expected": "authorization refused",
+      "outcome": "failed on chain (missing the issuer's approval)",
+      "evidence": "72314830bfaa6ba2b63eb5fb6fcf9d0c6ce21c0cbe7045bf2f11fd33884c417d",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "list a token of the attacker's choosing",
+      "expected": "authorization refused",
+      "outcome": "failed on chain (missing the issuer's approval)",
+      "evidence": "b686ff1105077ab3919db47335696b23f812ba3049f0ccdc2f4c444a5637d12f",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"withdraw\" to take the desk's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"upgrade\" to take the desk's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"transfer\" to take the desk's shares or change its code",
+      "expected": "function does not exist",
+      "outcome": "no such function",
       "evidence": "",
       "ok": true
     },
@@ -155,7 +292,7 @@
       "group": "Sponsor relay",
       "name": "gift of the sponsor's XLM through the vault",
       "expected": "refused (HTTP 4xx), nothing submitted",
-      "outcome": "HTTP 403: Gifts through the relay are limited to the Ownlet test stock.",
+      "outcome": "HTTP 403: Gifts through the relay are limited to the listed test stocks.",
       "evidence": "",
       "ok": true
     },
@@ -187,7 +324,7 @@
       "group": "Sponsor relay",
       "name": "call the stock contract directly",
       "expected": "refused (HTTP 4xx), nothing submitted",
-      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions.",
+      "outcome": "HTTP 403: Only passkey wallets can send shares through the relay.",
       "evidence": "",
       "ok": true
     },
@@ -196,6 +333,30 @@
       "name": "hand the sponsor a ready-signed transaction",
       "expected": "refused (HTTP 4xx), nothing submitted",
       "outcome": "HTTP 400: Signed transactions are not relayed; send { func, auth }.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "buy at the desk from an ordinary account (relay serves passkey wallets only)",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: Only passkey wallets can buy through the relay.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "have the sponsor pay for the desk's admin call",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "move the sponsor's USDC to an attacker",
+      "expected": "refused (HTTP 4xx), nothing submitted",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions.",
       "evidence": "",
       "ok": true
     },
@@ -225,9 +386,17 @@
     },
     {
       "group": "Issuer API",
-      "name": "take test shares into an ordinary account",
+      "name": "take test USDC into an ordinary account",
       "expected": "refused",
-      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test shares.",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test USDC.",
+      "evidence": "",
+      "ok": true
+    },
+    {
+      "group": "Issuer API",
+      "name": "get a signed quote for a stock that isn't listed",
+      "expected": "refused",
+      "outcome": "HTTP 400: That stock is not on sale.",
       "evidence": "",
       "ok": true
     }

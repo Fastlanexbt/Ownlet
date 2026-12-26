@@ -10,12 +10,13 @@ export function Footer() {
           <div className="stack" style={{ maxWidth: 420 }}>
             <Link href="/" className="brand"><Brand /></Link>
             <p>Gift a stock with a link. The stock&apos;s own rules are checked on chain before it lands, and unclaimed gifts go back to the sender.</p>
-            <p className="small">Runs on Stellar testnet. The stock is a test asset with no value.</p>
+            <p className="small">Runs on Stellar testnet. The stocks are test tokens with no value; prices are the real stocks&apos;.</p>
           </div>
           <div>
             <h4>Product</h4>
             <nav aria-label="Product">
-              <Link href="/send">Send a share</Link>
+              <Link href="/send">Send a stock</Link>
+              <Link href="/open">Open a gift</Link>
               <Link href="/wallet">Your wallet</Link>
               <Link href="/rules">Rules and contracts</Link>
               <Link href="/#how">How it works</Link>

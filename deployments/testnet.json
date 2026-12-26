@@ -14,7 +14,8 @@
     "compliance": "CDEG4QBJV5K4HHOJK7MFRLOMYVNF4QN7BPIYAK3IFTJM7UHOQX4QXAZK",
     "countryRule": "CA2DZD5GNUOQ3MQOYZU3SLOLQL5V3LM6OE22DOVUNXNBOOS2HQ3WC5IL",
     "claimTopicsAndIssuers": "CCO7SDLSDXREROLT4CKLFUXUKD5BVTXKXIZITWRV4WZ3QBD2RM7ROBLI",
-    "claimIssuer": "CBUR465Z7EFSBHRS6INBZ4BLRPNJTMCLDNEUW2YZSAR66IKGAMHMS5OB"
+    "claimIssuer": "CBUR465Z7EFSBHRS6INBZ4BLRPNJTMCLDNEUW2YZSAR66IKGAMHMS5OB",
+    "desk": "CB7IIE7EXHYU5OWPMLGF5EQTXTK7NP4DXCJ7FNUJQKIKSQILDYAHZSLM"
   },
   "token": {
     "symbol": "tNVDA",
@@ -57,5 +58,63 @@
         "5684e75f49698aa484f47d6a546fe70cf6d4465066d37dc614c23819ed89ca84"
       ]
     }
-  }
+  },
+  "deskWasmHash": "e15cee6c2307f2074cddcc891e7a8f2ebcedaa7a94ef483d6e6936c47f4f7b88",
+  "usdc": {
+    "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7,
+    "issuer": "Circle (testnet)"
+  },
+  "quoteKey": "15df3f1d8153f35b2981ea967329138c3c9f9d71a234d510727b0a1a6ea555b1",
+  "stocks": [
+    {
+      "symbol": "tNVDA",
+      "ticker": "NVDA",
+      "company": "NVIDIA",
+      "contract": "CCZ24QOIBCK3LI6ZCW5LJVAL6F5PJ2BYKTQLBLXPQXKKLWOOTIGJBOWQ"
+    },
+    {
+      "symbol": "tAAPL",
+      "ticker": "AAPL",
+      "company": "Apple",
+      "contract": "CCVWJ4OE7RLH4RNBT6ZAU6AGOFQE4ZT6SOGQ3MHB6I4UGV5PLLOOJ6ZZ"
+    },
+    {
+      "symbol": "tTSLA",
+      "ticker": "TSLA",
+      "company": "Tesla",
+      "contract": "CCIF4VOAZXOBFI4YGVKLJ2QYR45PFQYBBPMTLMSRU2PGS6QJXPGAJ7G6"
+    },
+    {
+      "symbol": "tMSFT",
+      "ticker": "MSFT",
+      "company": "Microsoft",
+      "contract": "CD3ZXSWUT35H64TWHBL5WZDUC2YXL65AJMIRSODRUR2LTRWPW444N3DB"
+    },
+    {
+      "symbol": "tAMZN",
+      "ticker": "AMZN",
+      "company": "Amazon",
+      "contract": "CCRGS7FH7D4AHTMR7T6CFCRHQBNXH63NPP5GZEUDQNWFLBDUZANWHVPM"
+    },
+    {
+      "symbol": "tGOOGL",
+      "ticker": "GOOGL",
+      "company": "Alphabet",
+      "contract": "CDDWR3MMQLORJ3HUYOQKEZKFTMODWSCD737RY6RMN5RIGCBEOQCKULB5"
+    },
+    {
+      "symbol": "tMETA",
+      "ticker": "META",
+      "company": "Meta",
+      "contract": "CDJBZE6Y5JJH4NTGIGADHQLH45AHWLX2PRJ77CVWJEL5KTAEGA4G3J3X"
+    },
+    {
+      "symbol": "tNFLX",
+      "ticker": "NFLX",
+      "company": "Netflix",
+      "contract": "CDOUYYU3F36WF6W2TTUQNDNY3OH36LVKGLAYTAJA4OIQ2RX3ZN5FHQBF"
+    }
+  ]
 }

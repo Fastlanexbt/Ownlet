@@ -1,16 +1,22 @@
 import "server-only";
 import { Address, StrKey, Transaction, xdr } from "@stellar/stellar-sdk";
-import { C, SMART_ACCOUNT } from "../config";
+import { C, SMART_ACCOUNT, stockOf } from "../config";
 
 /**
  * What the sponsor relay will pay for, and nothing else:
  *  - deploying a passkey wallet from the OpenZeppelin smart-account code Ownlet accepts
- *  - calls to the Ownlet vault (create, claim, cancel, refund); `create` only for the Ownlet stock
+ *  - calls to the Ownlet vault (create, claim, cancel, refund); `create` only for a listed stock
+ *  - buying at the Ownlet stock desk (buy_gift, buy_send), paid in the buyer's own USDC
+ *  - sending a listed stock the wallet already holds to another address
  * Every authorization must come from the caller's own wallet. An entry that would be signed by the
  * sponsor's account (source-account credentials) is refused, so nobody can spend the sponsor's
  * funds or act as the sponsor.
  */
 const VAULT_FNS = new Set(["create", "claim", "cancel", "refund"]);
+const DESK_FNS = new Set(["buy_gift", "buy_send"]);
+const passkey = (a: string, what: string) => {
+  if (!StrKey.isValidContract(a)) throw new Refused(`Only passkey wallets can ${what} through the relay.`);
+};
 
 export class Refused extends Error {}
 
@@ -27,17 +33,24 @@ export function checkHostFunction(func: xdr.HostFunction): string {
       const inv = func.invokeContract;
       const target = Address.fromScAddress(inv.contractAddress).toString();
       const fn = inv.functionName.toString();
+      const arg = (i: number) => {
+        try { return Address.fromScVal(inv.args[i]).toString(); } catch { throw new Refused("Unexpected arguments."); }
+      };
+      if (target === C.desk && DESK_FNS.has(fn)) {
+        passkey(arg(0), "buy");
+        if (!stockOf(arg(1))) throw new Refused("That stock is not on sale.");
+        return `desk.${fn}`;
+      }
+      if (stockOf(target) && fn === "transfer") {
+        passkey(arg(0), "send shares");
+        return "stock.transfer";
+      }
       if (target !== C.vault || !VAULT_FNS.has(fn)) throw new Refused("The relay only pays for Ownlet gift actions.");
       if (fn === "create") {
-        const token = Address.fromScVal(inv.args[1]).toString();
-        if (token !== C.token) throw new Refused("Gifts through the relay are limited to the Ownlet test stock.");
-        const sender = Address.fromScVal(inv.args[0]).toString();
-        if (!StrKey.isValidContract(sender)) throw new Refused("Only passkey wallets can send through the relay.");
+        if (!stockOf(arg(1))) throw new Refused("Gifts through the relay are limited to the listed test stocks.");
+        passkey(arg(0), "send");
       }
-      if (fn === "claim") {
-        const recipient = Address.fromScVal(inv.args[1]).toString();
-        if (!StrKey.isValidContract(recipient)) throw new Refused("Only passkey wallets can claim through the relay.");
-      }
+      if (fn === "claim") passkey(arg(1), "claim");
       return `vault.${fn}`;
     }
     default:

@@ -13,12 +13,26 @@ export const SMART_ACCOUNT = dep.smartAccount;
 export const BLOCKED: number[] = dep.blockedCountries;
 export const DEPLOYMENT = dep;
 export const XLM_SAC = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
-/** Display name for a gift's token: the Ownlet stock, test XLM, or another token. */
-export const tokenLabel = (token: string) => (token === dep.contracts.token ? `${dep.token.symbol} shares` : token === XLM_SAC ? "test XLM" : "tokens");
+export interface Stock { symbol: string; ticker: string; company: string; contract: string }
+/** The stocks on sale at the desk. Each is its own OpenZeppelin regulated token on testnet. */
+export const STOCKS: Stock[] = dep.stocks;
+export const stockOf = (contract: string) => STOCKS.find((s) => s.contract === contract);
+export const stockByTicker = (t: string) => STOCKS.find((s) => s.ticker === t.toUpperCase());
+/** Circle's testnet USDC on Stellar (7 decimals). */
+export const USDC = dep.usdc;
+/** Display name for a gift's token: one of the Ownlet stocks, test XLM, or another token. */
+export const tokenLabel = (token: string) => {
+  const s = stockOf(token);
+  return s ? `${s.symbol} shares` : token === XLM_SAC ? "test XLM" : "tokens";
+};
 
 /** Shares are 7-decimal fixed point on chain. */
 export const UNIT = 10_000_000n;
-export const FAUCET_SHARES = 5n;
+/** Test USDC the faucet gives a new sender. */
+export const FAUCET_USDC = 100n;
+/** The desk sells between 1 and 1,000 USDC per purchase. */
+export const MIN_USDC = 1;
+export const MAX_USDC = 1000;
 
 /** Countries offered in the demo approval step (ISO 3166-1 numeric). */
 export const COUNTRIES: { code: number; name: string }[] = [
@@ -56,3 +70,9 @@ export function parseShares(s: string): bigint {
 export const txUrl = (h: string) => `${NETWORK.explorer}/tx/${h}`;
 export const contractUrl = (c: string) => `${NETWORK.explorer}/contract/${c}`;
 export const short = (s: string, n = 4) => (s.length > 2 * n + 1 ? `${s.slice(0, n)}…${s.slice(-n)}` : s);
+
+/** Format a 7-decimal USDC amount as dollars. */
+export function formatUsd(raw: bigint | number, digits = 2): string {
+  const n = typeof raw === "bigint" ? Number(raw) / 1e7 : raw;
+  return n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits });
+}

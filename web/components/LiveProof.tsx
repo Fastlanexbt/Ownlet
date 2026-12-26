@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { C } from "@/lib/config";
+import { stockOf } from "@/lib/config";
 import { Gift, Stats, getGift, giftCount, vaultStats } from "@/lib/chain";
 
 export interface Proof { stats: Stats; latest?: Gift; overdue: number; total: number }
@@ -14,7 +15,7 @@ export async function loadProof(): Promise<Proof> {
   const gifts = await Promise.all(ids.map((i) => getGift(i).catch(() => undefined)));
   for (const g of gifts) {
     if (!g) continue;
-    if (!latest && g.status === "Claimed" && g.token === C.token) latest = g;
+    if (!latest && g.status === "Claimed" && stockOf(g.token)) latest = g;
     if (g.status === "Open" && g.expiresAt <= now) overdue++;
   }
   return { stats, latest, overdue, total };

@@ -1,57 +1,49 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { BLOCKED, C, TOKEN, contractUrl, countryName, short } from "@/lib/config";
+import { useEffect, useState } from "react";
+import { BLOCKED, C, STOCKS, contractUrl, countryName, formatUsd, short } from "@/lib/config";
 import { useProof } from "@/components/LiveProof";
 import { PhoneDemo } from "@/components/home/PhoneDemo";
 import { Compare, FAQ, FinalCTA, Journey, Proof, Stack, UseCases } from "@/components/home/Sections";
 
-const PRESETS = [
-  { id: "birthday", label: "Birthday", note: "Happy birthday. Your first share." },
-  { id: "abroad", label: "Family abroad", note: "From all of us at home. Hold it and watch it grow." },
-  { id: "thanks", label: "Just because", note: "A small piece of a big company, for you." },
-];
+const QUICK = [10, 25, 50, 100];
 
 function Composer() {
   const router = useRouter();
-  const [preset, setPreset] = useState(PRESETS[0].id);
-  const [amount, setAmount] = useState("1");
-  const [days, setDays] = useState(7);
-  const [note, setNote] = useState(PRESETS[0].note);
-  const go = () => router.push(`/send?amount=${encodeURIComponent(amount)}&days=${days}&note=${encodeURIComponent(note)}`);
+  const [ticker, setTicker] = useState("NVDA");
+  const [usd, setUsd] = useState(25);
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/prices").then((r) => r.json()).then((j) => {
+      if (j.success) setPrices(Object.fromEntries(j.data.stocks.map((x: { ticker: string; price: number }) => [x.ticker, x.price])));
+    }).catch(() => {});
+  }, []);
+  const stock = STOCKS.find((x) => x.ticker === ticker)!;
+  const est = prices[ticker] ? usd / prices[ticker] : undefined;
   return (
     <div className="shell">
       <div className="panel" style={{ padding: 24 }}>
-        <div className="tabs" role="tablist" aria-label="Occasion">
-          {PRESETS.map((p) => (
-            <button key={p.id} role="tab" aria-selected={preset === p.id} onClick={() => { setPreset(p.id); setNote(p.note); }}>{p.label}</button>
+        <label id="h-stock">Pick a stock</label>
+        <div className="minigrid" role="radiogroup" aria-labelledby="h-stock">
+          {STOCKS.map((x) => (
+            <button key={x.ticker} role="radio" aria-checked={ticker === x.ticker} onClick={() => setTicker(x.ticker)}>
+              <b>{x.ticker}</b>
+              <span className="num">{prices[x.ticker] ? formatUsd(prices[x.ticker]) : "…"}</span>
+            </button>
           ))}
         </div>
         <hr className="dash" />
-        <div className="row">
-          <div>
-            <label htmlFor="h-amt">Shares to give</label>
-            <input id="h-amt" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="num" />
-          </div>
-          <div>
-            <label htmlFor="h-days">Claim within</label>
-            <select id="h-days" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-              <option value={1}>1 day</option>
-              <option value={7}>7 days</option>
-              <option value={30}>30 days</option>
-              <option value={90}>90 days</option>
-            </select>
-          </div>
-        </div>
-        <div style={{ marginTop: 14 }}>
-          <label htmlFor="h-note">Note</label>
-          <input id="h-note" value={note} maxLength={280} onChange={(e) => setNote(e.target.value)} />
+        <label id="h-amt">How much</label>
+        <div className="quick" role="radiogroup" aria-labelledby="h-amt">
+          {QUICK.map((q) => <button key={q} aria-pressed={usd === q} role="radio" aria-checked={usd === q} onClick={() => setUsd(q)}>${q}</button>)}
         </div>
         <hr className="dash" />
         <div className="row composer-foot" style={{ alignItems: "center" }}>
-          <p className="small muted" style={{ flex: 2 }}>{TOKEN.symbol} on Stellar testnet. Unclaimed shares come back to you.</p>
-          <button className="btn" style={{ flex: "0 0 auto" }} onClick={go}>Create gift link</button>
+          <p className="small muted" style={{ flex: 2 }}>
+            {est !== undefined ? <>About <b className="num">{est.toFixed(4)}</b> {stock.company} shares, paid in USDC on Stellar.</> : "Paid in USDC on Stellar."}
+          </p>
+          <button className="btn" style={{ flex: "0 0 auto" }} onClick={() => router.push(`/send?stock=${ticker}&usd=${usd}`)}>Continue</button>
         </div>
       </div>
     </div>
@@ -65,6 +57,7 @@ function Trust() {
       <span>{i("M4 7l8-4 8 4v10l-8 4-8-4z")}Stellar Soroban contracts</span>
       <span>{i("M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z")}OpenZeppelin regulated tokens</span>
       <span>{i("M7 11a5 5 0 0 1 10 0v1M12 11v3c0 2-.7 3.9-2 5.5")}Passkey wallets</span>
+      <span>{i("M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5s2.2 3 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3")}Paid in USDC on Stellar</span>
       <span>{i("M20 6L9 17l-5-5")}Fees paid by Ownlet</span>
     </div>
   );
@@ -227,9 +220,9 @@ function Judges() {
       <div className="grid3">
         <div className="card stack">
           <span className="chip">1 minute</span>
-          <h3>Send a share</h3>
-          <p className="muted">On one browser: create a passkey wallet, verify as Nigeria, take 5 test shares, make a link.</p>
-          <Link href="/send" className="btn">Send a share</Link>
+          <h3>Send a stock</h3>
+          <p className="muted">On one browser: create a passkey wallet, verify as Nigeria, take 100 test USDC, and buy $25 of any stock as a gift link.</p>
+          <Link href="/send" className="btn">Send a stock</Link>
         </div>
         <div className="card stack">
           <span className="chip">1 minute</span>
@@ -255,11 +248,11 @@ export default function Home() {
         <div className="photo" role="img" aria-label="Hands holding a wrapped gift" />
         <div className="wrap">
           <div className="copy">
-            <h1>Gift a real stock<span className="soft">with a link.</span></h1>
-            <p className="lede">They tap once and the share is theirs: no wallet to set up, no fees. The stock&apos;s own rules are checked on chain before it lands.</p>
+            <h1>Give someone<span className="soft">a real stock.</span></h1>
+            <p className="lede">Pick a stock, pick an amount, pay in USDC on Stellar. They open a link and the share is theirs: no crypto, no fees. The stock&apos;s own rules are checked on chain before it lands.</p>
             <div className="ctas">
-              <Link href="/send" className="pill lime">Send a share</Link>
-              <a href="#how" className="pill glass">How it&apos;s checked</a>
+              <Link href="/send" className="pill lime">Send a stock</Link>
+              <Link href="/open" className="pill glass">I have a link</Link>
             </div>
           </div>
           <div className="over"><Composer /></div>

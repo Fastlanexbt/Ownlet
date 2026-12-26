@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <WalletProvider>
-          <div className="notice">Stellar testnet demo. <b>tNVDA</b> is a test asset with no value. <a href="/rules">How it works</a></div>
+          <div className="notice">Stellar testnet demo. The stocks are <b>test tokens with no value</b>, paid for in Circle&apos;s testnet USDC. <a href="/rules">How it works</a></div>
           <Header />
           <main>{children}</main>
           <Footer />

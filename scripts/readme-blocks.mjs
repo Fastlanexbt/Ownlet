@@ -17,6 +17,7 @@ const xlm = (v) => `${v.toFixed(3)} XLM`;
 function contracts() {
   const roles = {
     vault: "Ownlet gift vault (this repo). No admin, no upgrade.",
+    desk: "Ownlet stock desk (this repo). Sells listed stocks for USDC at an issuer-signed price; never holds USDC.",
     token: `${dep.token.symbol}, the test stock: OpenZeppelin regulated token (ERC-3643 / SEP-57)`,
     identityRegistry: "Wallet → verified identity + country of residence",
     identityVerifier: "Checks a wallet holds a valid KYC claim from a trusted issuer",
@@ -25,8 +26,10 @@ function contracts() {
     claimTopicsAndIssuers: "Which claims are required and who may sign them",
     claimIssuer: "Verifies the issuer's signature on each KYC claim",
   };
-  const rows = Object.entries(dep.contracts).map(([k, c]) => `| ${roles[k] ?? k} | ${ct(c)} |`).join("\n");
-  return `| Contract | Address |\n|---|---|\n${rows}\n\nDeployed ${dep.deployedAt.slice(0, 10)} from OpenZeppelin \`stellar-contracts\` @ \`${dep.openzeppelinCommit.slice(0, 7)}\`; vault code hash \`${dep.vaultWasmHash.slice(0, 16)}…\` (CI rebuilds it and compares).`;
+  const rows = Object.entries(dep.contracts).filter(([k]) => k !== "token").map(([k, c]) => `| ${roles[k] ?? k} | ${ct(c)} |`).join("\n");
+  const stocks = dep.stocks.map((x) => `| \`${x.symbol}\`, test ${x.company} share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | ${ct(x.contract)} |`).join("\n");
+  const usdc = `| USDC: Circle's testnet USDC on Stellar (\`${dep.usdc.asset.split(":")[0]}:${dep.usdc.asset.split(":")[1].slice(0, 4)}…${dep.usdc.asset.slice(-4)}\`) | ${ct(dep.usdc.contract)} |`;
+  return `| Contract | Address |\n|---|---|\n${rows}\n${usdc}\n${stocks}\n\nDeployed ${dep.deployedAt.slice(0, 10)} from OpenZeppelin \`stellar-contracts\` @ \`${dep.openzeppelinCommit.slice(0, 7)}\`; vault code hash \`${dep.vaultWasmHash.slice(0, 16)}…\`, desk code hash \`${dep.deskWasmHash.slice(0, 16)}…\` (CI rebuilds both and compares).`;
 }
 
 function measured() {
@@ -35,6 +38,7 @@ function measured() {
   const get = (k) => c[k]?.avgXLM ?? NaN;
   const verify = get("issuer: verify holder (per transaction)") * 3;
   const sponsorPerGift = get("create-wallet") + get("vault.claim");
+  const sec = (k) => (t[k] ?? NaN).toFixed(1);
   const pick = (re) => Object.entries(t).filter(([k]) => re.test(k)).map(([, v]) => v);
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const openToOwn = t[Object.keys(t).find((k) => k.startsWith("recipient: open link"))];
@@ -44,7 +48,8 @@ function measured() {
     `| New user: open the link → owns the share (new passkey wallet, verification, claim) | **${openToOwn.toFixed(0)} s** | |`,
     `| Create a passkey wallet | ${avg(pick(/create passkey wallet/)).toFixed(1)} s, ${xlm(get("create-wallet"))} | Ownlet sponsor |`,
     `| Issuer verification (identity, KYC claim, registry: 3 transactions) | ${avg(pick(/verification/)).toFixed(1)} s, ${xlm(verify)} | Issuer |`,
-    `| Create a gift link (lock shares in the vault) | ${t["sender: create gift link"].toFixed(1)} s, ${xlm(get("vault.create"))} | Ownlet sponsor |`,
+    `| Pay USDC for a stock and lock it in a gift link (one transaction) | ${sec("sender: pay USDC and create gift link")} s, ${xlm(get("desk.buy_gift"))} | Ownlet sponsor |`,
+    `| Pay USDC for a stock sent straight to a verified address | ${sec("sender: pay USDC and send to an address")} s, ${xlm(get("desk.buy_send"))} | Ownlet sponsor |`,
     `| Claim a gift | ${xlm(get("vault.claim"))} | Ownlet sponsor |`,
     `| **Sponsor cost to onboard a recipient and deliver a gift** | **${xlm(sponsorPerGift)}** | Ownlet sponsor |`,
     "",

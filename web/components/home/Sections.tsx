@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BLOCKED, C, DEPLOYMENT, TOKEN, contractUrl, countryName, short } from "@/lib/config";
+import { BLOCKED, C, DEPLOYMENT, contractUrl, countryName, short } from "@/lib/config";
 import ev from "@/lib/evidence.json";
 
 const fmt = (n: number | null, d = 1) => (n === null ? "…" : n.toFixed(d));
@@ -111,7 +111,7 @@ export function Journey() {
 /* ------------------------------------------------------------------ comparison */
 export function Compare() {
   const rows: [string, React.ReactNode, React.ReactNode, React.ReactNode][] = [
-    ["What they receive", "Store credit", "A share", <>A share <span className="src">{TOKEN.symbol} is a test asset on testnet</span></>],
+    ["What they receive", "Store credit", "A share", <>A share <span className="src">test tokens on testnet, priced like the real stock</span></>],
     ["What they need first", "Nothing", <>A brokerage account<span className="src">Source: AOL Finance</span></>, "A phone with a passkey"],
     ["Sent as a link", "Often, as an e-gift card", "No", "Yes"],
     ["Who checks they may hold it", "Not applicable", "The broker", "The stock's own contract, on chain, on every claim"],
@@ -222,7 +222,9 @@ export function Stack() {
 /* ------------------------------------------------------------------ FAQ */
 export function FAQ() {
   const qa: [string, React.ReactNode][] = [
-    ["Is this a real stock?", <>Not yet. {TOKEN.symbol} is a test asset on Stellar testnet with no value, issued with the same OpenZeppelin regulated-token contracts a real issuer would use. Real tokenized US stocks are not on Stellar yet: <a href="https://www.dtcc.com/news/2026/may/27/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy">DTCC expects DTC-tokenized assets on Stellar in the first half of 2027</a>.</>],
+    ["Is this a real stock?", <>Not yet. The eight stocks (tNVDA, tAAPL, tTSLA and the rest) are test tokens on Stellar testnet with no value, priced at the real stock&apos;s market price and issued with the same OpenZeppelin regulated-token contracts a real issuer would use. Real tokenized US stocks are not on Stellar yet: <a href="https://www.dtcc.com/news/2026/may/27/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy">DTCC expects DTC-tokenized assets on Stellar in the first half of 2027</a>.</>],
+    ["How do I pay?", "In USDC on Stellar, from your passkey wallet. The issuer's server signs today's price, valid for 3 minutes, and the desk contract checks that signature, takes your USDC and delivers the shares in the same transaction. On testnet you get 100 test USDC (Circle's testnet USDC) to try it."],
+    ["Can I send to a Stellar address instead of a link?", "Yes, if the address is already verified by the stock's issuer. The shares go straight there on chain, and the country rule still runs. If the issuer's rule refuses, the whole transaction is undone and your USDC stays put."],
     ["Do they need crypto or an app?", "No. They open the link in their phone's browser and create a passkey. Ownlet pays every network fee, so they never need XLM."],
     ["What if they live where the stock isn't allowed?", <>The claim is refused on chain and nothing moves. The gift keeps waiting, and returns to you at the end of the claim window. On testnet the blocked countries are {BLOCKED.map(countryName).join(", ")}, mirroring where tokenized US stocks aren&apos;t offered to retail clients today.</>],
     ["What if they never claim it?", "After the date you picked, anyone can trigger the refund, and the vault can only send the shares back to you. A daily job does it automatically. You can also cancel an open gift yourself."],
@@ -251,9 +253,9 @@ export function FinalCTA() {
     <section className="wrap" style={{ paddingBottom: 96 }}>
       <div className="cta-band">
         <h2>Send your first share<span className="soft">in about a minute.</span></h2>
-        <p>Make a passkey wallet, take five free test shares and send a link. Open it on another phone to watch it land.</p>
+        <p>Make a passkey wallet, take 100 test USDC, pick a stock and send a link. Open it on another phone to watch it land.</p>
         <div className="ctas">
-          <Link href="/send" className="pill ink">Send a share</Link>
+          <Link href="/send" className="pill ink">Send a stock</Link>
           <Link href="/rules" className="pill soft" style={{ background: "rgba(255,255,255,.55)" }}>See the rules and contracts</Link>
         </div>
       </div>

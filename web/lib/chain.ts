@@ -10,7 +10,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { Buffer } from "buffer";
-import { C, NETWORK, SPONSOR } from "./config";
+import { C, NETWORK, SPONSOR, STOCKS, USDC } from "./config";
 import { whenFree } from "./busy";
 
 export const rpc = new R.Server(NETWORK.rpcUrl);
@@ -86,8 +86,15 @@ export async function vaultStats(): Promise<Stats> {
 export async function giftCount(): Promise<number> {
   return Number(await view(C.vault, "count"));
 }
-export async function shareBalance(who: string): Promise<bigint> {
-  return BigInt((await view(C.token, "balance", addr(who))) as bigint);
+export async function tokenBalance(token: string, who: string): Promise<bigint> {
+  return BigInt((await view(token, "balance", addr(who))) as bigint);
+}
+export const shareBalance = (who: string) => tokenBalance(C.token, who);
+export const usdcBalance = (who: string) => tokenBalance(USDC.contract, who).catch(() => 0n);
+/** Every listed stock this account holds, by contract. */
+export async function holdings(who: string): Promise<Record<string, bigint>> {
+  const r = await Promise.all(STOCKS.map((s) => tokenBalance(s.contract, who).catch(() => 0n)));
+  return Object.fromEntries(STOCKS.map((s, i) => [s.contract, r[i]]));
 }
 export async function claimMessage(id: number, recipient: string): Promise<Uint8Array> {
   return new Uint8Array((await view(C.vault, "claim_message", u32(id), addr(recipient))) as Uint8Array);
@@ -125,8 +132,31 @@ const KNOWN: Record<string, string> = {
   "Error(Contract, #8)": "This link key was already used.",
   "Error(Contract, #9)": "This wallet has reached its gift limit.",
   "Error(Crypto, InvalidInput)": "This link is not valid for this gift.",
+  "Error(Contract, #10)": "Not enough USDC in your wallet.",
+  "Error(Contract, #13)": "This account can't receive USDC yet.",
 };
 export function explain(code: string | undefined, raw = ""): string {
   if (code && KNOWN[code]) return KNOWN[code];
   return code ? `The network refused it (${code}).` : raw.slice(0, 200) || "Something went wrong.";
+}
+
+/** Messages for the stock desk's own errors (its numbers overlap with the vault's). */
+const DESK: Record<string, string> = {
+  "Error(Contract, #1)": "That stock isn't on sale right now.",
+  "Error(Contract, #2)": "The price quote ran out. Get a fresh price and try again.",
+  "Error(Contract, #3)": "The price quote was refused.",
+  "Error(Contract, #4)": "The price quote was refused.",
+  "Error(Contract, #5)": "Pick an amount between $1 and $1,000.",
+  "Error(Contract, #6)": "That amount is too small to buy any of this stock.",
+  "Error(Contract, #7)": "The desk has run out of this stock.",
+  "Error(Crypto, InvalidInput)": "The price quote's signature was refused.",
+};
+/** Turn an error from a desk purchase into a plain message. */
+export function explainDesk(e: unknown): string {
+  if (e instanceof ChainError && e.code) {
+    // Errors from the stock token or USDC keep their usual meaning.
+    if (/#3\d\d\)|#10\)|#13\)/.test(e.code)) return e.message;
+    if (DESK[e.code]) return DESK[e.code];
+  }
+  return String((e as Error)?.message ?? e);
 }

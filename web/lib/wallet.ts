@@ -96,7 +96,11 @@ export async function callSponsored(contract: string, fn: string, args: xdr.ScVa
 async function relay(body: { func: string; auth: string[] }): Promise<Relayed> {
   const r = await fetch("/api/relay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!j.success) throw new Error(j.error || `Relay refused (${r.status}).`);
+  if (!j.success) {
+    // Keep the contract's error code so the page can explain it in context.
+    if (j.code) { const e = new ChainError(j.code); if (!/^The network refused/.test(j.error ?? "")) e.message = j.error; throw e; }
+    throw new Error(j.error || `Relay refused (${r.status}).`);
+  }
   return j.data;
 }
 

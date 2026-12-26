@@ -1,17 +1,17 @@
 {
-  "e2eRanAt": "2026-12-26T07:55:30.958Z",
-  "e2ePassed": 8,
-  "e2eTotal": 8,
-  "openToOwnSeconds": 24.5,
-  "walletSeconds": 3.839,
-  "verifySeconds": 17.297,
-  "giftSeconds": 4.862,
+  "e2eRanAt": "2026-12-26T08:38:14.119Z",
+  "e2ePassed": 14,
+  "e2eTotal": 14,
+  "openToOwnSeconds": 24.2,
+  "walletSeconds": 4.854,
+  "verifySeconds": 17.358999999999998,
+  "giftSeconds": 3.884,
   "costWalletXLM": 0.01142,
-  "costGiftXLM": 0.03783,
+  "costGiftXLM": 0.08144,
   "costClaimXLM": 0.06013,
-  "attacksRefused": 27,
-  "attacksTotal": 27,
-  "attacksRanAt": "2026-12-26T07:53:27.786Z",
+  "attacksRefused": 47,
+  "attacksTotal": 47,
+  "attacksRanAt": "2026-12-26T08:40:42.964Z",
   "attackSamples": [
     {
       "group": "Stock rules",
@@ -84,6 +84,86 @@
       "outcome": "Error(Contract, #2)"
     },
     {
+      "group": "Stock desk",
+      "name": "buy at a price signed by someone other than the issuer ($0.0000001 a share)",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "use the issuer's AAPL quote to buy NFLX",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "keep the issuer's signature but lower the price",
+      "outcome": "Error(Crypto, InvalidInput)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "use a quote after its deadline",
+      "outcome": "Error(Contract, #2)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "use a quote that claims to last an hour",
+      "outcome": "Error(Contract, #3)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy a token the desk doesn't list (test XLM)",
+      "outcome": "Error(Contract, #1)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "pay less than 1 USDC",
+      "outcome": "Error(Contract, #5)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "pay more than 1,000 USDC in one purchase",
+      "outcome": "Error(Contract, #5)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy for a verified wallet resident in the US",
+      "outcome": "Error(Contract, #387)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "buy for an address the issuer never verified",
+      "outcome": "Error(Contract, #321)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "spend someone else's USDC",
+      "outcome": "Error(Contract, #321)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "replace the issuer's quote key with an attacker's",
+      "outcome": "failed on chain (missing the issuer's approval)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "list a token of the attacker's choosing",
+      "outcome": "failed on chain (missing the issuer's approval)"
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"withdraw\" to take the desk's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"upgrade\" to take the desk's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
+      "group": "Stock desk",
+      "name": "call \"transfer\" to take the desk's shares or change its code",
+      "outcome": "no such function"
+    },
+    {
       "group": "Sponsor relay",
       "name": "move the sponsor's XLM to an attacker",
       "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
@@ -96,7 +176,7 @@
     {
       "group": "Sponsor relay",
       "name": "gift of the sponsor's XLM through the vault",
-      "outcome": "HTTP 403: Gifts through the relay are limited to the Ownlet test stock."
+      "outcome": "HTTP 403: Gifts through the relay are limited to the listed test stocks."
     },
     {
       "group": "Sponsor relay",
@@ -116,12 +196,27 @@
     {
       "group": "Sponsor relay",
       "name": "call the stock contract directly",
-      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
+      "outcome": "HTTP 403: Only passkey wallets can send shares through the relay."
     },
     {
       "group": "Sponsor relay",
       "name": "hand the sponsor a ready-signed transaction",
       "outcome": "HTTP 400: Signed transactions are not relayed; send { func, auth }."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "buy at the desk from an ordinary account (relay serves passkey wallets only)",
+      "outcome": "HTTP 403: Only passkey wallets can buy through the relay."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "have the sponsor pay for the desk's admin call",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
+    },
+    {
+      "group": "Sponsor relay",
+      "name": "move the sponsor's USDC to an attacker",
+      "outcome": "HTTP 403: The relay only pays for Ownlet gift actions."
     },
     {
       "group": "Issuer API",
@@ -140,10 +235,15 @@
     },
     {
       "group": "Issuer API",
-      "name": "take test shares into an ordinary account",
-      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test shares."
+      "name": "take test USDC into an ordinary account",
+      "outcome": "HTTP 400: Only Ownlet passkey wallets can get test USDC."
+    },
+    {
+      "group": "Issuer API",
+      "name": "get a signed quote for a stock that isn't listed",
+      "outcome": "HTTP 400: That stock is not on sale."
     }
   ],
-  "verifyPassed": 42,
+  "verifyPassed": 63,
   "verifyFailed": 0
 }

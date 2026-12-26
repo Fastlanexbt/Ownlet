@@ -1,12 +1,15 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { isApproved, shareBalance } from "@/lib/chain";
+import { holdings as readHoldings, isApproved, usdcBalance } from "@/lib/chain";
 
 interface WalletState {
   ready: boolean;
   id?: string;
   approved: boolean;
-  balance: bigint;
+  /** Test USDC, 7 decimals. */
+  usdc: bigint;
+  /** Shares of each listed stock, by contract. */
+  holdings: Record<string, bigint>;
   create: (label: string) => Promise<string>;
   signIn: () => Promise<string | undefined>;
   signOut: () => Promise<void>;
@@ -19,13 +22,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [id, setId] = useState<string>();
   const [approved, setApproved] = useState(false);
-  const [balance, setBalance] = useState(0n);
+  const [usdc, setUsdc] = useState(0n);
+  const [holdings, setHoldings] = useState<Record<string, bigint>>({});
 
   const load = useCallback(async (w?: string) => {
-    if (!w) { setApproved(false); setBalance(0n); return; }
-    const [a, b] = await Promise.all([isApproved(w), shareBalance(w).catch(() => 0n)]);
+    if (!w) { setApproved(false); setUsdc(0n); setHoldings({}); return; }
+    const [a, u, h] = await Promise.all([isApproved(w), usdcBalance(w), readHoldings(w).catch(() => ({}))]);
     setApproved(a);
-    setBalance(b);
+    setUsdc(u);
+    setHoldings(h);
   }, []);
 
   useEffect(() => {
@@ -45,7 +50,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     ready,
     id,
     approved,
-    balance,
+    usdc,
+    holdings,
     create: async (label) => {
       const { createWallet } = await import("@/lib/wallet");
       const w = await createWallet(label);

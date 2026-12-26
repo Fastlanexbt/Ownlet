@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { C, TOKEN, formatShares, short } from "@/lib/config";
-import { tokenLabel } from "@/lib/config";
+import { stockOf, tokenLabel } from "@/lib/config";
 import { ChainError, Gift, addr, bytes, claimMessage, getGift, giftIdForKey, u32 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
 import { CreateWallet, Step, TxLink, Verify, useAction } from "@/components/WalletSteps";
@@ -99,7 +99,7 @@ export default function GiftPage() {
   return (
     <div className="wrap narrow block-sm stack-lg">
       <div style={{ paddingTop: 28 }}>
-        <GiftCard kind={g.token === C.token ? "A gift of shares" : "A test gift"} amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} note={g.note || undefined} rows={rows} state={state} arrive />
+        <GiftCard kind={stockOf(g.token) ? "A gift of shares" : "A test gift"} amount={formatShares(g.amount)} symbol={tokenLabel(g.token)} note={g.note || undefined} rows={rows} state={state} arrive />
       </div>
 
       {g.status === "Claimed" ? (
@@ -111,7 +111,7 @@ export default function GiftPage() {
               {claimed ? <p className="note okline">From opening the link to owning the share: <b className="num">{claimed.seconds} s</b>. <TxLink hash={claimed.hash} label="Delivered" /></p> : null}
               <div className="row" style={{ flexWrap: "wrap", maxWidth: 440 }}>
                 <Link href="/wallet" className="btn">See your wallet</Link>
-                <Link href="/send" className="btn quiet">Send a share to someone</Link>
+                <Link href="/send" className="btn quiet">Send a stock to someone</Link>
               </div>
             </>
           ) : <p className="muted">Each gift link works once.</p>}
