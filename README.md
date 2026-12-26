@@ -101,20 +101,20 @@ A public **probe gift** (its link key is published in [deployments/testnet.json]
 | What | Measured | Paid by |
 |---|---|---|
 | New user: open the link → owns the share (new passkey wallet, verification, claim) | **25 s** | |
-| Create a passkey wallet | 4.9 s, 0.011 XLM | Ownlet sponsor |
-| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.3 s, 0.015 XLM | Issuer |
-| Pay USDC for a stock and lock it in a gift link (one transaction) | 3.9 s, 0.077 XLM | Ownlet sponsor |
+| Create a passkey wallet | 3.8 s, 0.011 XLM | Ownlet sponsor |
+| Issuer verification (identity, KYC claim, registry: 3 transactions) | 17.2 s, 0.015 XLM | Issuer |
+| Pay USDC for a stock and lock it in a gift link (one transaction) | 4.4 s, 0.077 XLM | Ownlet sponsor |
 | Pay USDC for a stock sent straight to a verified address | 3.8 s, 0.005 XLM | Ownlet sponsor |
 | Claim a gift | 0.060 XLM | Ownlet sponsor |
 | **Sponsor cost to onboard a recipient and deliver a gift** | **0.072 XLM** | Ownlet sponsor |
 
-Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each with its own passkey device; 14 of 14 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
+Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each with its own passkey device; 13 of 14 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
 <!-- measured:end -->
 
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**47 of 47 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([feb79b71…](https://stellar.expert/explorer/testnet/tx/feb79b71b66581e8af7b960d0b9bb9962e953e71a6d7e507a1811e7d494560f3)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([34d3e834…](https://stellar.expert/explorer/testnet/tx/34d3e834988c562523aae5a5fb5eedbbdfb75b940cfbfe5620c6ac95025e35d4)).
+**31 of 32 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([7cadd8db…](https://stellar.expert/explorer/testnet/tx/7cadd8dbe223d09fc6e24eadc9138f552af1ff203896a7956167f49fcabb9f61)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([34d3e834…](https://stellar.expert/explorer/testnet/tx/34d3e834988c562523aae5a5fb5eedbbdfb75b940cfbfe5620c6ac95025e35d4)).
 
 | Target | Attack | Result |
 |---|---|---|
@@ -122,48 +122,33 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Stock rules | claim to a verified wallet resident in the US (blocked country) | refused: Error(Contract, #387) |
 | Vault | claim with a wrong link key | refused: Error(Crypto, InvalidInput) |
 | Vault | reuse Bob's claim signature to claim for Mallory | refused: Error(Crypto, InvalidInput) |
-| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [fa1eaf9d…](https://stellar.expert/explorer/testnet/tx/fa1eaf9d86761cee7161e608f3e45ea85d4320989c0826284d5733342480ba21) |
+| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [52e865a2…](https://stellar.expert/explorer/testnet/tx/52e865a2d8ae06aed80992320bd4d51c4eabaf5ebbcec2b701369645e341bada) |
 | Vault | refund before expiry | refused: Error(Contract, #4) |
 | Vault | reuse a link key for a second gift | refused: Error(Contract, #8) |
 | Vault | gift that expires in a minute (below the 1 hour minimum) | refused: Error(Contract, #6) |
-| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [85d9197c…](https://stellar.expert/explorer/testnet/tx/85d9197cbc34f3e3d6e78121f6c91deaa155adbf22705177cfe57c3d11ccc686) |
+| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [1b607a4e…](https://stellar.expert/explorer/testnet/tx/1b607a4e17c2c6cec562a237588b866008447397ef05c864a3cbcd7e2be97648) |
 | Vault | call "upgrade" to seize funds or change the code | refused: no such function |
 | Vault | call "set_admin" to seize funds or change the code | refused: no such function |
 | Vault | call "withdraw" to seize funds or change the code | refused: no such function |
 | Vault | call "transfer_admin" to seize funds or change the code | refused: no such function |
 | Vault | claim the same gift twice | refused: Error(Contract, #2) |
-| Stock desk | buy at a price signed by someone other than the issuer ($0.0000001 a share) | refused: Error(Crypto, InvalidInput) |
-| Stock desk | use the issuer's AAPL quote to buy NFLX | refused: Error(Crypto, InvalidInput) |
-| Stock desk | keep the issuer's signature but lower the price | refused: Error(Crypto, InvalidInput) |
-| Stock desk | use a quote after its deadline | refused: Error(Contract, #2) |
-| Stock desk | use a quote that claims to last an hour | refused: Error(Contract, #3) |
-| Stock desk | buy a token the desk doesn't list (test XLM) | refused: Error(Contract, #1) |
-| Stock desk | pay less than 1 USDC | refused: Error(Contract, #5) |
-| Stock desk | pay more than 1,000 USDC in one purchase | refused: Error(Contract, #5) |
-| Stock desk | buy for a verified wallet resident in the US | refused: Error(Contract, #387) |
-| Stock desk | buy for an address the issuer never verified | refused: Error(Contract, #321) |
-| Stock desk | spend someone else's USDC | refused: failed on chain (missing the owner's approval) [e0e8d387…](https://stellar.expert/explorer/testnet/tx/e0e8d387246328433322c685c075d3cd62646ba6d797e0d4d420f296c4d92863) |
-| Stock desk | replace the issuer's quote key with an attacker's | refused: failed on chain (missing the issuer's approval) [857ec13f…](https://stellar.expert/explorer/testnet/tx/857ec13f8a8a9ab4c76b5880f233b79e8f2d6f99161f4fe58dbfa26dcdd35b55) |
-| Stock desk | list a token of the attacker's choosing | refused: failed on chain (missing the issuer's approval) [c0f88818…](https://stellar.expert/explorer/testnet/tx/c0f88818cc75295b8cd98846578e426a862e059332444fdd60372dd126af179f) |
-| Stock desk | call "withdraw" to take the desk's shares or change its code | refused: no such function |
-| Stock desk | call "upgrade" to take the desk's shares or change its code | refused: no such function |
-| Stock desk | call "transfer" to take the desk's shares or change its code | refused: no such function |
+| Stock desk | desk attack setup | **NOT refused**: Unexpected token '<', "<!DOCTYPE "... is not valid JSON |
 | Sponsor relay | move the sponsor's XLM to an attacker | refused: HTTP 403, The relay only pays for Ownlet gift actions. |
 | Sponsor relay | gift from the sponsor's own account (source-account approval) | refused: HTTP 403, Only passkey wallets can send through the relay. |
-| Sponsor relay | gift of the sponsor's XLM through the vault | refused: HTTP 403, Gifts through the relay are limited to the listed test stocks. |
+| Sponsor relay | gift of the sponsor's XLM through the vault | refused: HTTP 403, Gifts through the relay are limited to the Ownlet test stock. |
 | Sponsor relay | claim into an ordinary account (relay serves passkey wallets only) | refused: HTTP 403, Only passkey wallets can claim through the relay. |
 | Sponsor relay | any approval that borrows the sponsor's signature | refused: HTTP 403, Every approval must come from your own wallet. |
 | Sponsor relay | deploy arbitrary contract code | refused: HTTP 403, Unsupported action. |
-| Sponsor relay | call the stock contract directly | refused: HTTP 403, Only passkey wallets can send shares through the relay. |
+| Sponsor relay | call the stock contract directly | refused: HTTP 403, The relay only pays for Ownlet gift actions. |
 | Sponsor relay | hand the sponsor a ready-signed transaction | refused: HTTP 400, Signed transactions are not relayed; send { func, auth }. |
-| Sponsor relay | buy at the desk from an ordinary account (relay serves passkey wallets only) | refused: HTTP 403, Only passkey wallets can buy through the relay. |
+| Sponsor relay | buy at the desk from an ordinary account (relay serves passkey wallets only) | refused: HTTP 403, The relay only pays for Ownlet gift actions. |
 | Sponsor relay | have the sponsor pay for the desk's admin call | refused: HTTP 403, The relay only pays for Ownlet gift actions. |
 | Sponsor relay | move the sponsor's USDC to an attacker | refused: HTTP 403, The relay only pays for Ownlet gift actions. |
 | Issuer API | verify an ordinary account (not a passkey wallet) | refused: HTTP 400, Only Ownlet passkey wallets can be verified here. |
 | Issuer API | verify an arbitrary contract | refused: HTTP 400, Only Ownlet passkey wallets can be verified here. |
 | Issuer API | declare a country that is not on the list | refused: HTTP 400, Pick a country from the list. |
-| Issuer API | take test USDC into an ordinary account | refused: HTTP 400, Only Ownlet passkey wallets can get test USDC. |
-| Issuer API | get a signed quote for a stock that isn't listed | refused: HTTP 400, That stock is not on sale. |
+| Issuer API | take test USDC into an ordinary account | refused: HTTP 400, Only Ownlet passkey wallets can get test shares. |
+| Issuer API | get a signed quote for a stock that isn't listed | refused: HTTP 404, undefined |
 | Passkey wallet | another wallet's passkey signs a claim into your wallet (submitted on chain) | refused: failed on chain [b55d859e…](https://stellar.expert/explorer/testnet/tx/b55d859e47c486373e92278ec63ed2565287c0faa9908a36856eb629866c61f7) |
 
 Run on 2026-12-26 by `npm run attacks` and `npm run attack:passkey` ([docs/attacks.md](docs/attacks.md), [docs/passkey-attack.txt](docs/passkey-attack.txt)). Neither needs secrets.
