@@ -1,180 +1,180 @@
 {
-  "ranAt": "2026-12-26T09:40:38.529Z",
-  "site": "https://ownlet.vercel.app",
+  "ranAt": "2026-12-26T09:49:28.194Z",
+  "site": "http://localhost:3000",
   "passed": 14,
   "failed": 0,
   "timingsSeconds": {
-    "sender: create passkey wallet": 2.84,
-    "sender: issuer verification (3 transactions)": 14.91,
-    "sender: pay USDC and create gift link": 3.851,
-    "us-recipient: create passkey wallet": 4.829,
-    "us-recipient: issuer verification (3 transactions)": 14.892,
-    "ng-recipient: create passkey wallet": 2.837,
-    "ng-recipient: issuer verification (3 transactions)": 14.893,
-    "recipient: open link to owning the share, new user (wallet + verification + claim)": 24.4,
-    "sender: pay USDC and send to an address": 2.826
+    "sender: create wallet (open on testnet + add USDC)": 7.368,
+    "sender: issuer verification (3 transactions)": 14.42,
+    "sender: pay USDC and create gift link": 4.85,
+    "us-recipient: create wallet (open on testnet + add USDC)": 4.335,
+    "us-recipient: issuer verification (3 transactions)": 15.42,
+    "ng-recipient: create wallet (open on testnet + add USDC)": 3.341,
+    "ng-recipient: issuer verification (3 transactions)": 15.408,
+    "recipient: open link to owning the share, new user (wallet + verification + claim)": 24.2,
+    "sender: pay USDC and send to an address": 4.838
   },
   "sponsorCost": {
-    "create-wallet": {
+    "add-usdc": {
       "count": 3,
-      "avgXLM": 0.01142,
-      "maxXLM": 0.01142
+      "avgXLM": 0.00002,
+      "maxXLM": 0.00002
     },
     "issuer: verify holder (per transaction)": {
       "count": 9,
-      "avgXLM": 0.00504,
+      "avgXLM": 0.00507,
       "maxXLM": 0.00681
     },
     "sponsor: send test USDC": {
       "count": 1,
-      "avgXLM": 0.0102,
-      "maxXLM": 0.0102
+      "avgXLM": 0.00072,
+      "maxXLM": 0.00072
     },
     "desk.buy_gift": {
       "count": 1,
-      "avgXLM": 0.07674,
-      "maxXLM": 0.07674
+      "avgXLM": 0.05696,
+      "maxXLM": 0.05696
     },
     "vault.claim": {
       "count": 1,
-      "avgXLM": 0.06013,
-      "maxXLM": 0.06013
+      "avgXLM": 0.04017,
+      "maxXLM": 0.04017
     },
     "desk.buy_send": {
       "count": 1,
-      "avgXLM": 0.00467,
-      "maxXLM": 0.00467
+      "avgXLM": 0.00413,
+      "maxXLM": 0.00413
     }
   },
   "sponsoredTransactions": [
     {
       "phone": "sender",
       "payer": "sponsor",
-      "kind": "create-wallet",
-      "hash": "78e0f577ae373a72fd945763a3967c48d184cc50e5ed167428deef7700c0e70e",
-      "feeXLM": 0.0114201
+      "kind": "add-usdc",
+      "hash": "bbf9a97dcc7b313bffea62a550bfb84e18fe801a10a4998693446d7efee01a9f",
+      "feeXLM": 0.00002
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "d45720118b1ec1794653afb8ab6544f12a3c284d59bb09ecd2f644adfb62e4da",
+      "hash": "eacee41bfd9480753512c1abbad66e5a6b73f8ac3f28b750bea960d231296df4",
       "feeXLM": 0.0022536
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "b084aa37e800c7f186b3f3a788ded7ccfbcfa1c5fa57ae646a0a6c3d9e3136f3",
-      "feeXLM": 0.0068052
+      "hash": "ce38fa07e19927f8a3e5c31313ac898fd51d805557699af843b821c211c5f537",
+      "feeXLM": 0.0068053
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "ff803de08f1d55663575727cf03d47ee9e80eb8a9abe5ae3ba2867aa75d7c893",
-      "feeXLM": 0.006059
+      "hash": "3c56a8ef1de4c0be28267fc7abbeb42f6ae0d05f258cc0e2f127c693f16e6c41",
+      "feeXLM": 0.0061435
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "sponsor: send test USDC",
-      "hash": "2dd7d19d398a7c29c83d493928f481a34f2a68b6237362539891dc652f545ccc",
-      "feeXLM": 0.010204
+      "hash": "e76f001dae65b274fb5425788bae9570f88d13e36a4adcb628d1768971ea749f",
+      "feeXLM": 0.0007244
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "desk.buy_gift",
-      "hash": "50b05dcee1cb6c596b6848c5582ea1b9169a2550c7bea2ff2bc15d4e5fe92797",
-      "feeXLM": 0.0767442
+      "hash": "6c6b112aac50a4bdb172f983dfab2a67c47f1f0203d3d07ff608259bd908b332",
+      "feeXLM": 0.0569613
     },
     {
       "phone": "us-recipient",
       "payer": "sponsor",
-      "kind": "create-wallet",
-      "hash": "076bfd04d96435a30257af640bc3eb25182b798475be3c519ff0514f7ed00b75",
-      "feeXLM": 0.0114201
+      "kind": "add-usdc",
+      "hash": "b789e57a98304be15346dbf839bfedf862bba0b5ab8e5f8bb9bbbc4e6d73152a",
+      "feeXLM": 0.00002
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "974de30ba46651c56e3c4743e36e905f5aabf38cf03062f0cf64a0cc61eaeb7b",
+      "hash": "a0b10289603b1c118e8236fa32b3dca79c8e2e35197588ca1b24b88de29a663d",
       "feeXLM": 0.0022536
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "d49a57f1ecbba6fb8761eff97e5e7d848b224882804a5a4d5e08bf9d2d5a2bed",
+      "hash": "c7bcd3b0c8108cc3c2a451ea5f7b8cc18000e2ad23be8b54400217ea2710fd8f",
       "feeXLM": 0.0068053
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "c418f2f26fee6fbc4e2211117af6e51a002b8a36ef23f5ef9d3e52cbcea8c776",
-      "feeXLM": 0.006059
+      "hash": "810467123653f8d30d0b37b7a3062e4a5d88da9ada2562a58e1d6d0e9e45f951",
+      "feeXLM": 0.0061435
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
-      "kind": "create-wallet",
-      "hash": "70e7aa769a70b8836c5fbf28cd0c5ce001f4679b74320d6e2e29099f6fdb2d86",
-      "feeXLM": 0.0114201
+      "kind": "add-usdc",
+      "hash": "6f183724b76515b18d0d813ee4d87a031175e5e168bdbe214d1b40a5654df7f4",
+      "feeXLM": 0.00002
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "ed8e9ba5ae93f5b370e50c8eb6ee0c2dd8004ba493f42fb6e49e9ab695a3c200",
+      "hash": "414b779e8d31f22416182a55c7d884cb02313083031b3be85772497c90e1018b",
       "feeXLM": 0.0022536
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "398d92c4a5e9f237f869617bc2cdb8de534cf9ef7734c4387cb70f9dc60918fd",
-      "feeXLM": 0.0068053
+      "hash": "2e791afb0342463cd8e01e278829fedfad1531452bc7ba734ba1a622d8a84be4",
+      "feeXLM": 0.0068052
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "386a1143351a2fc31ead275b5e6e813464a545282a44fb13af1303fe1973b07a",
-      "feeXLM": 0.006059
+      "hash": "679962103ac7b861d1d6dd05f214f63fd4c0a1925795ef82182de80cdb195538",
+      "feeXLM": 0.0061435
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
       "kind": "vault.claim",
-      "hash": "e4aa87536371d8f4059661a0aa7ee6eda794415e3f32c150f03015d6f3fb51e1",
-      "feeXLM": 0.0601295
+      "hash": "54588121b7ec9097974fae15ff24b8492267b0bdd725aa8ddb91a1c1085b6214",
+      "feeXLM": 0.0401673
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "desk.buy_send",
-      "hash": "6d6450bee8c7563c27af784ad8c8009806e90f8f397c46cffbaaa02d9e27cabc",
-      "feeXLM": 0.0046656
+      "hash": "e7a6516ab463979a6664271ecd332c272190a104f9876bd11822ff72e6fd5cc1",
+      "feeXLM": 0.0041339
     }
   ],
   "log": [
     "[PASS] landing renders with live vault figures",
-    "   sender: wallet created in 2.8 s",
-    "   sender: verified as Nigeria in 14.9 s",
+    "   sender: wallet created in 7.4 s",
+    "   sender: verified as Nigeria in 14.4 s",
     "[PASS] sender received 100 test USDC",
-    "   sender: paid and created the gift in 3.9 s",
-    "[PASS] gift link has the key after # -> https://ownlet.vercel.app/g#…",
+    "   sender: paid and created the gift in 4.8 s",
+    "[PASS] gift link has the key after # -> http://localhost:3000/g#…",
     "[PASS] $25 of USDC bought the previewed number of tAAPL shares -> 0.0723233 tAAPL",
-    "   us-recipient: wallet created in 4.8 s",
-    "   us-recipient: verified as United States in 14.9 s",
+    "   us-recipient: wallet created in 4.3 s",
+    "   us-recipient: verified as United States in 15.4 s",
     "[PASS] US resident refused on chain by the country rule -> Refused on chain. This stock cannot be held by residents of that country, so the issuer's rules refused it.",
     "[PASS] Open a gift page finds the key in a pasted message",
-    "   ng-recipient: wallet created in 2.8 s",
-    "   ng-recipient: verified as Nigeria in 14.9 s",
-    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 24.4 s (includes verification)",
+    "   ng-recipient: wallet created in 3.3 s",
+    "   ng-recipient: verified as Nigeria in 15.4 s",
+    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 24.2 s (includes verification)",
     "[PASS] recipient wallet shows 0.0723233 tAAPL",
     "[PASS] link works once: second device sees it claimed",
     "[PASS] buying for a US-verified address is refused on chain -> This stock cannot be held by residents of that country, so the issuer's rules refused it.",
@@ -183,11 +183,11 @@
     "[PASS] recipient wallet shows the tTSLA sent to its address",
     "[PASS] sender sees the gift as claimed",
     "14 passed, 0 failed",
-    "   cost, create-wallet: 0.01142 XLM on average over 3",
-    "   cost, issuer: verify holder (per transaction): 0.00504 XLM on average over 9",
-    "   cost, sponsor: send test USDC: 0.0102 XLM on average over 1",
-    "   cost, desk.buy_gift: 0.07674 XLM on average over 1",
-    "   cost, vault.claim: 0.06013 XLM on average over 1",
-    "   cost, desk.buy_send: 0.00467 XLM on average over 1"
+    "   cost, add-usdc: 0.00002 XLM on average over 3",
+    "   cost, issuer: verify holder (per transaction): 0.00507 XLM on average over 9",
+    "   cost, sponsor: send test USDC: 0.00072 XLM on average over 1",
+    "   cost, desk.buy_gift: 0.05696 XLM on average over 1",
+    "   cost, vault.claim: 0.04017 XLM on average over 1",
+    "   cost, desk.buy_send: 0.00413 XLM on average over 1"
   ]
 }

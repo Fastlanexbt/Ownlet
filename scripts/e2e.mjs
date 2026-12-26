@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// End-to-end test of the Ownlet web app on three "phones", each with its own virtual passkey device:
+// End-to-end test of the Ownlet web app on three "phones", each creating its own wallet in the browser:
 // a sender (Nigeria) who pays test USDC for a stock gift, a recipient resident in the US (must be
 // refused on chain) and a recipient in Nigeria (opens the same link from the Open a gift page and
 // claims it). Then the sender buys a stock straight to the Nigerian's address, and tries the same for
@@ -48,7 +48,7 @@ async function phone(name) {
     const u = r.url();
     const j = await r.json().catch(() => null);
     if (!j?.success) return;
-    if (u.endsWith("/api/relay")) sponsored.push({ phone: name, payer: "sponsor", kind: j.data.kind, hash: j.data.hash });
+    if (u.endsWith("/api/relay") || u.endsWith("/api/sponsor")) sponsored.push({ phone: name, payer: "sponsor", kind: j.data.kind, hash: j.data.hash });
     if (u.endsWith("/api/approve")) for (const h of j.data.txs ?? []) sponsored.push({ phone: name, payer: "issuer", kind: "issuer: verify holder (per transaction)", hash: h });
     if (u.endsWith("/api/faucet")) sponsored.push({ phone: name, payer: "sponsor", kind: "sponsor: send test USDC", hash: j.data.hash });
   });
@@ -58,14 +58,11 @@ async function phone(name) {
 const shot = (p, n) => p.page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
 
 async function makeWalletAndVerify(p, label, countryName) {
-  // Senders see "Connect a Stellar wallet" first; the passkey wallet is behind "I'm new".
-  const newOne = p.page.getByRole("button", { name: "I'm new: make me a wallet" });
-  if (await newOne.isVisible().catch(() => false)) await newOne.click();
-  await p.page.getByLabel("Your name, to label the passkey").fill(label);
+  // "Create a wallet": a Stellar wallet made in the browser, activated on testnet, able to hold USDC.
   const t0 = Date.now();
-  await p.page.getByRole("button", { name: "Create with a passkey" }).click();
-  await p.page.getByLabel("Country of residence").waitFor({ timeout: 90_000 });
-  timings[`${p.name}: create passkey wallet`] = (Date.now() - t0) / 1000;
+  await p.page.getByRole("button", { name: "Create a wallet" }).click();
+  await p.page.getByLabel("Country of residence").waitFor({ timeout: 120_000 });
+  timings[`${p.name}: create wallet (open on testnet + add USDC)`] = (Date.now() - t0) / 1000;
   say(`   ${p.name}: wallet created in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   await p.page.getByLabel("Country of residence").selectOption({ label: countryName });
   const t1 = Date.now();

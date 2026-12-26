@@ -51,7 +51,9 @@ export interface Relayed { hash: string; fee?: string; ledger?: number }
 
 /** Which kind of wallet the app is using right now: a passkey wallet, or an ordinary Stellar wallet. */
 let stellarAddress: string | undefined;
-export function setStellarWallet(address: string | undefined) { stellarAddress = address; }
+let stellarLocal = false;
+/** Use a Stellar account for wallet actions: one made in this browser (`local`) or a connected wallet. */
+export function setStellarWallet(address: string | undefined, local = false) { stellarAddress = address; stellarLocal = local; }
 
 /**
  * Call `fn` on `contract` as the connected wallet, with Ownlet paying the fee.
@@ -100,7 +102,7 @@ async function callAsStellar(address: string, op: xdr.Operation): Promise<Relaye
       throw new ChainError(String((e as Error).message ?? e));
     }
   }
-  const signed = await signWithStellar(tx.toXDR(), address);
+  const signed = stellarLocal ? (await import("./localWallet")).signLocal(tx.toXDR()) : await signWithStellar(tx.toXDR(), address);
   const r = await fetch("/api/sponsor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ xdr: signed }) });
   const j = await r.json().catch(() => ({}));
   if (!j.success) {

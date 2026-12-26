@@ -459,3 +459,5 @@ body:has(.notice) .hero { margin-top: -72px; }
 .otherway { padding: 16px; border-radius: 16px; background: var(--field); }
 .walletbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; }
 .walletbar code { font-size: 13.5px; }
+.walletpick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .walletpick { grid-template-columns: 1fr; } }

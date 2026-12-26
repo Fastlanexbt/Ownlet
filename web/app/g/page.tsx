@@ -38,7 +38,7 @@ export default function GiftPage() {
     if (load.state !== "ok" || !w.id) return;
     setRefusal(undefined);
     const g = load.gift;
-    await claim.run(w.kind === "stellar" ? "Approve in your wallet…" : "Approve with your passkey…", async () => {
+    await claim.run(w.kind === "stellar" ? "Approve in your wallet…" : w.kind === "local" ? "Claiming…" : "Approve with your passkey…", async () => {
       const { signWithLink, callAsWallet } = await import("@/lib/wallet");
       const sig = signWithLink(load.secret, await claimMessage(g.id, w.id!));
       try {
@@ -94,7 +94,7 @@ export default function GiftPage() {
     ["Gift", `#${g.id}`],
   ];
 
-  const step = !w.id || (w.kind === "stellar" && !w.account.exists) ? 1 : !w.approved ? 2 : 3;
+  const step = !w.id || (w.kind !== "passkey" && !w.account.exists) ? 1 : !w.approved ? 2 : 3;
 
   return (
     <div className="wrap narrow block-sm stack-lg">
@@ -107,7 +107,7 @@ export default function GiftPage() {
           <h2>{mine ? <>The share is yours.<span className="soft">No crypto, no fee.</span></> : "This gift was already claimed"}</h2>
           {mine ? (
             <>
-              <p className="lede">It sits in your {w.kind === "stellar" ? "own Stellar wallet" : "passkey wallet"}. You paid no fee.</p>
+              <p className="lede">It sits in your {w.kind === "local" ? "new wallet in this browser" : w.kind === "stellar" ? "own Stellar wallet" : "passkey wallet"}. You paid no fee.</p>
               {claimed ? <p className="note okline">From opening the link to owning the share: <b className="num">{claimed.seconds} s</b>. <TxLink hash={claimed.hash} label="Delivered" /></p> : null}
               <div className="row" style={{ flexWrap: "wrap", maxWidth: 440 }}>
                 <Link href="/wallet" className="btn">See your wallet</Link>
@@ -133,7 +133,7 @@ export default function GiftPage() {
           </div>
           <ol className="steps">
             <Step n={1} state={step > 1 ? "done" : "now"} title="Your wallet">
-              {step === 1 ? (w.id ? <><WalletBar /><ReadyAccount needUsdc={false} /></> : <ChooseWallet lead="passkey" purpose="A passkey wallet on this phone will hold the share. No app, no crypto, no fee." />) : <WalletBar />}
+              {step === 1 ? (w.id ? <><WalletBar /><ReadyAccount needUsdc={false} /></> : <ChooseWallet purpose="A wallet will hold the share. Make one here in a click, or connect yours. No crypto, no fee." />) : <WalletBar />}
             </Step>
             <Step n={2} state={step > 2 ? "done" : step === 2 ? "now" : "later"} title="Get verified">
               {step === 2 ? <Verify intro="The stock's issuer only lets verified holders own it, in the countries it allows." /> : step > 2 ? <p className="muted small">Verified.</p> : null}

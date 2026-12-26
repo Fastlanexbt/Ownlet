@@ -105,35 +105,30 @@ export function Step({ n, state, title, children }: { n: number; state: "done" |
 }
 
 /**
- * Pick how to pay or receive: connect an ordinary Stellar wallet (Freighter, xBull, LOBSTR, Albedo...)
- * or make a passkey wallet on this device. Senders see the Stellar wallet first; people receiving a
- * gift, who often have no wallet yet, see the passkey first.
+ * Two ways in, side by side: create a Stellar wallet in this browser (one click, nothing to write
+ * down), or connect one you already have (Freighter, xBull, LOBSTR, Albedo...). Ownlet pays the fees
+ * either way.
  */
-export function ChooseWallet({ purpose, lead = "stellar" }: { purpose: string; lead?: "stellar" | "passkey" }) {
+export function ChooseWallet({ purpose }: { purpose: string; lead?: string }) {
   const w = useWallet();
   const { busy, error, run } = useAction();
-  const [other, setOther] = useState(false);
-  const stellar = (
-    <div className="stack" style={{ gap: 8 }}>
-      <button className={`btn ${lead === "stellar" ? "lime big" : "quiet"}`} disabled={!!busy} onClick={() => run("Opening your wallet…", () => w.connectStellar())}>
-        {busy === "Opening your wallet…" ? busy : lead === "stellar" ? "Connect a Stellar wallet" : "Use my Stellar wallet"}
-      </button>
-      <p className="hint">Freighter (now Varial), xBull, LOBSTR, Albedo, Hana, Rabet and more. Set it to Testnet. Ownlet pays every network fee, so it needs no XLM for fees.</p>
-      {error ? <p className="err" role="alert">{error}</p> : null}
-    </div>
-  );
-  const passkey = <CreateWallet purpose={lead === "passkey" ? purpose : "A passkey wallet lives on this device: your fingerprint, face or PIN is the key. You fund it with USDC like any Stellar wallet."} />;
+  const [label, setLabel] = useState<string>();
   return (
     <div className="stack">
-      {lead === "stellar" ? <p>{purpose}</p> : null}
-      {lead === "stellar" ? stellar : passkey}
-      {!other ? (
-        <button className="linkish" onClick={() => setOther(true)}>
-          {lead === "stellar" ? "I'm new: make me a wallet" : "I already have a Stellar wallet"}
+      <p>{purpose}</p>
+      <div className="walletpick">
+        <button className="btn lime big" disabled={!!busy} onClick={() => run("create", () => w.createLocal(setLabel))}>
+          {busy === "create" ? label ?? "Creating your wallet…" : "Create a wallet"}
         </button>
-      ) : (
-        <div className="otherway stack">{lead === "stellar" ? passkey : stellar}</div>
-      )}
+        <button className="btn big" disabled={!!busy} onClick={() => run("connect", () => w.connectStellar())}>
+          {busy === "connect" ? "Opening your wallet…" : "Connect a Stellar wallet"}
+        </button>
+      </div>
+      <p className="hint">
+        <b>Create a wallet</b> makes a Stellar wallet in this browser in a few seconds: no app, no passkey, nothing to write down.
+        {" "}<b>Connect</b> works with Freighter (now Varial), xBull, LOBSTR, Albedo, Hana and more, set to Testnet. Ownlet pays every network fee.
+      </p>
+      {error ? <p className="err" role="alert">{error}</p> : null}
     </div>
   );
 }
@@ -178,7 +173,7 @@ export function WalletBar() {
   if (!w.id) return null;
   return (
     <div className="walletbar">
-      <span className="chip">{w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet"}</span>
+      <span className="chip">{w.kind === "local" ? "Wallet in this browser" : w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet"}</span>
       <code className="mono" title={w.id}>{short(w.id, 6)}</code>
       <button className="linkish" onClick={async () => { await navigator.clipboard.writeText(w.id!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>{copied ? "Copied" : "Copy address"}</button>
       <button className="linkish" onClick={() => w.signOut()}>Switch wallet</button>

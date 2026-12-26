@@ -89,7 +89,7 @@ export default function SendPage() {
 
   const needsVerify = mode === "link"; // the shares pass through the sender's wallet into the vault
   const step = !w.id ? "wallet"
-    : w.kind === "stellar" && (!w.account.exists || !w.account.usdcTrust) ? "account"
+    : w.kind !== "passkey" && (!w.account.exists || !w.account.usdcTrust) ? "account"
     : needsVerify && !w.approved ? "verify"
     : units && w.usdc < units ? "usdc" : "pay";
   const canPay = step === "pay" && amountOk && !!priced?.price && (mode === "link" || toState === "ok");
@@ -105,7 +105,7 @@ export default function SendPage() {
 
   async function buy() {
     if (!units) return;
-    await pay.run(w.kind === "stellar" ? "Approve in your wallet…" : "Approve with your passkey…", async () => {
+    await pay.run(w.kind === "stellar" ? "Approve in your wallet…" : w.kind === "local" ? "Paying…" : "Approve with your passkey…", async () => {
       try {
         const qr = await fetch("/api/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ticker }) });
         const q = await qr.json();
@@ -225,7 +225,7 @@ export default function SendPage() {
           <section className="fsec" aria-labelledby="s6">
             <h2 id="s6"><span className="n">{mode === "link" ? 6 : 4}</span>{step === "pay" ? "Send it" : "Get ready to send"}</h2>
             {w.id ? <WalletBar /> : null}
-            {step === "wallet" ? <ChooseWallet purpose="Pay from your own Stellar wallet. You need USDC in it; Ownlet pays the network fee." /> : null}
+            {step === "wallet" ? <ChooseWallet purpose="Pay with USDC from a Stellar wallet. Make one here in a click, or connect yours." /> : null}
             {step === "account" ? <ReadyAccount /> : null}
             {step === "verify" ? <Verify intro="The shares pass through your wallet into the gift, so the stock's issuer needs to know where you live." /> : null}
             {step === "usdc" ? (
@@ -242,7 +242,7 @@ export default function SendPage() {
                 <button className="btn full big" disabled={!canPay || !!pay.busy} onClick={buy}>
                   {pay.busy ?? (mode === "link" ? `Pay ${units ? formatUsd(units) : ""} and make the link` : `Pay ${units ? formatUsd(units) : ""} and send`)}
                 </button>
-                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. You approve once {w.kind === "stellar" ? "in your wallet" : "with your passkey"}; the price is fixed for 3 minutes, and Ownlet pays the network fee.</p>
+                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. {w.kind === "stellar" ? "You approve once in your wallet; t" : w.kind === "local" ? "T" : "You approve once with your passkey; t"}he price is fixed for 3 minutes, and Ownlet pays the network fee.</p>
                 {pay.error ? <p className="err" role="alert">{pay.error}</p> : null}
               </div>
             ) : null}

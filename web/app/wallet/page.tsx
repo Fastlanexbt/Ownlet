@@ -52,7 +52,7 @@ export default function WalletPage() {
           <span className="eyebrow">Wallet</span>
           <h1>Your wallet<span className="soft">opens with your passkey.</span></h1>
         </div>
-        <div className="panel"><ChooseWallet purpose="Connect the Stellar wallet you send from or received shares in." /></div>
+        <div className="panel"><ChooseWallet purpose="Make a wallet in this browser, or connect the Stellar wallet you send from or received shares in." /></div>
       </div>
     );
 
@@ -70,7 +70,7 @@ export default function WalletPage() {
           <code className="mono" style={{ flex: 3 }}>{w.id}</code>
           <button className="btn quiet" style={{ flex: 1 }} onClick={async () => { await navigator.clipboard.writeText(w.id!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>{copied ? "Copied" : "Copy"}</button>
         </div>
-        <p className="small"><a href={w.kind === "stellar" ? `${NETWORK.explorer}/account/${w.id}` : contractUrl(w.id)} target="_blank" rel="noreferrer">See this wallet on the explorer</a> · {w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet on this device"}</p>
+        <p className="small"><a href={w.kind !== "passkey" ? `${NETWORK.explorer}/account/${w.id}` : contractUrl(w.id)} target="_blank" rel="noreferrer">See this wallet on the explorer</a> · {w.kind === "local" ? "Wallet in this browser" : w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet on this device"}</p>
       </div>
       </div>
 
@@ -85,7 +85,9 @@ export default function WalletPage() {
         )}
       </div>
 
-      {w.kind === "stellar" && !w.account.exists ? <div className="panel"><ReadyAccount needUsdc={false} /></div> : !w.approved ? <div className="panel"><h3 style={{ marginBottom: 10 }}>Get verified</h3><Verify /></div> : null}
+      {w.kind === "local" ? <BackupKey /> : null}
+
+      {w.kind !== "passkey" && !w.account.exists ? <div className="panel"><ReadyAccount needUsdc={false} /></div> : !w.approved ? <div className="panel"><h3 style={{ marginBottom: 10 }}>Get verified</h3><Verify /></div> : null}
 
       <div className="panel stack">
         <h3>Gifts you sent</h3>
@@ -120,7 +122,7 @@ export default function WalletPage() {
         <p className="small muted">Each link was shown once, when you made the gift. Ownlet never stores link keys, so a lost link can&apos;t be shown again; cancel the gift and send a new one.</p>
       </div>
 
-      <button className="btn quiet" onClick={() => w.signOut()}>{w.kind === "stellar" ? "Disconnect this wallet" : "Sign out on this device"}</button>
+      <button className="btn quiet" onClick={() => w.signOut()}>{w.kind === "stellar" ? "Disconnect this wallet" : w.kind === "local" ? "Remove this wallet from this browser" : "Sign out on this device"}</button>
     </div>
   );
 }
@@ -168,5 +170,21 @@ function Holding({ stock, amount, price }: { stock: Stock; amount: bigint; price
         </div>
       ) : null}
     </li>
+  );
+}
+
+/** Show the secret key of the wallet made in this browser, so it can be saved or moved to another wallet. */
+function BackupKey() {
+  const [shown, setShown] = useState<string>();
+  return (
+    <div className="panel stack">
+      <h3>Keep this wallet</h3>
+      <p className="muted small">This wallet lives in this browser. To keep it if you clear your browser, or to open it in Freighter, LOBSTR or any Stellar wallet, save its secret key somewhere private. Anyone with the key controls the wallet.</p>
+      {shown ? <code className="mono" style={{ wordBreak: "break-all", background: "var(--field)", padding: 12, borderRadius: 12 }}>{shown}</code> : null}
+      <div className="row" style={{ flexWrap: "wrap" }}>
+        <button className="btn quiet" onClick={async () => { const { localSecret } = await import("@/lib/localWallet"); setShown(shown ? undefined : localSecret()); }}>{shown ? "Hide the key" : "Show the secret key"}</button>
+        {shown ? <button className="btn quiet" onClick={() => navigator.clipboard.writeText(shown)}>Copy it</button> : null}
+      </div>
+    </div>
   );
 }

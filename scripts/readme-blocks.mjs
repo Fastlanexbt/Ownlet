@@ -37,7 +37,8 @@ function measured() {
   const t = e2e.timingsSeconds;
   const get = (k) => c[k]?.avgXLM ?? NaN;
   const verify = get("issuer: verify holder (per transaction)") * 3;
-  const sponsorPerGift = get("create-wallet") + get("vault.claim");
+  const walletCost = c["add-usdc"] ? get("add-usdc") : get("create-wallet");
+  const sponsorPerGift = walletCost + get("vault.claim");
   const sec = (k) => (t[k] ?? NaN).toFixed(1);
   const pick = (re) => Object.entries(t).filter(([k]) => re.test(k)).map(([, v]) => v);
   const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
@@ -46,7 +47,7 @@ function measured() {
     "| What | Measured | Paid by |",
     "|---|---|---|",
     `| New user: open the link → owns the share (new passkey wallet, verification, claim) | **${openToOwn.toFixed(0)} s** | |`,
-    `| Create a passkey wallet | ${avg(pick(/create passkey wallet/)).toFixed(1)} s, ${xlm(get("create-wallet"))} | Ownlet sponsor |`,
+    `| Create a wallet (one click: opened on testnet, able to hold USDC) | ${avg(pick(/create (passkey )?wallet/)).toFixed(1)} s, ${xlm(walletCost)} | Ownlet sponsor |`,
     `| Issuer verification (identity, KYC claim, registry: 3 transactions) | ${avg(pick(/verification/)).toFixed(1)} s, ${xlm(verify)} | Issuer |`,
     `| Pay USDC for a stock and lock it in a gift link (one transaction) | ${sec("sender: pay USDC and create gift link")} s, ${xlm(get("desk.buy_gift"))} | Ownlet sponsor |`,
     `| Pay USDC for a stock sent straight to a verified address | ${sec("sender: pay USDC and send to an address")} s, ${xlm(get("desk.buy_send"))} | Ownlet sponsor |`,
