@@ -159,7 +159,7 @@ export default function SendPage() {
               })}
             </div>
             <p className="hint">
-              {prices ? <>Prices from {prices.source}{prices.live ? "" : " (saved)"}, {asOf!.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}. Each is a regulated test token on Stellar testnet with no value; the price is the real stock&apos;s.</> : "Loading prices…"}
+              {prices ? <>Prices from {prices.source}{prices.live ? "" : " (saved close)"}, trading session of {asOf!.toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "America/New_York" })}. Each is a regulated test token on Stellar testnet with no value; the price is the real stock&apos;s.</> : "Loading prices…"}
             </p>
           </section>
 
