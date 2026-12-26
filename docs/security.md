@@ -29,6 +29,12 @@ Ownlet runs on Stellar **testnet**. The eight stocks are test assets with no val
 - Amounts are limited to 1–1,000 USDC per purchase. If the desk lacks the shares, the purchase is refused (#7) before any USDC moves.
 - If the stock's rules refuse the recipient, the whole transaction reverts, USDC included (tested on chain in `npm run e2e` and `npm run attacks`).
 
+## Fee-bumps for Stellar wallets (`/api/sponsor`)
+
+A connected Stellar wallet (Freighter/Varial, xBull, LOBSTR, ...) signs its own transaction as its own source account. The server parses it, refuses anything but one operation from that account, signed, with a fee under the cap, and only these operations: a `changeTrust` for Circle's USDC; `desk.buy_gift` / `desk.buy_send` with the signer as buyer; `vault.claim` into the signer; `vault.cancel` / `vault.refund`; a listed stock's `transfer` from the signer. It then wraps the transaction in a fee-bump signed by the sponsor. The sponsor signs only the fee-bump envelope, never an operation or an approval, so it can't be made to move its own funds; fee-bump envelopes from outside are refused. `npm run wallet` exercises the allowed path and six refusals.
+
+`/api/activate` (testnet only) asks friendbot to open a brand-new testnet account. Verification of a Stellar account is declared, like the passkey path; it requires the account to exist on testnet.
+
 ## The sponsor relay (`/api/relay`)
 
 The relay submits passkey-signed calls and pays their fees. It only pays for:

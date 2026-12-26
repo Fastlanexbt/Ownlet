@@ -1,15 +1,23 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { holdings as readHoldings, isApproved, usdcBalance } from "@/lib/chain";
+import { StrKey } from "@stellar/stellar-sdk";
+import { classicAccount, holdings as readHoldings, isApproved, usdcBalance } from "@/lib/chain";
+
+export type WalletKind = "stellar" | "passkey";
 
 interface WalletState {
   ready: boolean;
   id?: string;
+  /** "stellar": Freighter, xBull, LOBSTR... "passkey": an Ownlet passkey wallet made on this device. */
+  kind?: WalletKind;
   approved: boolean;
   /** Test USDC, 7 decimals. */
   usdc: bigint;
   /** Shares of each listed stock, by contract. */
   holdings: Record<string, bigint>;
+  /** For a Stellar wallet: is the account active on testnet, and can it hold USDC. */
+  account: { exists: boolean; usdcTrust: boolean };
+  connectStellar: () => Promise<string | undefined>;
   create: (label: string) => Promise<string>;
   signIn: () => Promise<string | undefined>;
   signOut: () => Promise<void>;
@@ -17,60 +25,89 @@ interface WalletState {
 }
 
 const Ctx = createContext<WalletState | null>(null);
+const READY = { exists: true, usdcTrust: true };
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [id, setId] = useState<string>();
+  const [kind, setKind] = useState<WalletKind>();
   const [approved, setApproved] = useState(false);
   const [usdc, setUsdc] = useState(0n);
   const [holdings, setHoldings] = useState<Record<string, bigint>>({});
+  const [account, setAccount] = useState(READY);
 
   const load = useCallback(async (w?: string) => {
-    if (!w) { setApproved(false); setUsdc(0n); setHoldings({}); return; }
-    const [a, u, h] = await Promise.all([isApproved(w), usdcBalance(w), readHoldings(w).catch(() => ({}))]);
+    if (!w) { setApproved(false); setUsdc(0n); setHoldings({}); setAccount(READY); return; }
+    const classic = StrKey.isValidEd25519PublicKey(w);
+    const acc = classic ? await classicAccount(w).catch(() => ({ exists: false, usdcTrust: false })) : READY;
+    setAccount(acc);
+    if (classic && !acc.exists) { setApproved(false); setUsdc(0n); setHoldings({}); return; }
+    const [a, u, h] = await Promise.all([isApproved(w), acc.usdcTrust ? usdcBalance(w) : Promise.resolve(0n), readHoldings(w).catch(() => ({}))]);
     setApproved(a);
     setUsdc(u);
     setHoldings(h);
   }, []);
 
+  const use = useCallback(async (w: string | undefined, k: WalletKind | undefined) => {
+    const { setStellarWallet } = await import("@/lib/wallet");
+    setStellarWallet(k === "stellar" ? w : undefined);
+    setId(w);
+    setKind(w ? k : undefined);
+    await load(w);
+  }, [load]);
+
   useEffect(() => {
     let live = true;
     (async () => {
-      const { restore } = await import("@/lib/wallet");
-      const w = await restore();
-      if (!live) return;
-      setId(w);
-      await load(w);
-      setReady(true);
+      const { savedStellar } = await import("@/lib/stellarWallet");
+      const s = savedStellar();
+      if (s) {
+        if (live) await use(s, "stellar");
+      } else {
+        const { restore } = await import("@/lib/wallet");
+        const w = await restore();
+        if (live) await use(w, w ? "passkey" : undefined);
+      }
+      if (live) setReady(true);
     })();
     return () => { live = false; };
-  }, [load]);
+  }, [use]);
 
   const value: WalletState = {
     ready,
     id,
+    kind,
     approved,
     usdc,
     holdings,
+    account,
+    connectStellar: async () => {
+      const { connectStellar } = await import("@/lib/stellarWallet");
+      const a = await connectStellar();
+      if (a) await use(a, "stellar");
+      return a;
+    },
     create: async (label) => {
       const { createWallet } = await import("@/lib/wallet");
       const w = await createWallet(label);
-      setId(w);
-      await load(w);
+      await use(w, "passkey");
       return w;
     },
     signIn: async () => {
       const { signIn } = await import("@/lib/wallet");
       const w = await signIn();
-      setId(w);
-      await load(w);
+      await use(w, w ? "passkey" : undefined);
       return w;
     },
     signOut: async () => {
-      const { signOut } = await import("@/lib/wallet");
-      await signOut();
-      setId(undefined);
-      await load(undefined);
+      if (kind === "stellar") {
+        const { disconnectStellar } = await import("@/lib/stellarWallet");
+        await disconnectStellar();
+      } else {
+        const { signOut } = await import("@/lib/wallet");
+        await signOut();
+      }
+      await use(undefined, undefined);
     },
     refresh: () => load(id),
   };

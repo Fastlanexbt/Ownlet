@@ -103,3 +103,85 @@ export function Step({ n, state, title, children }: { n: number; state: "done" |
     </li>
   );
 }
+
+/**
+ * Pick how to pay or receive: connect an ordinary Stellar wallet (Freighter, xBull, LOBSTR, Albedo...)
+ * or make a passkey wallet on this device. Senders see the Stellar wallet first; people receiving a
+ * gift, who often have no wallet yet, see the passkey first.
+ */
+export function ChooseWallet({ purpose, lead = "stellar" }: { purpose: string; lead?: "stellar" | "passkey" }) {
+  const w = useWallet();
+  const { busy, error, run } = useAction();
+  const [other, setOther] = useState(false);
+  const stellar = (
+    <div className="stack" style={{ gap: 8 }}>
+      <button className={`btn ${lead === "stellar" ? "lime big" : "quiet"}`} disabled={!!busy} onClick={() => run("Opening your wallet…", () => w.connectStellar())}>
+        {busy === "Opening your wallet…" ? busy : lead === "stellar" ? "Connect a Stellar wallet" : "Use my Stellar wallet"}
+      </button>
+      <p className="hint">Freighter (now Varial), xBull, LOBSTR, Albedo, Hana, Rabet and more. Set it to Testnet. Ownlet pays every network fee, so it needs no XLM for fees.</p>
+      {error ? <p className="err" role="alert">{error}</p> : null}
+    </div>
+  );
+  const passkey = <CreateWallet purpose={lead === "passkey" ? purpose : "A passkey wallet lives on this device: your fingerprint, face or PIN is the key. You fund it with USDC like any Stellar wallet."} />;
+  return (
+    <div className="stack">
+      {lead === "stellar" ? <p>{purpose}</p> : null}
+      {lead === "stellar" ? stellar : passkey}
+      {!other ? (
+        <button className="linkish" onClick={() => setOther(true)}>
+          {lead === "stellar" ? "I'm new: make me a wallet" : "I already have a Stellar wallet"}
+        </button>
+      ) : (
+        <div className="otherway stack">{lead === "stellar" ? passkey : stellar}</div>
+      )}
+    </div>
+  );
+}
+
+/** For a Stellar wallet that is new to testnet: activate it, then let it hold USDC. */
+export function ReadyAccount({ needUsdc = true }: { needUsdc?: boolean }) {
+  const w = useWallet();
+  const { busy, error, run } = useAction();
+  if (!w.id) return null;
+  if (!w.account.exists)
+    return (
+      <div className="stack">
+        <p>This wallet isn&apos;t active on Stellar testnet yet. Testnet accounts are free: Ownlet asks Stellar&apos;s friendbot to open it with test XLM.</p>
+        <button className="btn" disabled={!!busy} onClick={() => run("Activating…", async () => {
+          const r = await fetch("/api/activate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ account: w.id }) });
+          const j = await r.json();
+          if (!j.success) throw new Error(j.error);
+          await w.refresh();
+        })}>{busy ?? "Activate on testnet"}</button>
+        {error ? <p className="err" role="alert">{error}</p> : null}
+      </div>
+    );
+  if (needUsdc && !w.account.usdcTrust)
+    return (
+      <div className="stack">
+        <p>Let this wallet hold USDC. Your wallet asks you to approve adding Circle&apos;s USDC; Ownlet pays the fee.</p>
+        <button className="btn" disabled={!!busy} onClick={() => run("Approve in your wallet…", async () => {
+          const { addUsdcTrustline } = await import("@/lib/wallet");
+          await addUsdcTrustline(w.id!);
+          await w.refresh();
+        })}>{busy ?? "Add USDC to this wallet"}</button>
+        {error ? <p className="err" role="alert">{error}</p> : null}
+      </div>
+    );
+  return null;
+}
+
+/** A one-line view of the wallet in use, with a way to switch. */
+export function WalletBar() {
+  const w = useWallet();
+  const [copied, setCopied] = useState(false);
+  if (!w.id) return null;
+  return (
+    <div className="walletbar">
+      <span className="chip">{w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet"}</span>
+      <code className="mono" title={w.id}>{short(w.id, 6)}</code>
+      <button className="linkish" onClick={async () => { await navigator.clipboard.writeText(w.id!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>{copied ? "Copied" : "Copy address"}</button>
+      <button className="linkish" onClick={() => w.signOut()}>Switch wallet</button>
+    </div>
+  );
+}

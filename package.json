@@ -9,7 +9,8 @@
     "e2e": "node scripts/e2e.mjs",
     "test:contracts": "cd contracts && cargo test",
     "dev": "cd web && npm run dev",
-    "attack:passkey": "node scripts/passkey-attack.mjs"
+    "attack:passkey": "node scripts/passkey-attack.mjs",
+    "wallet": "node scripts/external-wallet.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0"

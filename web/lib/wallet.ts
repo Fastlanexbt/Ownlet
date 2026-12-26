@@ -3,8 +3,9 @@
 import { Buffer } from "buffer";
 import { whenFree } from "./busy";
 import { SmartAccountKit, IndexedDBStorage } from "smart-account-kit";
-import { Account, Contract, TransactionBuilder, rpc as R, xdr } from "@stellar/stellar-sdk";
-import { NETWORK, SMART_ACCOUNT, SPONSOR } from "./config";
+import { Account, Asset, Contract, Operation, TransactionBuilder, rpc as R, xdr } from "@stellar/stellar-sdk";
+import { NETWORK, SMART_ACCOUNT, SPONSOR, USDC } from "./config";
+import { signWithStellar } from "./stellarWallet";
 import { ChainError, rpc } from "./chain";
 
 let kit: SmartAccountKit | null = null;
@@ -48,11 +49,19 @@ export async function signOut() {
 
 export interface Relayed { hash: string; fee?: string; ledger?: number }
 
+/** Which kind of wallet the app is using right now: a passkey wallet, or an ordinary Stellar wallet. */
+let stellarAddress: string | undefined;
+export function setStellarWallet(address: string | undefined) { stellarAddress = address; }
+
 /**
- * Call `fn` on `contract` as the connected wallet: simulate, sign the wallet's authorization with the
- * passkey, and hand { func, auth } to the sponsor relay, which pays the fee.
+ * Call `fn` on `contract` as the connected wallet, with Ownlet paying the fee.
+ *  - Stellar wallet: build the transaction from the wallet's own account, simulate, let the wallet
+ *    sign it, and hand it to /api/sponsor, which wraps it in a fee-bump.
+ *  - Passkey wallet: simulate, sign the wallet's authorization with the passkey, and hand
+ *    { func, auth } to the relay.
  */
 export async function callAsWallet(contract: string, fn: string, args: xdr.ScVal[]): Promise<Relayed> {
+  if (stellarAddress) return callAsStellar(stellarAddress, new Contract(contract).call(fn, ...args));
   const k = getKit();
   const op = new Contract(contract).call(fn, ...args);
   const tx = new TransactionBuilder(new Account(SPONSOR, "0"), { fee: "100", networkPassphrase: NETWORK.passphrase })
@@ -79,6 +88,32 @@ export async function callAsWallet(contract: string, fn: string, args: xdr.ScVal
     }),
   ).toXDR("base64");
   return relay({ func, auth });
+}
+
+async function callAsStellar(address: string, op: xdr.Operation): Promise<Relayed> {
+  const acct = await rpc.getAccount(address).catch(() => { throw new Error("This wallet isn't active on testnet yet."); });
+  let tx = new TransactionBuilder(acct, { fee: "100", networkPassphrase: NETWORK.passphrase }).addOperation(op).setTimeout(180).build();
+  if (tx.operations[0].type === "invokeHostFunction") {
+    try {
+      tx = await whenFree(() => rpc.prepareTransaction(tx));
+    } catch (e) {
+      throw new ChainError(String((e as Error).message ?? e));
+    }
+  }
+  const signed = await signWithStellar(tx.toXDR(), address);
+  const r = await fetch("/api/sponsor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ xdr: signed }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.success) {
+    if (j.code) { const e = new ChainError(j.code); if (!/^The network refused/.test(j.error ?? "")) e.message = j.error; throw e; }
+    throw new Error(j.error || `Ownlet could not pay the fee (${r.status}).`);
+  }
+  return j.data;
+}
+
+/** Let a Stellar wallet hold Circle's USDC (a trustline). Ownlet pays the fee. */
+export async function addUsdcTrustline(address: string): Promise<Relayed> {
+  const [code, issuer] = USDC.asset.split(":");
+  return callAsStellar(address, Operation.changeTrust({ asset: new Asset(code, issuer) }));
 }
 
 function countCalls(inv: xdr.SorobanAuthorizedInvocation): number {

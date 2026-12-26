@@ -12,6 +12,7 @@
     "prebuild": "node scripts/sync.mjs"
   },
   "dependencies": {
+    "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@fontsource/geist": "^6.0.0",
     "@fontsource/geist-mono": "^6.0.0",
     "@stellar/stellar-sdk": "^17.5.0",

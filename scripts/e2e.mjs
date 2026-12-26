@@ -58,6 +58,9 @@ async function phone(name) {
 const shot = (p, n) => p.page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
 
 async function makeWalletAndVerify(p, label, countryName) {
+  // Senders see "Connect a Stellar wallet" first; the passkey wallet is behind "I'm new".
+  const newOne = p.page.getByRole("button", { name: "I'm new: make me a wallet" });
+  if (await newOne.isVisible().catch(() => false)) await newOne.click();
   await p.page.getByLabel("Your name, to label the passkey").fill(label);
   const t0 = Date.now();
   await p.page.getByRole("button", { name: "Create with a passkey" }).click();
@@ -162,7 +165,8 @@ try {
   await S.page.waitForTimeout(1500);
   const usdcAfter = await S.page.locator("text=/holds\\s*\\$[0-9.]+/").innerText();
   check("buying for a US-verified address is refused on chain", /cannot be held by residents/.test(usErr), usErr);
-  check("no USDC moved when the rule refused", usdcBefore === usdcAfter, usdcAfter.replace(/.*holds\s*/, "").split(" ")[0]);
+  const amt = (t) => t.match(/holds\s*(\$[0-9.,]+)/)?.[1];
+  check("no USDC moved when the rule refused", !!amt(usdcBefore) && amt(usdcBefore) === amt(usdcAfter), usdcAfter.replace(/.*holds\s*/, "").split(" ")[0]);
   await shot(S, "10-address-refused-us");
   await S.page.getByRole("textbox", { name: "Stellar address", exact: true }).fill(rAddr);
   await S.page.getByText("Verified by the issuer.").waitFor({ timeout: 30_000 });

@@ -12,11 +12,12 @@
 
 | Time | Do this | What you should see |
 |---|---|---|
-| 1 min | Open the [live app](https://ownlet.vercel.app/send) on one browser or phone. Create a passkey wallet, verify as **Nigeria**, take the 100 test USDC, pick a stock and **$25**, make a gift link. | One passkey approval: your USDC goes to the issuer, the shares go into the vault behind the link. |
+| 1 min | Open the [live app](https://ownlet.vercel.app/send). **Connect a Stellar wallet** (Freighter/Varial, xBull, LOBSTR, Albedo… set to Testnet), or choose *I'm new: make me a wallet* for a passkey wallet. Activate and add USDC if asked, verify as **Nigeria**, take the 100 test USDC, pick a stock and **$25**, make a gift link. | One approval in your wallet: your USDC goes to the issuer, the shares go into the vault behind the link. Your wallet's XLM doesn't move: Ownlet pays the fee. |
 | 1 min | Open the link on a **second** browser. Verify as **United States** and claim. | *Refused on chain*: the stock's country rule (#387). Nothing moves; the gift keeps waiting. |
 | 1 min | On a **third** browser, go to [Open a gift](https://ownlet.vercel.app/open), paste the link, verify as **Nigeria** and claim. | *The share is yours*, with the time from opening the link to owning it. No XLM needed, no fee paid. |
 | 1 min | Back on the first browser: Send, choose **A Stellar address**, paste the second browser's wallet address (US) and pay; then the third's (Nigeria). | US: refused on chain, and your USDC balance doesn't move. Nigeria: delivered straight to the wallet. |
 | 2 min | `git clone https://github.com/Fastlanexbt/Ownlet && cd Ownlet && npm install && npm run verify` | Read-only checks against testnet: contracts live, the vault code matches this repo, the stock's rules refuse and allow live, every gift accounted for, every transaction in `docs/` real. No keys needed. |
+| 3 min | `npm run wallet` | The connect-a-wallet path with plain Stellar keypairs signing their own transactions (as Freighter would): activate, add USDC, buy a gift, claim it, a US resident refused, and six tries to make Ownlet's sponsor pay for something else, all refused. Each wallet's XLM is unchanged. |
 | 5 min | `npm run attacks` (and `npm run attack:passkey` if you have Chrome) | Fresh throwaway accounts try to break it. Every attack is refused. No keys needed. |
 
 Each browser profile is a separate person: a private window, another browser, or another phone all work.
@@ -63,7 +64,8 @@ sequenceDiagram
 - **Two approvals to claim.** The link-key signature proves you hold the link; the recipient's own passkey proves the wallet is yours. Neither alone is enough.
 - **The stock's rules run on the claim.** The vault calls the stock's `transfer`. OpenZeppelin's regulated token checks that both sides are verified holders and runs the compliance modules; here, a country rule that blocks residents of the US, Canada, the UK and Australia. A refusal reverts the whole claim, so the gift stays open in the vault.
 - **No admin.** The vault has no owner, no upgrade, no pause and no withdraw function (`npm run verify` lists its functions from the on-chain code). Through the vault, nobody, including Ownlet, can move a gift except the claim, the sender's cancel, or the refund to the sender after expiry. The stock's issuer keeps the powers a regulated token gives it over every holder, the vault included (freezing, forced transfers); on testnet Ownlet also plays the issuer. See [docs/security.md](docs/security.md).
-- **No fees for users.** Passkey wallets are OpenZeppelin smart accounts made with Stellar's Smart Account Kit. The kit sends `{ function, approvals }` to Ownlet's relay, which pays the fee. The relay only pays for: deploying the approved wallet code, Ownlet vault calls for the listed stocks, desk purchases by passkey wallets, and a passkey wallet sending a listed stock it holds. It refuses any approval that would borrow the sponsor's own signature.
+- **Two ways to pay, no fees either way.** Senders connect their own Stellar wallet through the [Stellar Wallets Kit](https://stellarwalletskit.dev) (Freighter/Varial, xBull, LOBSTR, Albedo, Hana, Rabet, WalletConnect…). The wallet signs its own transaction; Ownlet's `/api/sponsor` checks it and wraps it in a **fee-bump transaction**, so the sponsor pays the fee while signing nothing but the envelope. It sponsors only: adding Circle's USDC, buying at the desk as yourself, claiming into yourself, cancelling or refunding a gift, and sending a listed stock you hold. Someone with no wallet can make a passkey wallet instead, and people receiving a gift see that option first.
+- **Passkey wallets.** Passkey wallets are OpenZeppelin smart accounts made with Stellar's Smart Account Kit. The kit sends `{ function, approvals }` to Ownlet's relay, which pays the fee. The relay only pays for: deploying the approved wallet code, Ownlet vault calls for the listed stocks, desk purchases by passkey wallets, and a passkey wallet sending a listed stock it holds. It refuses any approval that would borrow the sponsor's own signature.
 
 ## Proof: the contracts
 
@@ -187,7 +189,9 @@ The contracts' own tests cover the same ground offline: 12 desk tests in [contra
 | Circle USDC on Stellar (Stellar Asset Contract) | What senders pay with; contract wallets hold it without a trustline |
 | Stellar's built-in exchange | Swapping free testnet XLM into USDC for the test faucet (`scripts/fund-usdc.mjs`) |
 | OpenZeppelin regulated tokens (ERC-3643 / SEP-57) | The test stock, identity registry, identity verifier, claim issuer, compliance with a country rule |
-| OpenZeppelin smart accounts + Stellar Smart Account Kit | Passkey wallets (WebAuthn, secp256r1), one per recipient |
+| Stellar Wallets Kit | Connecting the sender's own wallet (Freighter/Varial, xBull, LOBSTR, Albedo, …) |
+| Fee-bump transactions | Ownlet pays the fee for transactions those wallets sign |
+| OpenZeppelin smart accounts + Stellar Smart Account Kit | Passkey wallets (WebAuthn, secp256r1) for people with no wallet |
 | Fee sponsorship | The relay submits passkey-signed calls and pays the fees |
 | Ed25519 verification in contracts | Link-key signatures checked by the vault, issuer price quotes checked by the desk |
 | Contract events | `gift created / claimed / refunded / cancelled`, `desk bought` |
@@ -224,10 +228,11 @@ The web app's settings are listed in [web/.env.example](web/.env.example).
 | `contracts/desk` | The stock desk and its tests (run against the real vault) |
 | `scripts/deploy-testnet.sh` | Deploys the stock's contracts (OpenZeppelin, pinned commit), the country rule and the vault |
 | `scripts/deploy-market.sh`, `scripts/fund-usdc.mjs` | Adds the stock list and the desk; fills the test-USDC pool |
-| `web/` | Next.js app: send, open a gift, wallet, rules; API routes `relay`, `approve`, `faucet`, `prices`, `quote`, `cron/refund` |
+| `web/` | Next.js app: send, open a gift, wallet, rules; API routes `relay` (passkey wallets), `sponsor` (fee-bumps for Stellar wallets), `activate`, `approve`, `faucet`, `prices`, `quote`, `cron/refund` |
 | `scripts/verify.mjs` | Read-only verification of the deployment and evidence |
 | `scripts/attacks.mjs`, `scripts/passkey-attack.mjs` | The attack suites |
-| `scripts/e2e.mjs` | Three-browser end-to-end test that also measures cost and time |
+| `scripts/e2e.mjs` | Three-browser end-to-end test (passkey wallets) that also measures cost and time |
+| `scripts/external-wallet.mjs` | The connect-a-Stellar-wallet path end to end, with fee-bump sponsorship and its refusals |
 | `deployments/testnet.json` | Contract addresses, code hash, probe gift |
 | `docs/` | Attack results, end-to-end results, screenshots, security notes |
 

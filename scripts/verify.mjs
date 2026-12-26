@@ -148,6 +148,7 @@ section("5. Evidence in docs/ is on chain");
 const hashes = new Map();
 const add = (h, why, expectOk) => { if (/^[0-9a-f]{64}$/.test(h ?? "")) hashes.set(h, { why, expectOk }); };
 try { const e = read("docs/e2e.json"); for (const t of e.sponsoredTransactions) add(t.hash, `e2e ${t.kind}`, true); } catch {}
+try { const w = read("docs/external-wallet.json"); for (const r of w.results) add(r.evidence, `Stellar wallet path: ${r.name}`, true); } catch {}
 try { const a = read("docs/attacks.json"); for (const r of a.results) add(r.evidence, `attack: ${r.name}`, !!r.control); } catch {}
 try {
   for (const line of fs.readFileSync(new URL("docs/passkey-attack.txt", ROOT), "utf8").split("\n")) {

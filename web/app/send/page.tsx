@@ -5,7 +5,7 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { C, FAUCET_USDC, MAX_USDC, MIN_USDC, STOCKS, formatShares, formatUsd, short, type Stock } from "@/lib/config";
 import { addr, bytes, explainDesk, giftIdForKey, i128, isApproved, str, u64 } from "@/lib/chain";
 import { useWallet } from "@/components/WalletProvider";
-import { CreateWallet, TxLink, Verify, useAction } from "@/components/WalletSteps";
+import { ChooseWallet, ReadyAccount, TxLink, Verify, WalletBar, useAction } from "@/components/WalletSteps";
 import { GiftCard } from "@/components/GiftCard";
 
 const WAIT = [1, 7, 30, 90];
@@ -88,7 +88,10 @@ export default function SendPage() {
   }, [units, priced?.price]);
 
   const needsVerify = mode === "link"; // the shares pass through the sender's wallet into the vault
-  const step = !w.id ? "wallet" : needsVerify && !w.approved ? "verify" : units && w.usdc < units ? "usdc" : "pay";
+  const step = !w.id ? "wallet"
+    : w.kind === "stellar" && (!w.account.exists || !w.account.usdcTrust) ? "account"
+    : needsVerify && !w.approved ? "verify"
+    : units && w.usdc < units ? "usdc" : "pay";
   const canPay = step === "pay" && amountOk && !!priced?.price && (mode === "link" || toState === "ok");
 
   async function getUsdc() {
@@ -102,7 +105,7 @@ export default function SendPage() {
 
   async function buy() {
     if (!units) return;
-    await pay.run("Getting the price…", async () => {
+    await pay.run(w.kind === "stellar" ? "Approve in your wallet…" : "Approve with your passkey…", async () => {
       try {
         const qr = await fetch("/api/quote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ticker }) });
         const q = await qr.json();
@@ -221,12 +224,16 @@ export default function SendPage() {
 
           <section className="fsec" aria-labelledby="s6">
             <h2 id="s6"><span className="n">{mode === "link" ? 6 : 4}</span>{step === "pay" ? "Send it" : "Get ready to send"}</h2>
-            {step === "wallet" ? <CreateWallet purpose="Make a passkey wallet to pay from. It takes a few seconds and costs you nothing." /> : null}
+            {w.id ? <WalletBar /> : null}
+            {step === "wallet" ? <ChooseWallet purpose="Pay from your own Stellar wallet. You need USDC in it; Ownlet pays the network fee." /> : null}
+            {step === "account" ? <ReadyAccount /> : null}
             {step === "verify" ? <Verify intro="The shares pass through your wallet into the gift, so the stock's issuer needs to know where you live." /> : null}
             {step === "usdc" ? (
               <div className="stack">
-                <p>You have <b className="num">{formatUsd(w.usdc)}</b> in USDC. On testnet, Ownlet gives every new wallet {FAUCET_USDC.toString()} test USDC (Circle&apos;s testnet USDC, no value).</p>
+                <p>Fund this wallet: it holds <b className="num">{formatUsd(w.usdc)}</b> in USDC and this gift needs <b className="num">{units ? formatUsd(units) : ""}</b>. Send USDC on Stellar to the address above from any wallet or exchange that supports Stellar USDC.</p>
+                <p>On testnet, Ownlet can send you {FAUCET_USDC.toString()} test USDC (Circle&apos;s testnet USDC, no value).</p>
                 <button className="btn" disabled={!!usdc.busy} onClick={getUsdc}>{usdc.busy ?? `Get ${FAUCET_USDC} test USDC`}</button>
+                <button className="linkish" onClick={() => w.refresh()}>I&apos;ve sent USDC: check again</button>
                 {usdc.error ? <p className="err" role="alert">{usdc.error}</p> : null}
               </div>
             ) : null}
@@ -235,7 +242,7 @@ export default function SendPage() {
                 <button className="btn full big" disabled={!canPay || !!pay.busy} onClick={buy}>
                   {pay.busy ?? (mode === "link" ? `Pay ${units ? formatUsd(units) : ""} and make the link` : `Pay ${units ? formatUsd(units) : ""} and send`)}
                 </button>
-                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. You approve once with your passkey; the price is fixed for 3 minutes.</p>
+                <p className="hint">Your wallet holds <span className="num">{formatUsd(w.usdc)}</span> in USDC. You approve once {w.kind === "stellar" ? "in your wallet" : "with your passkey"}; the price is fixed for 3 minutes, and Ownlet pays the network fee.</p>
                 {pay.error ? <p className="err" role="alert">{pay.error}</p> : null}
               </div>
             ) : null}

@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { C, STOCKS, contractUrl, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
+import { C, NETWORK, STOCKS, contractUrl, formatShares, formatUsd, parseShares, tokenLabel, type Stock } from "@/lib/config";
 import { StrKey } from "@stellar/stellar-sdk";
 import { Gift, addr, getGift, giftsOf, i128, isApproved, u32 } from "@/lib/chain";
 import { TxLink } from "@/components/WalletSteps";
 import { useWallet } from "@/components/WalletProvider";
-import { CreateWallet, Verify, useAction } from "@/components/WalletSteps";
+import { ChooseWallet, ReadyAccount, Verify, useAction } from "@/components/WalletSteps";
 
 const day = (t: number) => new Date(t * 1000).toLocaleDateString(undefined, { dateStyle: "medium" });
 
@@ -52,7 +52,7 @@ export default function WalletPage() {
           <span className="eyebrow">Wallet</span>
           <h1>Your wallet<span className="soft">opens with your passkey.</span></h1>
         </div>
-        <div className="panel"><CreateWallet purpose="Your passkey wallet holds the shares you own and the gifts you send." /></div>
+        <div className="panel"><ChooseWallet purpose="Connect the Stellar wallet you send from or received shares in." /></div>
       </div>
     );
 
@@ -65,12 +65,12 @@ export default function WalletPage() {
         <div className="top"><span className="kind">Your wallet</span>{w.approved ? <span className="chip ok">Verified by the issuer</span> : <span className="chip">Not verified yet</span>}</div>
         <p className="amount num" style={{ margin: "8px 0 0" }}>{formatUsd(held.reduce((t, s) => t + (Number(w.holdings[s.contract]) / 1e7) * (prices[s.ticker] ?? 0), 0))}</p>
         <p className="what">in stocks, at today&apos;s prices · plus <span className="num">{formatUsd(w.usdc)}</span> USDC</p>
-        <p className="muted small">Everything sits in your own passkey wallet. Ownlet&apos;s vault, desk and relay can&apos;t move it.</p>
+        <p className="muted small">Everything sits in your own wallet. Ownlet&apos;s vault, desk and relay can&apos;t move it.</p>
         <div className="row" style={{ alignItems: "center" }}>
           <code className="mono" style={{ flex: 3 }}>{w.id}</code>
           <button className="btn quiet" style={{ flex: 1 }} onClick={async () => { await navigator.clipboard.writeText(w.id!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>{copied ? "Copied" : "Copy"}</button>
         </div>
-        <p className="small"><a href={contractUrl(w.id)} target="_blank" rel="noreferrer">See this wallet on the explorer</a></p>
+        <p className="small"><a href={w.kind === "stellar" ? `${NETWORK.explorer}/account/${w.id}` : contractUrl(w.id)} target="_blank" rel="noreferrer">See this wallet on the explorer</a> · {w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet on this device"}</p>
       </div>
       </div>
 
@@ -85,7 +85,7 @@ export default function WalletPage() {
         )}
       </div>
 
-      {!w.approved ? <div className="panel"><h3 style={{ marginBottom: 10 }}>Get verified</h3><Verify /></div> : null}
+      {w.kind === "stellar" && !w.account.exists ? <div className="panel"><ReadyAccount needUsdc={false} /></div> : !w.approved ? <div className="panel"><h3 style={{ marginBottom: 10 }}>Get verified</h3><Verify /></div> : null}
 
       <div className="panel stack">
         <h3>Gifts you sent</h3>
@@ -120,7 +120,7 @@ export default function WalletPage() {
         <p className="small muted">Each link was shown once, when you made the gift. Ownlet never stores link keys, so a lost link can&apos;t be shown again; cancel the gift and send a new one.</p>
       </div>
 
-      <button className="btn quiet" onClick={() => w.signOut()}>Sign out on this device</button>
+      <button className="btn quiet" onClick={() => w.signOut()}>{w.kind === "stellar" ? "Disconnect this wallet" : "Sign out on this device"}</button>
     </div>
   );
 }

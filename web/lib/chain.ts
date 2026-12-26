@@ -160,3 +160,13 @@ export function explainDesk(e: unknown): string {
   }
   return String((e as Error)?.message ?? e);
 }
+
+/** A classic Stellar account's state on testnet: does it exist, can it hold Circle's USDC. */
+export async function classicAccount(account: string): Promise<{ exists: boolean; usdcTrust: boolean }> {
+  const r = await fetch(`https://horizon-testnet.stellar.org/accounts/${account}`, { cache: "no-store" });
+  if (r.status === 404) return { exists: false, usdcTrust: false };
+  if (!r.ok) throw new Error(`Horizon ${r.status}`);
+  const j = (await r.json()) as { balances: { asset_code?: string; asset_issuer?: string }[] };
+  const [code, issuer] = USDC.asset.split(":");
+  return { exists: true, usdcTrust: j.balances.some((b) => b.asset_code === code && b.asset_issuer === issuer) };
+}
