@@ -43,10 +43,6 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap">
-        <div className="base">
-          <span>MIT licensed. Photos from Unsplash (Unsplash License).</span>
-          <span>Built for Stellar Hacks: Full Orbit.</span>
-        </div>
       </div>
     </footer>
   );
