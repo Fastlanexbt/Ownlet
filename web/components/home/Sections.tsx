@@ -189,41 +189,6 @@ export function Proof() {
 }
 
 /* ------------------------------------------------------------------ boundaries */
-export function Boundaries() {
-  const can = [
-    ["Pay network fees", "Through a relay that only pays for Ownlet wallets and vault actions."],
-    ["Run the demo issuer on testnet", "Verifying holders and handing out test shares. A real stock has its own regulated issuer."],
-    ["Return expired gifts", "A daily job triggers the refund. Anyone else can too."],
-  ];
-  const cannot = [
-    ["Move or keep a gift through the vault", "The vault has no admin, no upgrade and no withdraw function."],
-    ["Read the link key", "The secret stays after the # in the link. Browsers don't send it to servers."],
-    ["Act as your wallet", "Every approval comes from your passkey. The relay refuses anything signed by its own account."],
-  ];
-  return (
-    <section className="wrap block">
-      <div className="sec-head">
-        <span className="eyebrow">Trust</span>
-        <h2>What Ownlet can do,<span className="soft">and what it can&apos;t.</span></h2>
-      </div>
-      <div className="bounds">
-        <div className="card">
-          <h3><span className="ic yes" style={{ width: 26, height: 26 }}>✓</span>Ownlet can</h3>
-          <ul>{can.map(([a, b]) => <li key={a}><span className="ic yes">✓</span><div>{a}<span className="m">{b}</span></div></li>)}</ul>
-        </div>
-        <div className="card">
-          <h3><span className="ic no" style={{ width: 26, height: 26 }}>✕</span>Ownlet can&apos;t</h3>
-          <ul>{cannot.map(([a, b]) => <li key={a}><span className="ic no">✕</span><div>{a}<span className="m">{b}</span></div></li>)}</ul>
-        </div>
-      </div>
-      <p className="note small" style={{ marginTop: 16, maxWidth: 900 }}>
-        One honest caveat: a regulated token lets its issuer freeze holders and force transfers, and the vault is a holder like any other. On testnet Ownlet also plays the issuer, so here the same operator holds those token powers. With a real stock, the issuer is a separate regulated company. <a href="https://github.com/Fastlanexbt/Ownlet/blob/main/docs/security.md">Security notes</a>
-      </p>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ stack */
 export function Stack() {
   const icon = (d: string) => (
     <span className="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d8f35c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>

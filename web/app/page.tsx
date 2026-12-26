@@ -5,7 +5,7 @@ import { useState } from "react";
 import { BLOCKED, C, TOKEN, contractUrl, countryName, short } from "@/lib/config";
 import { useProof } from "@/components/LiveProof";
 import { PhoneDemo } from "@/components/home/PhoneDemo";
-import { Boundaries, Compare, FAQ, FinalCTA, Journey, Proof, Stack, UseCases } from "@/components/home/Sections";
+import { Compare, FAQ, FinalCTA, Journey, Proof, Stack, UseCases } from "@/components/home/Sections";
 
 const PRESETS = [
   { id: "birthday", label: "Birthday", note: "Happy birthday. Your first share." },
@@ -281,7 +281,6 @@ export default function Home() {
       <HowItWorks />
       <Compare />
       <Proof />
-      <Boundaries />
       <Stack />
       <FAQ />
       <Judges />
