@@ -56,7 +56,7 @@ function Trust() {
     <div className="trust" aria-label="Built with">
       <span>{i("M4 7l8-4 8 4v10l-8 4-8-4z")}Stellar Soroban contracts</span>
       <span>{i("M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z")}OpenZeppelin regulated tokens</span>
-      <span>{i("M7 11a5 5 0 0 1 10 0v1M12 11v3c0 2-.7 3.9-2 5.5")}Passkey wallets</span>
+      <span>{i("M3 7h18v12H3z M3 11h18 M16 15h2")}A wallet in one click</span>
       <span>{i("M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5s2.2 3 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3")}Paid in USDC on Stellar</span>
       <span>{i("M20 6L9 17l-5-5")}Fees paid by Ownlet</span>
     </div>
@@ -128,12 +128,12 @@ function Problems() {
               <div className="line"><span className="muted" style={{ textDecoration: "line-through" }}>Open a brokerage account</span></div>
               <div className="line"><span className="muted" style={{ textDecoration: "line-through" }}>Send account details to the giver</span></div>
               <div className="line"><span className="muted" style={{ textDecoration: "line-through" }}>Wait for the transfer</span></div>
-              <div className="line"><span>Open the link, use your passkey</span><span className="chip ok">Owned</span></div>
+              <div className="line"><span>Open the link, create a wallet</span><span className="chip ok">Owned</span></div>
             </div>
           </div>
           <span className="n">03</span>
           <h3>An account before a gift</h3>
-          <p>Today the person receiving a stock needs a brokerage account first. With Ownlet they open a link and their phone&apos;s passkey makes the wallet.</p>
+          <p>Today the person receiving a stock needs a brokerage account first. With Ownlet they open a link and make a wallet in one click, or use the Stellar wallet they have.</p>
           <p className="src">Source: <a href="https://www.aol.com/finance/stock-holiday-gift-110006270.html">AOL Finance, gifting stock</a></p>
         </article>
       </div>
@@ -178,14 +178,14 @@ function HowItWorks() {
           </div>
         </article>
         <article className="feature f-pink">
-          <h3>A passkey, no fees</h3>
-          <p>The person receiving it makes a wallet with their fingerprint or face. Ownlet pays every network fee, so they never need crypto.</p>
+          <h3>A wallet in one click, no fees</h3>
+          <p>The person receiving it makes a Stellar wallet in one click, or connects Freighter or LOBSTR. Ownlet pays every network fee, so they never need crypto.</p>
           <div className="screen">
             <div className="row" style={{ alignItems: "center" }}>
               <div style={{ width: 44, height: 44, borderRadius: 14, background: "#121212", display: "grid", placeItems: "center", flex: "0 0 44px" }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d8f35c" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M7 11a5 5 0 0 1 10 0v1M5.5 15c.3-1.3.5-2.6.5-4M12 11v3c0 2-.7 3.9-2 5.5M15 13.5c0 2.3-.6 4.5-1.8 6.4M18 12.5c0 1.9-.3 3.7-.9 5.4M9 13c0 1.6-.4 3.2-1.2 4.6" /></svg>
               </div>
-              <div style={{ flex: 3 }}><b>Create your wallet</b><div className="small muted">Use your passkey to continue</div></div>
+              <div style={{ flex: 3 }}><b>Create your wallet</b><div className="small muted">One click, then sign once</div></div>
             </div>
             <div className="mini" style={plain}>
               <div className="line"><span className="muted">Network fee</span><span className="chip vi">Paid by Ownlet</span></div>
@@ -221,7 +221,7 @@ function Judges() {
         <div className="card stack">
           <span className="chip">1 minute</span>
           <h3>Send a stock</h3>
-          <p className="muted">On one browser: create a passkey wallet, verify as Nigeria, take 100 test USDC, and buy $25 of any stock as a gift link.</p>
+          <p className="muted">On one browser: click Create a wallet, verify as Nigeria, take 100 test USDC, and buy $25 of any stock as a gift link.</p>
           <Link href="/send" className="btn">Send a stock</Link>
         </div>
         <div className="card stack">

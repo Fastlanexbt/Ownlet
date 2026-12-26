@@ -40,7 +40,7 @@ export default function RulesPage() {
         <h3>How a purchase is priced</h3>
         <ol style={{ margin: 0, paddingLeft: 20 }} className="stack">
           <li>The issuer&apos;s server reads the stock&apos;s market price (Yahoo Finance on testnet) and signs it with its quote key: the desk, the stock, the price, and a deadline 3 minutes away.</li>
-          <li>Your passkey approves one transaction. The desk checks the signature and the deadline (at most 5 minutes), takes your USDC straight to the issuer&apos;s treasury, and moves the shares out of its stock.</li>
+          <li>You approve one transaction in your wallet. The desk checks the signature and the deadline (at most 5 minutes), takes your USDC straight to the issuer&apos;s treasury, and moves the shares out of its stock.</li>
           <li>The stock&apos;s own rules check the recipient on that transfer. If they refuse, everything is undone, USDC included.</li>
         </ol>
         <p className="small muted">The issuer can list or delist stocks and rotate the quote key. It cannot move a buyer&apos;s USDC or anyone&apos;s shares through the desk. On mainnet the price would come from a market data provider or an on-chain oracle such as Pyth.</p>

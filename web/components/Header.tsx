@@ -23,7 +23,15 @@ export function Header() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const clear = overPhoto && !scrolled;
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { setMenu(false); }, [path]);
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [menu]);
+  const clear = overPhoto && !scrolled && !menu;
   return (
     <header className={`topbar${clear ? " clear" : ""}`}>
       <div className="wrap in">
@@ -35,9 +43,20 @@ export function Header() {
         </nav>
         <div className="navcta">
           <WalletMenu clear={clear} />
-          <Link href="/send" className={`pill ${clear ? "lime" : "ink"}`}>Send a stock</Link>
+          <Link href="/send" className={`pill ${clear ? "lime" : "ink"} sendpill`}>Send a stock</Link>
+          <button className={`menubtn${clear ? " onphoto" : ""}`} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="mobilemenu" onClick={() => setMenu(!menu)}>
+            <span /><span />
+          </button>
         </div>
       </div>
+      {menu ? (
+        <nav id="mobilemenu" className="mobilemenu" aria-label="Main">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</Link>
+          ))}
+          <Link href="/send" className="btn lime full big">Send a stock</Link>
+        </nav>
+      ) : null}
     </header>
   );
 }

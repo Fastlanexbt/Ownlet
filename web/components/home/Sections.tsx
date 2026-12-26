@@ -53,11 +53,11 @@ export function UseCases() {
 /* ------------------------------------------------------------------ journey */
 export function Journey() {
   const steps = [
-    { who: "You", title: "Lock the share in the vault", text: "You pick an amount, a note and how long they have. The shares move from your passkey wallet into the Ownlet vault contract. Ownlet pays the fee." },
+    { who: "You", title: "Lock the share in the vault", text: "You pick an amount, a note and how long they have. You pay in USDC; the desk buys the shares and locks them in the Ownlet vault contract in the same transaction. Ownlet pays the fee." },
     { who: "You", title: "Send the link", text: "The link carries a one-time key after the #. Only its public half is on chain, and browsers never send the part after the # to a server." },
-    { who: "Them", title: "Open it and make a wallet", text: "Their phone's passkey creates an OpenZeppelin smart account. No seed phrase, no XLM needed." },
+    { who: "Them", title: "Open it and make a wallet", text: "One click makes a Stellar wallet in their browser, or they connect Freighter, LOBSTR or xBull. No XLM needed." },
     { who: "Issuer", title: "Get verified", text: "The issuer registers their identity and country of residence. On testnet this is a demo step; in production a KYC provider does it." },
-    { who: "Chain", title: "Claim, with the stock's rules", text: "The vault checks the link-key signature and their passkey approval, then calls the stock's transfer. The stock checks identity, country and its rule modules. Any refusal undoes the whole claim." },
+    { who: "Chain", title: "Claim, with the stock's rules", text: "The vault checks the link-key signature and their wallet&apos;s approval, then calls the stock's transfer. The stock checks identity, country and its rule modules. Any refusal undoes the whole claim." },
     { who: "Anyone", title: "Or it comes back", text: "If nobody eligible claims it by the date you chose, anyone can trigger the refund, and the vault can only send it to you. You can also cancel any time before a claim." },
   ];
   return (
@@ -83,7 +83,7 @@ export function Journey() {
             <div className="codecard" aria-label="The vault's claim function, simplified">
               <div className="c">{"// contracts/vault/src/lib.rs (simplified)"}</div>
               <div><span className="v">pub fn</span> <span className="g">claim</span>(id, recipient, signature) {"{"}</div>
-              <div>&nbsp;&nbsp;recipient.<span className="g">require_auth</span>();<span className="c">{"   // their passkey"}</span></div>
+              <div>&nbsp;&nbsp;recipient.<span className="g">require_auth</span>();<span className="c">{"   // their wallet"}</span></div>
               <div>&nbsp;&nbsp;<span className="v">let</span> g = load(id);</div>
               <div>&nbsp;&nbsp;require_open(g); not_expired(g);</div>
               <div>&nbsp;&nbsp;<span className="v">let</span> msg = claim_message(id, recipient);</div>
@@ -112,7 +112,7 @@ export function Journey() {
 export function Compare() {
   const rows: [string, React.ReactNode, React.ReactNode, React.ReactNode][] = [
     ["What they receive", "Store credit", "A share", <>A share <span className="src">test tokens on testnet, priced like the real stock</span></>],
-    ["What they need first", "Nothing", <>A brokerage account<span className="src">Source: AOL Finance</span></>, "A phone with a passkey"],
+    ["What they need first", "Nothing", <>A brokerage account<span className="src">Source: AOL Finance</span></>, "A wallet, made in one click"],
     ["Sent as a link", "Often, as an e-gift card", "No", "Yes"],
     ["Who checks they may hold it", "Not applicable", "The broker", "The stock's own contract, on chain, on every claim"],
     ["If it's never used", <>Value often sits unspent<span className="src">47% of US adults hold an unspent card (Bankrate)</span></>, "Not applicable", "Goes back to the sender"],
@@ -150,12 +150,12 @@ export function Proof() {
         <div className="sec-head">
           <span className="eyebrow">Proof, not promises</span>
           <h2 style={{ color: "#fff" }}>Measured on chain,<span className="soft" style={{ color: "#8a8a8a" }}>attacked before you see it.</span></h2>
-          <p className="lede" style={{ color: "#a3a3a3" }}>Three browsers with their own passkeys ran the whole flow against the contracts. Then fresh accounts tried to break it. Every number below comes from those runs, and you can repeat them.</p>
+          <p className="lede" style={{ color: "#a3a3a3" }}>Three browsers, each with its own new wallet, ran the whole flow against the contracts, approving every signature. Then fresh accounts tried to break it. Every number below comes from those runs, and you can repeat them.</p>
         </div>
         <div className="proofgrid">
           <div className="metric"><b>{fmt(ev.openToOwnSeconds)}<small>s</small></b><span>From opening the link to owning the share, for a new user (wallet, verification and claim)</span></div>
           <div className="metric"><b>{sponsor === null ? "…" : sponsor.toFixed(3)}<small>XLM</small></b><span>What Ownlet pays to give a new person a wallet and deliver their gift</span></div>
-          <div className="metric"><b>{ev.attacksRefused}<small>/ {ev.attacksTotal}</small></b><span>Attacks refused: forged passkeys, replayed links, sponsor-drain attempts and more</span></div>
+          <div className="metric"><b>{ev.attacksRefused}<small>/ {ev.attacksTotal}</small></b><span>Attacks refused: forged quotes and approvals, replayed links, sponsor-drain attempts and more</span></div>
           <div className="metric"><b>{ev.verifyPassed ?? "…"}<small>checks</small></b><span>Read-only checks anyone can run against testnet with one command, no keys needed</span></div>
         </div>
         <div className="attacks">
@@ -177,7 +177,7 @@ export function Proof() {
             <div>cd Ownlet &amp;&amp; npm install</div>
             <div><span className="g">npm run verify</span><span className="c">{"       # read-only, no keys"}</span></div>
             <div><span className="g">npm run attacks</span><span className="c">{"      # fresh testnet accounts"}</span></div>
-            <div><span className="g">npm run e2e</span><span className="c">{"          # 3 browsers, real passkeys"}</span></div>
+            <div><span className="g">npm run e2e</span><span className="c">{"          # 3 browsers, every signature"}</span></div>
             <br />
             <div className="c"># {ev.e2ePassed}/{ev.e2eTotal} end-to-end checks passed on {ev.e2eRanAt.slice(0, 10)}</div>
             <div className="c"># gift link {fmt(ev.giftSeconds)} s · wallet {fmt(ev.walletSeconds)} s · claim fee {ev.costClaimXLM} XLM</div>
@@ -196,8 +196,8 @@ export function Stack() {
   const tiles = [
     { i: "M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10", t: "Soroban gift vault", p: "Rust smart contract. Link-key signatures, expiry, refunds, cancel. 13 tests, rebuilt and hash-checked in CI.", c: "contracts/vault" },
     { i: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z M9 12l2 2 4-4", t: "OpenZeppelin regulated token", p: "ERC-3643 / SEP-57: identity registry, verifier, claim issuer, compliance and a country rule.", c: `@${DEPLOYMENT.openzeppelinCommit.slice(0, 7)}` },
-    { i: "M7 11a5 5 0 0 1 10 0v1 M12 11v3c0 2-.7 3.9-2 5.5 M15 13.5c0 2.3-.6 4.5-1.8 6.4", t: "Passkey smart accounts", p: "OpenZeppelin smart accounts through Stellar's Smart Account Kit. WebAuthn, secp256r1, one per person.", c: "smart-account-kit" },
-    { i: "M3 12h18 M12 3v18 M5 5l14 14", t: "Fee sponsorship", p: "A relay submits passkey-signed calls and pays the fee, with strict rules on what it will pay for.", c: "/api/relay" },
+    { i: "M7 11a5 5 0 0 1 10 0v1 M12 11v3c0 2-.7 3.9-2 5.5 M15 13.5c0 2.3-.6 4.5-1.8 6.4", t: "Stellar Wallets Kit", p: "Connect Freighter, xBull, LOBSTR, Albedo and more, or make a wallet in one click. Every signature is shown before it is made.", c: "stellar-wallets-kit" },
+    { i: "M3 12h18 M12 3v18 M5 5l14 14", t: "Fee sponsorship", p: "Ownlet wraps each wallet-signed transaction in a fee-bump and pays the fee, with strict rules on what it will pay for.", c: "/api/sponsor" },
     { i: "M4 4h16v16H4z M4 9h16 M9 20V9", t: "Ed25519 in contracts", p: "The vault verifies the link key's signature on chain, bound to vault, gift and recipient.", c: "ed25519_verify" },
     { i: "M5 12a7 7 0 1 0 14 0 7 7 0 0 0-14 0z M12 8v4l3 2", t: "Events and live reads", p: "Gift created, claimed, refunded, cancelled. This page reads the vault's counters live from testnet.", c: "contract events" },
   ];
@@ -223,9 +223,9 @@ export function Stack() {
 export function FAQ() {
   const qa: [string, React.ReactNode][] = [
     ["Is this a real stock?", <>Not yet. The eight stocks (tNVDA, tAAPL, tTSLA and the rest) are test tokens on Stellar testnet with no value, priced at the real stock&apos;s market price and issued with the same OpenZeppelin regulated-token contracts a real issuer would use. Real tokenized US stocks are not on Stellar yet: <a href="https://www.dtcc.com/news/2026/may/27/tokenization-service-to-connect-with-stellar-public-blockchain-as-dtc-advances-multi-chain-strategy">DTCC expects DTC-tokenized assets on Stellar in the first half of 2027</a>.</>],
-    ["How do I pay?", "In USDC on Stellar, from your passkey wallet. The issuer's server signs today's price, valid for 3 minutes, and the desk contract checks that signature, takes your USDC and delivers the shares in the same transaction. On testnet you get 100 test USDC (Circle's testnet USDC) to try it."],
+    ["How do I pay?", "In USDC on Stellar, from your own wallet. The issuer's server signs today's price, valid for 3 minutes, and the desk contract checks that signature, takes your USDC and delivers the shares in the same transaction. On testnet you get 100 test USDC (Circle's testnet USDC) to try it."],
     ["Can I send to a Stellar address instead of a link?", "Yes, if the address is already verified by the stock's issuer. The shares go straight there on chain, and the country rule still runs. If the issuer's rule refuses, the whole transaction is undone and your USDC stays put."],
-    ["Do they need crypto or an app?", "No. They open the link in their phone's browser and create a passkey. Ownlet pays every network fee, so they never need XLM."],
+    ["Do they need crypto or an app?", "No. They open the link in their phone's browser and create a wallet in one click. Ownlet pays every network fee, so they never need XLM."],
     ["What if they live where the stock isn't allowed?", <>The claim is refused on chain and nothing moves. The gift keeps waiting, and returns to you at the end of the claim window. On testnet the blocked countries are {BLOCKED.map(countryName).join(", ")}, mirroring where tokenized US stocks aren&apos;t offered to retail clients today.</>],
     ["What if they never claim it?", "After the date you picked, anyone can trigger the refund, and the vault can only send the shares back to you. A daily job does it automatically. You can also cancel an open gift yourself."],
     ["What if someone else gets the link?", "Whoever holds the link can claim into their own wallet, if the stock allows them. Treat a gift link like cash and send it only to the person. If it leaks, cancel the gift while it's still open."],
@@ -253,7 +253,7 @@ export function FinalCTA() {
     <section className="wrap" style={{ paddingBottom: 96 }}>
       <div className="cta-band">
         <h2>Send your first share<span className="soft">in about a minute.</span></h2>
-        <p>Make a passkey wallet, take 100 test USDC, pick a stock and send a link. Open it on another phone to watch it land.</p>
+        <p>Create a wallet, take 100 test USDC, pick a stock and send a link. Open it on another phone to watch it land.</p>
         <div className="ctas">
           <Link href="/send" className="pill ink">Send a stock</Link>
           <Link href="/rules" className="pill soft" style={{ background: "rgba(255,255,255,.55)" }}>See the rules and contracts</Link>

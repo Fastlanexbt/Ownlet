@@ -193,8 +193,8 @@ export default function SendPage() {
             </div>
             {mode === "link" ? (
               <div className="stack" style={{ gap: 8 }}>
-              <input aria-label="Who it's for" placeholder="Who it's for, e.g. Mum (optional, only you see this)" value={forName} maxLength={60} onChange={(e) => setForName(e.target.value)} />
-              <p className="hint">You get a link to send by message, email or QR code. They open it, make a passkey wallet, and the share is theirs. Whoever holds the link can open it, so send it to them alone. Once they claim it, your gift list shows the wallet it went to.</p>
+              <input aria-label="Who it's for" placeholder="Who it's for (only you see this)" value={forName} maxLength={60} onChange={(e) => setForName(e.target.value)} />
+              <p className="hint">You get a link to send by message, email or QR code. They open it, make a wallet in one click (or connect theirs), and the share is theirs. Whoever holds the link can open it, so send it to them alone. Once they claim it, your gift list shows the wallet it went to.</p>
               </div>
             ) : (
               <div className="stack" style={{ gap: 8 }}>
@@ -238,8 +238,10 @@ export default function SendPage() {
               <div className="stack">
                 <p>Fund this wallet: it holds <b className="num">{formatUsd(w.usdc)}</b> in USDC and this gift needs <b className="num">{units ? formatUsd(units) : ""}</b>. Send USDC on Stellar to the address above from any wallet or exchange that supports Stellar USDC.</p>
                 <p>On testnet, Ownlet can send you {FAUCET_USDC.toString()} test USDC (Circle&apos;s testnet USDC, no value).</p>
-                <button className="btn" disabled={!!usdc.busy} onClick={getUsdc}>{usdc.busy ?? `Get ${FAUCET_USDC} test USDC`}</button>
-                <button className="linkish" onClick={() => w.refresh()}>I&apos;ve sent USDC: check again</button>
+                <div className="actions">
+                  <button className="btn" disabled={!!usdc.busy} onClick={getUsdc}>{usdc.busy ?? `Get ${FAUCET_USDC} test USDC`}</button>
+                  <button className="linkish" onClick={() => w.refresh()}>I&apos;ve sent USDC: check again</button>
+                </div>
                 {usdc.error ? <p className="err" role="alert">{usdc.error}</p> : null}
               </div>
             ) : null}

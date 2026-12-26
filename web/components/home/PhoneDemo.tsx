@@ -5,10 +5,10 @@ import { Mark } from "../Logo";
 
 const STEPS = [
   { title: "They open your link", text: "A gift page shows the share, your note, and when it waits until. No app to install." },
-  { title: "A passkey makes the wallet", text: "Fingerprint or face. Nothing to write down, and Ownlet pays the network fee." },
+  { title: "One click makes the wallet", text: "A Stellar wallet in the browser, or the one they already have. Ownlet pays the network fee." },
   { title: "The issuer verifies them", text: "They say where they live. On testnet this is a demo step; in production a KYC provider confirms it." },
   { title: "The stock checks the claim", text: "Verified holder, allowed country, the issuer's rule modules. All on chain, on the transfer itself." },
-  { title: "The share is theirs", text: "It sits in their own passkey wallet, about 25 seconds after they opened the link." },
+  { title: "The share is theirs", text: "It sits in their own wallet, about 25 seconds after they opened the link." },
 ];
 const DUR = 3600;
 
@@ -50,7 +50,7 @@ function Screens({ i }: { i: number }) {
           <div className="pcard"><p className="big">1.5</p><p className="small muted">{sym}</p></div>
         </div>
         <div className="sheet">
-          <p style={{ fontWeight: 600 }}>Create a passkey for Ownlet?</p>
+          <p style={{ fontWeight: 600 }}>Create your wallet</p>
           <div className="fp">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d8f35c" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M7 11a5 5 0 0 1 10 0v1M5.5 15c.3-1.3.5-2.6.5-4M12 11v3c0 2-.7 3.9-2 5.5M15 13.5c0 2.3-.6 4.5-1.8 6.4M18 12.5c0 1.9-.3 3.7-.9 5.4M9 13c0 1.6-.4 3.2-1.2 4.6" /></svg>
           </div>
@@ -86,7 +86,7 @@ function Screens({ i }: { i: number }) {
           <p className="small muted">The share leaves the vault through the stock&apos;s own contract.</p>
           <div className="pcard">
             <div className="check-row"><span>Link key signature</span><span className="chip ok" style={{ fontSize: 12 }}>Valid</span></div>
-            <div className="check-row"><span>Your passkey approval</span><span className="chip ok" style={{ fontSize: 12 }}>Valid</span></div>
+            <div className="check-row"><span>Your wallet&apos;s approval</span><span className="chip ok" style={{ fontSize: 12 }}>Valid</span></div>
             <div className="check-row"><span>Verified holder</span><span className="chip ok" style={{ fontSize: 12 }}>Passed</span></div>
             <div className="check-row"><span>Country allowed</span><span className="chip ok" style={{ fontSize: 12 }}>Passed</span></div>
             <div className="check-row" style={{ borderBottom: 0 }}><span>Rule modules</span><span className="chip ok" style={{ fontSize: 12 }}>Passed</span></div>

@@ -41,7 +41,7 @@ export default function OpenPage() {
             <input aria-label="Your gift link" placeholder="https://ownlet.vercel.app/g#…" value={v} onChange={(e) => { setV(e.target.value); setErr(undefined); }} spellCheck={false} autoComplete="off" autoFocus />
             <button className="btn lime big" type="submit">Open the gift</button>
           </form>
-          {err ? <p className="err" role="alert">{err}</p> : <p className="small" style={{ color: "#9a9a95" }}>Opening is free. If the gift is still waiting, you&apos;ll make a passkey wallet and claim it in about half a minute.</p>}
+          {err ? <p className="err" role="alert">{err}</p> : <p className="small" style={{ color: "#9a9a95" }}>Opening is free. If the gift is still waiting, you&apos;ll create a wallet in one click (or connect yours) and claim it in about half a minute.</p>}
         </div>
         <div className="art" aria-hidden>
           <OpenArt />

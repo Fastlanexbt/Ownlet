@@ -19,7 +19,7 @@ export function WalletMenu({ clear }: { clear: boolean }) {
     return () => { document.removeEventListener("mousedown", off); window.removeEventListener("keydown", esc); };
   }, [open]);
   if (!w.ready) return null;
-  if (!w.id) return <Link href="/wallet" className={`pill ${clear ? "glass" : "soft"} walletbtn`}>Connect wallet</Link>;
+  if (!w.id) return <Link href="/wallet" className={`pill ${clear ? "glass" : "soft"} walletbtn`}><span className="lg">Connect wallet</span><span className="sm">Connect</span></Link>;
   const kindName = w.kind === "local" ? "Wallet in this browser" : w.kind === "stellar" ? "Stellar wallet" : "Passkey wallet";
   return (
     <div className="walletmenu" ref={box}>
