@@ -1,18 +1,18 @@
 {
-  "ranAt": "2026-12-26T11:37:25.055Z",
-  "site": "http://localhost:3000",
+  "ranAt": "2026-12-26T11:40:55.582Z",
+  "site": "https://ownlet.vercel.app",
   "passed": 17,
   "failed": 0,
   "timingsSeconds": {
-    "sender: create wallet (open on testnet + add USDC)": 8.905,
-    "sender: issuer verification (3 transactions)": 15.466,
-    "sender: pay USDC and create gift link": 3.367,
-    "us-recipient: create wallet (open on testnet + add USDC)": 9.894,
-    "us-recipient: issuer verification (3 transactions)": 14.936,
-    "ng-recipient: create wallet (open on testnet + add USDC)": 7.907,
-    "ng-recipient: issuer verification (3 transactions)": 14.966,
-    "recipient: open link to owning the share, new user (wallet + verification + claim)": 29,
-    "sender: pay USDC and send to an address": 3.37
+    "sender: create wallet (open on testnet + add USDC)": 7.44,
+    "sender: issuer verification (3 transactions)": 15.062,
+    "sender: pay USDC and create gift link": 3.35,
+    "us-recipient: create wallet (open on testnet + add USDC)": 8.88,
+    "us-recipient: issuer verification (3 transactions)": 15.494,
+    "ng-recipient: create wallet (open on testnet + add USDC)": 7.888,
+    "ng-recipient: issuer verification (3 transactions)": 14.507,
+    "recipient: open link to owning the share, new user (wallet + verification + claim)": 29.8,
+    "sender: pay USDC and send to an address": 7.37
   },
   "sponsorCost": {
     "add-usdc": {
@@ -51,113 +51,113 @@
       "phone": "sender",
       "payer": "sponsor",
       "kind": "add-usdc",
-      "hash": "b1f1c85b6833d9824a415d70a746269057521c427afdef521b0b901a89242694",
+      "hash": "7731e091bcefe5b39a4aeac5f0e60be34ca862a9d1aef0ba553261ddb5cc6a72",
       "feeXLM": 0.00002
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "004fa58f831a114b47bca8b87f84d9544e9852a1e4281dac2a21d0b16b79f5ff",
+      "hash": "29079a4536f4b37e6c612dccc497b5d78fc2adf4c41748901ed34217e0c8f558",
       "feeXLM": 0.0022536
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "d4645dbfc6bf37a91cc32c50e905d85eefe3ac8a4c84ec66d41f5f17d0a9131c",
-      "feeXLM": 0.0068052
+      "hash": "a8264721780570401e0dde8c218217349ec083ae4f84703364e32d668a8e3659",
+      "feeXLM": 0.0068053
     },
     {
       "phone": "sender",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "42477ebfd15df458bd44b85b8f510d671db6816425f28ac20bb1b322e979be01",
+      "hash": "3039af34931a8414ce4d62f510f13bc6d2f2339b001db8176c758ac0574b44e5",
       "feeXLM": 0.0061435
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "sponsor: send test USDC",
-      "hash": "d93eab9076f72bc2a1a7ca052b66d7f2ee2c63f03ac1112e4bdf81c90f5208a4",
+      "hash": "c64c1333e2756ba1ead9616fe5309963c6e781cd3cff804bd3c02a93782b2960",
       "feeXLM": 0.0007244
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "desk.buy_gift",
-      "hash": "810c985e6fe13292dc4a4553d07d52a014d2f076ecb4765850b249a81a6cbac6",
-      "feeXLM": 0.056961
+      "hash": "3cabe8ab687a2662cef75fd599d6a2b7227ff6d38e770ded996e7b9ab92be1e8",
+      "feeXLM": 0.0569616
     },
     {
       "phone": "us-recipient",
       "payer": "sponsor",
       "kind": "add-usdc",
-      "hash": "e3fb779b16c12838bc7f5b377e0099fd741af24d5b3f62f11039e992df816a84",
+      "hash": "b7b864e79e3d4fd39701a1d5cd08fa04914bfe04ee7634750ae123f8b1d5ba90",
       "feeXLM": 0.00002
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "cbdd4d673ae17a1a1133032c213452bb6feb74069f27a7ab2b202c56eaf41bde",
+      "hash": "5c452432af7318e661dc842357d5488e2d82cfbea959c386223b495a01d7d787",
       "feeXLM": 0.0022536
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "dbb6084c1928eadc1dbfe54211619925bf3f9eb35c82e93dcf41618c57a1cd7e",
-      "feeXLM": 0.0068052
+      "hash": "999db3f5f13c6c8bc15e94c83e922a506c06d5ca227cd4e6cc4247c406b84a9b",
+      "feeXLM": 0.0068053
     },
     {
       "phone": "us-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "0357bc44f28a238fffa12797de8f53c664775f52501342b746db53e1cbef653a",
+      "hash": "d0339aefc05e24f978ee5aa6c1f3c48d9795c13e793e30a578e6e34bcec41b0a",
       "feeXLM": 0.0061435
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
       "kind": "add-usdc",
-      "hash": "4317009a842321ff93851b609a34747c553fb64b39fd1af8d986cf9d612fac22",
+      "hash": "74dac4e47125a94b9db6150628e06a0d002d4435b1728e978dd941638d801b38",
       "feeXLM": 0.00002
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "8b7ee676feb09d8fca784dcafac4d175b1ca43347a1c0439abc170afb7b211fb",
+      "hash": "73cbed12fc9e6798893b1abc516193473d920bb3ecc3e030e168c626a75da373",
       "feeXLM": 0.0022536
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "329e0a0af3a3935bd7da5bca1ca79b75250848771140c5254ec59561b96080c8",
-      "feeXLM": 0.0068053
+      "hash": "eac65f883a5e5b2199f3567793671a5d6c41ff3f112d6efdd75aaf90fab538be",
+      "feeXLM": 0.0068052
     },
     {
       "phone": "ng-recipient",
       "payer": "issuer",
       "kind": "issuer: verify holder (per transaction)",
-      "hash": "23fda3f05ea5b9d736b8690db9ad36ac092962d13a45f89b6ce98b2eace7c19b",
+      "hash": "8eb69ca93bd0252f5bd28a6c1f4be492d5ef2bd6545b96911c61daa16a05b2c3",
       "feeXLM": 0.0061435
     },
     {
       "phone": "ng-recipient",
       "payer": "sponsor",
       "kind": "vault.claim",
-      "hash": "72572cbbe9f181bedfd895b1bc07e02fda34379429fffda92c8066c3ebe9a3de",
+      "hash": "3fe8ff8484f58be735dbec2942bab65fb2cad9606a3ad901d0085a690ebd51d7",
       "feeXLM": 0.0401674
     },
     {
       "phone": "sender",
       "payer": "sponsor",
       "kind": "desk.buy_send",
-      "hash": "ace4788f0e08761e5c94a7b6cfc25b453b45b9153c32cb4d0bec4c49c3f706ed",
-      "feeXLM": 0.004134
+      "hash": "0069844bfbed5b9f63ff9490e3ce6331cd5c4aaccb844621fb9eb81c76cde8ee",
+      "feeXLM": 0.0041338
     }
   ],
   "log": [
@@ -165,20 +165,20 @@
     "   [sender console] Failed to load resource: the server responded with a status of 404 (Not Found)",
     "   sender: signing screen \"Allow this wallet to hold USDC\" (Pays, Network fee) -> Sign",
     "   sender: save-your-wallet screen showed a valid secret key -> saved, Done",
-    "   sender: wallet created in 8.9 s",
+    "   sender: wallet created in 7.4 s",
     "   sender: signing screen \"Prove this wallet is yours\" (Says, For, Cost) -> Sign",
-    "   sender: verified as Nigeria in 15.5 s",
+    "   sender: verified as Nigeria in 15.1 s",
     "[PASS] sender received 100 test USDC",
     "   sender: signing screen \"Buy Apple shares as a gift\" (Price, Goes to, Network fee) -> Sign",
     "   sender: paid and created the gift in 3.4 s",
-    "[PASS] gift link has the key after # -> http://localhost:3000/g#…",
+    "[PASS] gift link has the key after # -> https://ownlet.vercel.app/g#…",
     "[PASS] $25 of USDC bought the previewed number of tAAPL shares -> 0.0723233 tAAPL",
     "   [us-recipient console] Failed to load resource: the server responded with a status of 404 (Not Found)",
     "   us-recipient: signing screen \"Allow this wallet to hold USDC\" (Pays, Network fee) -> Sign",
     "   us-recipient: save-your-wallet screen showed a valid secret key -> saved, Done",
-    "   us-recipient: wallet created in 9.9 s",
+    "   us-recipient: wallet created in 8.9 s",
     "   us-recipient: signing screen \"Prove this wallet is yours\" (Says, For, Cost) -> Sign",
-    "   us-recipient: verified as United States in 14.9 s",
+    "   us-recipient: verified as United States in 15.5 s",
     "[PASS] US resident refused on chain by the country rule -> Refused on chain. This stock cannot be held by residents of that country, so the issuer's rules refused it.",
     "[PASS] Open a gift page finds the key in a pasted message",
     "   [ng-recipient console] Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -186,9 +186,9 @@
     "   ng-recipient: save-your-wallet screen showed a valid secret key -> saved, Done",
     "   ng-recipient: wallet created in 7.9 s",
     "   ng-recipient: signing screen \"Prove this wallet is yours\" (Says, For, Cost) -> Sign",
-    "   ng-recipient: verified as Nigeria in 15.0 s",
-    "   ng-recipient: signing screen \"Claim gift #53\" (Receives, You pay, Network fee) -> Sign",
-    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 29.0 s (includes verification)",
+    "   ng-recipient: verified as Nigeria in 14.5 s",
+    "   ng-recipient: signing screen \"Claim gift #54\" (Receives, You pay, Network fee) -> Sign",
+    "[PASS] Nigerian resident claims the same link -> link opened to share owned: 29.8 s (includes verification)",
     "[PASS] recipient wallet shows 0.0723233 tAAPL",
     "[PASS] link works once: second device sees it claimed",
     "[PASS] buying for a US-verified address is refused on chain -> This stock cannot be held by residents of that country, so the issuer's rules refused it.",
@@ -197,9 +197,9 @@
     "[PASS] buying straight to a verified Nigerian address delivers the shares -> 0.0254116 tTSLA",
     "[PASS] recipient wallet shows the tTSLA sent to its address",
     "[PASS] each new wallet offered its secret key to save right after it was made",
-    "[PASS] every signature was shown and approved on the signing screen -> sender: Allow this wallet to hold USDC · Prove this wallet is yours · Buy Apple shares as a gift · Buy Tesla shares and send them | recipient: Allow this wallet to hold USDC · Prove this wallet is yours · Claim gift #53",
-    "[PASS] disconnect keeps the wallet; 'Open my wallet' brings back the same address -> GBAI…MXHE = GBAI…MXHE",
-    "[PASS] sender's gift list shows who claimed it -> Claimed Dec 26, 2026 by GDPIL…WRVZS",
+    "[PASS] every signature was shown and approved on the signing screen -> sender: Allow this wallet to hold USDC · Prove this wallet is yours · Buy Apple shares as a gift · Buy Tesla shares and send them | recipient: Allow this wallet to hold USDC · Prove this wallet is yours · Claim gift #54",
+    "[PASS] disconnect keeps the wallet; 'Open my wallet' brings back the same address -> GA5D…SFJ7 = GA5D…SFJ7",
+    "[PASS] sender's gift list shows who claimed it -> Claimed Dec 26, 2026 by GAKY6…Z4DAB",
     "17 passed, 0 failed",
     "   cost, add-usdc: 0.00002 XLM on average over 3",
     "   cost, issuer: verify holder (per transaction): 0.00507 XLM on average over 9",
