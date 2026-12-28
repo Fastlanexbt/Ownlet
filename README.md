@@ -6,29 +6,24 @@
 
 [![ci](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml) [![Return expired gifts](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml)
 
-**Send a real US stock the way you send money: a link, one tap, and the share is theirs.**
+**Ownlet turns a share of a US stock into a link. Whoever opens it owns the share about 30 seconds later, with no brokerage account, no wallet to set up and no fees, and only if the stock's issuer allows them to hold it.**
 
-Giving someone a share today means they need a brokerage account, and tokenized
-stocks can't legally go to everyone. Ownlet lets you pick a stock, pay in USDC on
-Stellar, and send it by link, to a Stellar address, or to a whole group. The
-stock's own rules are checked on chain before it lands, and Ownlet pays every
-network fee. It works in four steps:
+A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered in the US, Canada, the UK or Australia](https://support.kraken.com/gb/articles/xstocks-availability). And gifts get lost: [47% of US adults hold an unspent gift card, $23 billion in all](https://www.thenationalnews.com/business/economy/2023/12/28/heres-what-happens-to-the-billions-in-gift-cards-that-go-unspent-each-christmas). A stock gift link has to solve both, so Ownlet checks the stock's own rules on chain at the moment of the claim, and gives an unclaimed gift back to the sender.
 
-| | What you do | What the chain does |
-|---|---|---|
-| **1. Pick** | Choose one of eight regulated test stocks at its live price and a dollar amount. Pay in USDC from your own Stellar wallet (Freighter/Varial, xBull, LOBSTR…) or one made in your browser in a few seconds | Checks the issuer-signed price and its deadline, moves your USDC straight to the issuer, and delivers the shares, all in one transaction |
-| **2. Send** | Make a gift link, send to a Stellar address, or make one **group link** for 2 to 500 people. Add a note, sealed with the link's key | Locks the shares in Ownlet's vault (no admin, no upgrade); stores only the link key's public half and the note as ciphertext |
-| **3. Claim** | The recipient opens the link (or pastes it on **Open a gift**), verifies, and claims. No XLM needed | Runs the stock's own rules on the transfer: an unverified wallet or a resident of a blocked country is refused, and the gift keeps waiting |
-| **4. Get it back** | Cancel any time, or let it expire | Unclaimed gifts go back to the sender every hour; anyone can trigger it, and the contract can only pay the sender |
+**What it means for your money.** You pay $25 in USDC for Apple stock and send the link to a friend in Lagos. She opens it on her phone, verifies, and owns the share; she never needs XLM. Forward the same link to someone in New York and the claim is refused on chain, and the share keeps waiting for her. If nobody claims it by the date you chose, it goes back to you, and only to you.
 
-**Live:** [ownlet.vercel.app](https://ownlet.vercel.app) · **Contracts:** Stellar testnet ([list](#proof-the-contracts)) · **Check everything in one command:** `npm run verify` · **Repository:** [Fastlanexbt/Ownlet](https://github.com/Fastlanexbt/Ownlet)
+**Live on Stellar testnet now.** A real Varial (Freighter) wallet paid $100 USDC for Apple stock into gift #55 on the live site, and its XLM didn't move: Ownlet paid every fee. Three browsers ran every flow on the live site (25 of 25 checks), a verified US resident was refused on chain (error #387), and 62 of 62 attacks were refused.
 
-**What that looks like:** a new user goes from opening a link to owning the
-share in **29 seconds**, and onboarding a recipient and delivering a gift costs
-Ownlet's sponsor **0.040 XLM**. Three browsers ran every flow on the live site
-(**25 of 25** checks), a real Varial (Freighter) wallet bought a gift with its
-XLM untouched, and fresh throwaway accounts tried **62** attacks: **62 of 62**
-were refused ([we attacked it first](#we-attacked-it-first)).
+[Live app](https://ownlet.vercel.app) · [Open a gift](https://ownlet.vercel.app/open) · [Judges: start here](#judges-start-here) · [Check every number](#proof-the-contracts) (`npm run verify`, no keys) · [Repository](https://github.com/Fastlanexbt/Ownlet)
+
+## What only Ownlet does
+
+- **The stock decides who gets it, not Ownlet.** Every claim is the stock's own transfer, so the issuer's rules (OpenZeppelin, ERC-3643 / SEP-57) run on chain: an unverified wallet or a resident of a blocked country is refused, and the gift stays safe.
+- **The link is the key.** The secret lives after the `#` and never reaches a server. Claiming needs it and the recipient's own wallet; a note travels sealed with it, so the chain only stores ciphertext.
+- **One link for a whole group.** Up to 500 people, one share each, once per wallet, with the country rule checked for every person.
+- **Pay once, in USDC, in one approval.** The issuer-signed price is checked on chain and your USDC goes straight to the issuer: Ownlet never holds it.
+- **The recipient pays nothing.** Ownlet pays every network fee, 0.040 XLM to onboard a recipient and deliver a gift.
+- **Nothing is ever stuck.** No admin, no upgrade, no withdraw. Unclaimed gifts go back to the sender automatically, by a job anyone could run, because the contract can only pay the sender.
 
 ## Judges: start here
 
@@ -105,7 +100,7 @@ People who want to give someone a real share without asking them to open a broke
 - **Buy and send in one approval.** The [stock desk](contracts/desk/src/lib.rs) checks the issuer's signed price (valid at most 5 minutes), moves your USDC straight to the issuer and delivers the shares: into the [vault](contracts/vault/src/lib.rs) behind a link, straight to an address, or split into a [group gift](contracts/drops/src/lib.rs) for 2 to 500 people.
 - **The link is the key.** Each gift has its own Ed25519 key; the vault stores only the public half, and the secret sits after the `#` in the link, which never reaches a server. Claiming needs that key's signature and the recipient wallet's own. Notes are sealed with the same key (AES-256-GCM), so the chain stores only ciphertext.
 - **The stock's rules decide.** The claim is the stock's own `transfer` (OpenZeppelin regulated token, ERC-3643 / SEP-57). An unverified wallet or a resident of a blocked country is refused on chain, and the gift keeps waiting.
-- **No admin, no fees.** The vault and drops contracts have no owner, upgrade or withdraw. Ownlet pays every network fee, by fee-bump for connected wallets (Stellar Wallets Kit) and for wallets made in the browser. Unclaimed gifts go back to the sender every hour, from a [GitHub Action](.github/workflows/refunds.yml) that needs no keys.
+- **No admin, no fees.** The vault and drops contracts have no owner, upgrade or withdraw. Ownlet pays every network fee, by fee-bump for connected wallets (Stellar Wallets Kit) and for wallets made in the browser. Unclaimed gifts go back to the sender by a [scheduled GitHub Action](.github/workflows/refunds.yml) that needs no keys (anyone can also trigger it from the gift page).
 - **On testnet** the eight stocks are test assets issued with the same OpenZeppelin contracts a real issuer would use, prices are real market quotes signed by the issuer, and verification is a demo step where a KYC provider would plug in. Details: [docs/security.md](docs/security.md).
 
 ## What it uses from Stellar
@@ -251,7 +246,7 @@ The web app's settings are listed in [web/.env.example](web/.env.example).
 | `scripts/deploy-testnet.sh` | Deploys the stock's contracts (OpenZeppelin, pinned commit), the country rule and the vault |
 | `scripts/deploy-market.sh`, `scripts/fund-usdc.mjs` | Adds the stock list and the desk; fills the test-USDC pool |
 | `scripts/deploy-drops.sh` | Adds the group-gift contract and desk v2, and retires desk v1 |
-| `scripts/refund-expired.mjs`, `.github/workflows/refunds.yml` | Returns expired gifts and group gifts every hour, with no keys |
+| `scripts/refund-expired.mjs`, `.github/workflows/refunds.yml` | Returns expired gifts and group gifts on a schedule, with no keys |
 | `web/` | Next.js app: send, open a gift, wallet, rules; API routes `relay` (passkey wallets), `sponsor` (fee-bumps for Stellar wallets), `activate`, `approve`, `faucet`, `prices`, `quote`, `cron/refund` |
 | `scripts/verify.mjs` | Read-only verification of the deployment and evidence |
 | `scripts/attacks.mjs`, `scripts/passkey-attack.mjs` | The attack suites |
