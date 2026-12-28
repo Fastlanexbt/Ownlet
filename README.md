@@ -12,7 +12,18 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 
 **Live on Stellar testnet now.** A real Varial (Freighter) wallet paid $100 USDC for Apple stock into gift #55 on the live site, and its XLM didn't move: Ownlet paid every fee. Three browsers ran every flow on the live site (25 of 25 checks), a verified US resident was refused on chain (error #387), and 62 of 62 attacks were refused.
 
-[Live app](https://ownlet.vercel.app) · [Open a gift](https://ownlet.vercel.app/open) · [Judges: start here](#judges-start-here) · [Check every number](#proof-the-contracts) (`npm run verify`, no keys) · [Repository](https://github.com/Fastlanexbt/Ownlet)
+[Live app](https://ownlet.vercel.app) · [Try it in two minutes](#try-it-in-two-minutes) · [Judges: start here](#judges-start-here) · [Check every number](#proof-the-contracts) (`npm run verify`, no keys) · [Repository](https://github.com/Fastlanexbt/Ownlet)
+
+## Try it in two minutes
+
+No install, no crypto wallet, no testnet XLM. One browser and a private window are enough.
+
+1. **Claim a share (30 s).** Open **[this group gift](https://ownlet.vercel.app/g#5G8NWI7A6dc5k97YkWxSB6xhnNmyDoKQyPOjda2yxyU)**. Click **Create a wallet**, pick **Nigeria**, press **Verify**, then **Claim my share**. A share of Apple stock is in your wallet, and the page shows the transaction read back from Stellar, with Ownlet as the fee payer.
+2. **Watch the stock's rule say no (30 s).** Open the same link in a private window and pick **United States**. *Refused on chain* (error #387): nothing moves, and the share keeps waiting.
+3. **Send one yourself (1 min).** In the first window, open [Send](https://ownlet.vercel.app/send), take the 100 test USDC, pick a stock and **$25**, and make a gift link. One approval; Ownlet pays the fee.
+Then, if you have two more minutes, **check it without trusting us:** `git clone https://github.com/Fastlanexbt/Ownlet && cd Ownlet && npm install && npm run verify` re-reads every contract and transaction from testnet, with no keys.
+
+The group gift holds 100 shares until March 2027. If it ever runs out, `node scripts/judges-link.mjs` makes a new one, or step 3 makes your own.
 
 ## What only Ownlet does
 
@@ -24,6 +35,11 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 - **Nothing is ever stuck.** No admin, no upgrade, no withdraw. Unclaimed gifts go back to the sender automatically, by a job anyone could run, because the contract can only pay the sender.
 
 ## Judges: start here
+
+The [two-minute try](#try-it-in-two-minutes) covers the core. For every flow:
+
+<details>
+<summary><b>The full tour, about 15 minutes</b></summary>
 
 | Time | Do this | What you should see |
 |---|---|---|
@@ -37,6 +53,8 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 | 5 min | `npm run attacks` (and `npm run attack:passkey` if you have Chrome) | Fresh throwaway accounts try to break it. Every attack is refused. No keys needed. |
 
 Each browser profile is a separate person: a private window, another browser, or another phone all work.
+
+</details>
 
 **How each judging criterion is covered:**
 
@@ -244,6 +262,7 @@ The web app's settings are listed in [web/.env.example](web/.env.example).
 | `scripts/deploy-testnet.sh` | Deploys the stock's contracts (OpenZeppelin, pinned commit), the country rule and the vault |
 | `scripts/deploy-market.sh`, `scripts/fund-usdc.mjs` | Adds the stock list and the desk; fills the test-USDC pool |
 | `scripts/deploy-drops.sh` | Adds the group-gift contract and desk v2, and retires desk v1 |
+| `scripts/judges-link.mjs`, `deployments/judges-link.json` | Makes the public group gift in "Try it in two minutes" |
 | `scripts/refund-expired.mjs`, `.github/workflows/refunds.yml` | Returns expired gifts and group gifts on a schedule, with no keys |
 | `web/` | Next.js app: send, open a gift, wallet, rules; API routes `relay` (passkey wallets), `sponsor` (fee-bumps for Stellar wallets), `activate`, `approve`, `faucet`, `prices`, `quote`, `cron/refund` |
 | `scripts/verify.mjs` | Read-only verification of the deployment and evidence |
