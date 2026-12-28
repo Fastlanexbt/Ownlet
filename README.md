@@ -12,7 +12,7 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 
 **Live on Stellar testnet now.** A real Varial (Freighter) wallet paid $100 USDC for Apple stock into gift #55 on the live site, and its XLM didn't move: Ownlet paid every fee. Three browsers ran every flow on the live site (25 of 25 checks), a verified US resident was refused on chain (error #387), and 62 of 62 attacks were refused.
 
-[Live app](https://ownlet.vercel.app) · [Try it in two minutes](#try-it-in-two-minutes) · [Judges: start here](#judges-start-here) · [Check every number](#proof-the-contracts) (`npm run verify`, no keys) · [Repository](https://github.com/Fastlanexbt/Ownlet)
+[Live app](https://ownlet.vercel.app) · [Demo video (2 min)](https://youtu.be/hl_21pWpGf0) · [Try it in two minutes](#try-it-in-two-minutes) · [Judges: start here](#judges-start-here) · [Check every number](#proof-the-contracts) (`npm run verify`, no keys) · [Repository](https://github.com/Fastlanexbt/Ownlet)
 
 ## Try it in two minutes
 
