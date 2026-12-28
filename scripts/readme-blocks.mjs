@@ -83,7 +83,7 @@ let md = read("README.md");
 for (const [name, body] of Object.entries(blocks)) {
   const re = new RegExp(`(<!-- ${name}:start[^>]*-->)[\\s\\S]*?(<!-- ${name}:end -->)`);
   if (!re.test(md)) throw new Error(`README has no ${name} block`);
-  md = md.replace(re, `$1\n${body}\n$2`);
+  md = md.replace(re, (_, a, b) => `${a}\n${body}\n${b}`);
 }
 if (process.argv.includes("--check")) {
   if (md !== read("README.md")) { console.error("README tables are out of date: run node scripts/readme-blocks.mjs"); process.exit(1); }

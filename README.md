@@ -1,12 +1,34 @@
+![Ownlet landing page: gift a real US stock with a link](docs/screenshots/00-landing-desktop.png)
+
 # Ownlet
 
-**Send a real US stock the way you send money: a link, one tap, and the share is theirs.** Pick a stock, pick an amount in dollars, pay in USDC on Stellar. They open the link (or you send to their Stellar address) and the shares land in one transaction. Send one link to a whole group, and each person claims their own share, once. Your note travels sealed with the link's key, so only the person holding the link can read it. No wallet to set up, no fees: Ownlet pays every network fee. The stock's own rules are checked on chain before it lands, so it only reaches someone allowed to hold it.
+*Gift a real US stock with a link, on Stellar.*
 
-**Live app:** https://ownlet.vercel.app · **Contracts:** Stellar testnet ([list](#proof-the-contracts)) · **Check everything in one command:** `npm run verify`
+[![ci](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml) [![Return expired gifts](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml)
 
-![Ownlet: pick a stock and an amount, paid in USDC on Stellar](docs/screenshots/00-landing-desktop.png)
+**Send a real US stock the way you send money: a link, one tap, and the share is theirs.**
 
-![The send page: eight regulated test stocks at live prices, a dollar amount, a gift link or a Stellar address](docs/screenshots/00-send-desktop.png)
+Giving someone a share today means they need a brokerage account, and tokenized
+stocks can't legally go to everyone. Ownlet lets you pick a stock, pay in USDC on
+Stellar, and send it by link, to a Stellar address, or to a whole group. The
+stock's own rules are checked on chain before it lands, and Ownlet pays every
+network fee. It works in four steps:
+
+| | What you do | What the chain does |
+|---|---|---|
+| **1. Pick** | Choose one of eight regulated test stocks at its live price and a dollar amount. Pay in USDC from your own Stellar wallet (Freighter/Varial, xBull, LOBSTR…) or one made in your browser in a few seconds | Checks the issuer-signed price and its deadline, moves your USDC straight to the issuer, and delivers the shares, all in one transaction |
+| **2. Send** | Make a gift link, send to a Stellar address, or make one **group link** for 2 to 500 people. Add a note, sealed with the link's key | Locks the shares in Ownlet's vault (no admin, no upgrade); stores only the link key's public half and the note as ciphertext |
+| **3. Claim** | The recipient opens the link (or pastes it on **Open a gift**), verifies, and claims. No XLM needed | Runs the stock's own rules on the transfer: an unverified wallet or a resident of a blocked country is refused, and the gift keeps waiting |
+| **4. Get it back** | Cancel any time, or let it expire | Unclaimed gifts go back to the sender every hour; anyone can trigger it, and the contract can only pay the sender |
+
+**Live:** [ownlet.vercel.app](https://ownlet.vercel.app) · **Contracts:** Stellar testnet ([list](#proof-the-contracts)) · **Check everything in one command:** `npm run verify` · **Repository:** [Fastlanexbt/Ownlet](https://github.com/Fastlanexbt/Ownlet)
+
+**What that looks like:** a new user goes from opening a link to owning the
+share in **29 seconds**, and onboarding a recipient and delivering a gift costs
+Ownlet's sponsor **0.040 XLM**. Three browsers ran every flow on the live site
+(**25 of 25** checks), a real Varial (Freighter) wallet bought a gift with its
+XLM untouched, and fresh throwaway accounts tried **62** attacks: **62 of 62**
+were refused ([we attacked it first](#we-attacked-it-first)).
 
 ## Judges: start here
 
@@ -22,6 +44,36 @@
 | 5 min | `npm run attacks` (and `npm run attack:passkey` if you have Chrome) | Fresh throwaway accounts try to break it. Every attack is refused. No keys needed. |
 
 Each browser profile is a separate person: a private window, another browser, or another phone all work.
+
+## Proof: the contracts
+
+<!-- contracts:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
+| Contract | Address |
+|---|---|
+| Ownlet gift vault (this repo). No admin, no upgrade. | [`CBGR5I…3YYK`](https://stellar.expert/explorer/testnet/contract/CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK) |
+| Wallet → verified identity + country of residence | [`CBUSAC…JM6G`](https://stellar.expert/explorer/testnet/contract/CBUSAC5PYECNXFBCBJO572BCCMVX6Q463W3LMSXBTT7GLJD3QR3AJM6G) |
+| Checks a wallet holds a valid KYC claim from a trusted issuer | [`CCL754…P5NV`](https://stellar.expert/explorer/testnet/contract/CCL754JZ67F667LMCIOL4BLNECPCXK2VWTDIREW7LBOMPRBAASCOP5NV) |
+| Runs the stock's rule modules on every transfer | [`CDEG4Q…XAZK`](https://stellar.expert/explorer/testnet/contract/CDEG4QBJV5K4HHOJK7MFRLOMYVNF4QN7BPIYAK3IFTJM7UHOQX4QXAZK) |
+| Blocks residents of 840, 124, 826, 36 (US, Canada, UK, Australia) | [`CA2DZD…C5IL`](https://stellar.expert/explorer/testnet/contract/CA2DZD5GNUOQ3MQOYZU3SLOLQL5V3LM6OE22DOVUNXNBOOS2HQ3WC5IL) |
+| Which claims are required and who may sign them | [`CCO7SD…OBLI`](https://stellar.expert/explorer/testnet/contract/CCO7SDLSDXREROLT4CKLFUXUKD5BVTXKXIZITWRV4WZ3QBD2RM7ROBLI) |
+| Verifies the issuer's signature on each KYC claim | [`CBUR46…S5OB`](https://stellar.expert/explorer/testnet/contract/CBUR465Z7EFSBHRS6INBZ4BLRPNJTMCLDNEUW2YZSAR66IKGAMHMS5OB) |
+| Ownlet stock desk v2 (this repo). Sells listed stocks for USDC at an issuer-signed price, into a gift link, a group link or an address; never holds USDC. | [`CCXIED…DIYX`](https://stellar.expert/explorer/testnet/contract/CCXIEDU7YJ3NYSWO3CFBF5JEURRAOXBS7BEVAFZBISDWSYQLPKH2DIYX) |
+| Ownlet stock desk v1, retired: every stock delisted, so it can't sell anything | [`CB7IIE…ZSLM`](https://stellar.expert/explorer/testnet/contract/CB7IIE7EXHYU5OWPMLGF5EQTXTK7NP4DXCJ7FNUJQKIKSQILDYAHZSLM) |
+| Ownlet group gifts (this repo). One link for 2 to 500 people, one claim per wallet. No admin, no upgrade. | [`CCFYI6…CPOO`](https://stellar.expert/explorer/testnet/contract/CCFYI6SWFYSNW66JQNTKLK6YSQCX5Y5D3JL3CCJEOWTLAP3YWGVVCPOO) |
+| USDC: Circle's testnet USDC on Stellar (`USDC:GBBD…FLA5`) | [`CBIELT…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| `tNVDA`, test NVIDIA share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCZ24Q…BOWQ`](https://stellar.expert/explorer/testnet/contract/CCZ24QOIBCK3LI6ZCW5LJVAL6F5PJ2BYKTQLBLXPQXKKLWOOTIGJBOWQ) |
+| `tAAPL`, test Apple share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCVWJ4…J6ZZ`](https://stellar.expert/explorer/testnet/contract/CCVWJ4OE7RLH4RNBT6ZAU6AGOFQE4ZT6SOGQ3MHB6I4UGV5PLLOOJ6ZZ) |
+| `tTSLA`, test Tesla share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCIF4V…J7G6`](https://stellar.expert/explorer/testnet/contract/CCIF4VOAZXOBFI4YGVKLJ2QYR45PFQYBBPMTLMSRU2PGS6QJXPGAJ7G6) |
+| `tMSFT`, test Microsoft share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CD3ZXS…N3DB`](https://stellar.expert/explorer/testnet/contract/CD3ZXSWUT35H64TWHBL5WZDUC2YXL65AJMIRSODRUR2LTRWPW444N3DB) |
+| `tAMZN`, test Amazon share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCRGS7…HVPM`](https://stellar.expert/explorer/testnet/contract/CCRGS7FH7D4AHTMR7T6CFCRHQBNXH63NPP5GZEUDQNWFLBDUZANWHVPM) |
+| `tGOOGL`, test Alphabet share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDDWR3…ULB5`](https://stellar.expert/explorer/testnet/contract/CDDWR3MMQLORJ3HUYOQKEZKFTMODWSCD737RY6RMN5RIGCBEOQCKULB5) |
+| `tMETA`, test Meta share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDJBZE…3J3X`](https://stellar.expert/explorer/testnet/contract/CDJBZE6Y5JJH4NTGIGADHQLH45AHWLX2PRJ77CVWJEL5KTAEGA4G3J3X) |
+| `tNFLX`, test Netflix share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDOUYY…HQBF`](https://stellar.expert/explorer/testnet/contract/CDOUYYU3F36WF6W2TTUQNDNY3OH36LVKGLAYTAJA4OIQ2RX3ZN5FHQBF) |
+
+Deployed 2026-12-25 from OpenZeppelin `stellar-contracts` @ `bb10b0a`; vault code hash `9680e60580180ddb…`, desk code hash `7a4e11dce61f8886…`, group-gift code hash `3f71c4f4aef5f51c…` (CI rebuilds all three and compares).
+<!-- contracts:end -->
+
+A public **probe gift** (its link key is published in [deployments/testnet.json](deployments/testnet.json) on purpose) lets anyone simulate claims against the live contracts without keys: to an unverified wallet (refused, #321), to a verified US resident (refused, #387) and to a verified Nigeria resident (allowed). `npm run verify` does exactly that.
 
 ## What is real, and what is a stand-in
 
@@ -42,7 +94,7 @@ On 26 Dec 2026 a person ran the connect-a-wallet path with the **Varial (Freight
 
 Varial's confirm screen shows the fee written inside the transaction (about 0.065 XLM); the fee-bump pays it, and the app says so next to the button.
 
-## The problem
+## Who it is for
 
 **A tokenized stock can't legally go to everyone.** Today's tokenized US stocks are geo-restricted: [Kraken's xStocks are not available in the United States, Canada, the UK or Australia](https://support.kraken.com/gb/articles/xstocks-availability). A gift link that ignored those rules would be a compliance problem for the issuer and a dead end for the recipient. Ownlet doesn't decide who may receive a share: **the stock's own contracts decide**, on the transfer out of the vault. If the recipient isn't allowed, the claim is undone and the gift keeps waiting.
 
@@ -86,35 +138,20 @@ sequenceDiagram
 - **Desk v2.** Group gifts needed a desk that can buy into the drops contract. The desk has no upgrade function by design, so a new desk was deployed with the same quote key, USDC and treasury, and every stock was delisted from the first desk ([scripts/deploy-drops.sh](scripts/deploy-drops.sh)). The vault is unchanged, so every gift link already sent still works.
 - **Passkey wallets (earlier version).** Passkey wallets made before this change still work. Passkey wallets are OpenZeppelin smart accounts made with Stellar's Smart Account Kit. The kit sends `{ function, approvals }` to Ownlet's relay, which pays the fee. The relay only pays for: deploying the approved wallet code, Ownlet vault calls for the listed stocks, desk purchases by passkey wallets, and a passkey wallet sending a listed stock it holds. It refuses any approval that would borrow the sponsor's own signature.
 
-## Proof: the contracts
+## What it uses from Stellar
 
-<!-- contracts:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-| Contract | Address |
+| Stellar piece | Used for |
 |---|---|
-| Ownlet gift vault (this repo). No admin, no upgrade. | [`CBGR5I…3YYK`](https://stellar.expert/explorer/testnet/contract/CBGR5IP33ZVPPOYH4XW26XGXZ3PV4LRASGENGNKIZD36GUPCXZN33YYK) |
-| Wallet → verified identity + country of residence | [`CBUSAC…JM6G`](https://stellar.expert/explorer/testnet/contract/CBUSAC5PYECNXFBCBJO572BCCMVX6Q463W3LMSXBTT7GLJD3QR3AJM6G) |
-| Checks a wallet holds a valid KYC claim from a trusted issuer | [`CCL754…P5NV`](https://stellar.expert/explorer/testnet/contract/CCL754JZ67F667LMCIOL4BLNECPCXK2VWTDIREW7LBOMPRBAASCOP5NV) |
-| Runs the stock's rule modules on every transfer | [`CDEG4Q…XAZK`](https://stellar.expert/explorer/testnet/contract/CDEG4QBJV5K4HHOJK7MFRLOMYVNF4QN7BPIYAK3IFTJM7UHOQX4QXAZK) |
-| Blocks residents of 840, 124, 826, 36 (US, Canada, UK, Australia) | [`CA2DZD…C5IL`](https://stellar.expert/explorer/testnet/contract/CA2DZD5GNUOQ3MQOYZU3SLOLQL5V3LM6OE22DOVUNXNBOOS2HQ3WC5IL) |
-| Which claims are required and who may sign them | [`CCO7SD…OBLI`](https://stellar.expert/explorer/testnet/contract/CCO7SDLSDXREROLT4CKLFUXUKD5BVTXKXIZITWRV4WZ3QBD2RM7ROBLI) |
-| Verifies the issuer's signature on each KYC claim | [`CBUR46…S5OB`](https://stellar.expert/explorer/testnet/contract/CBUR465Z7EFSBHRS6INBZ4BLRPNJTMCLDNEUW2YZSAR66IKGAMHMS5OB) |
-| Ownlet stock desk v2 (this repo). Sells listed stocks for USDC at an issuer-signed price, into a gift link, a group link or an address; never holds USDC. | [`CCXIED…DIYX`](https://stellar.expert/explorer/testnet/contract/CCXIEDU7YJ3NYSWO3CFBF5JEURRAOXBS7BEVAFZBISDWSYQLPKH2DIYX) |
-| Ownlet stock desk v1, retired: every stock delisted, so it can't sell anything | [`CB7IIE…ZSLM`](https://stellar.expert/explorer/testnet/contract/CB7IIE7EXHYU5OWPMLGF5EQTXTK7NP4DXCJ7FNUJQKIKSQILDYAHZSLM) |
-| Ownlet group gifts (this repo). One link for 2 to 500 people, one claim per wallet. No admin, no upgrade. | [`CCFYI6…CPOO`](https://stellar.expert/explorer/testnet/contract/CCFYI6SWFYSNW66JQNTKLK6YSQCX5Y5D3JL3CCJEOWTLAP3YWGVVCPOO) |
-| USDC: Circle's testnet USDC on Stellar (`USDC:GBBD…FLA5`) | [`CBIELT…DAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
-| `tNVDA`, test NVIDIA share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCZ24Q…BOWQ`](https://stellar.expert/explorer/testnet/contract/CCZ24QOIBCK3LI6ZCW5LJVAL6F5PJ2BYKTQLBLXPQXKKLWOOTIGJBOWQ) |
-| `tAAPL`, test Apple share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCVWJ4…J6ZZ`](https://stellar.expert/explorer/testnet/contract/CCVWJ4OE7RLH4RNBT6ZAU6AGOFQE4ZT6SOGQ3MHB6I4UGV5PLLOOJ6ZZ) |
-| `tTSLA`, test Tesla share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCIF4V…J7G6`](https://stellar.expert/explorer/testnet/contract/CCIF4VOAZXOBFI4YGVKLJ2QYR45PFQYBBPMTLMSRU2PGS6QJXPGAJ7G6) |
-| `tMSFT`, test Microsoft share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CD3ZXS…N3DB`](https://stellar.expert/explorer/testnet/contract/CD3ZXSWUT35H64TWHBL5WZDUC2YXL65AJMIRSODRUR2LTRWPW444N3DB) |
-| `tAMZN`, test Amazon share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CCRGS7…HVPM`](https://stellar.expert/explorer/testnet/contract/CCRGS7FH7D4AHTMR7T6CFCRHQBNXH63NPP5GZEUDQNWFLBDUZANWHVPM) |
-| `tGOOGL`, test Alphabet share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDDWR3…ULB5`](https://stellar.expert/explorer/testnet/contract/CDDWR3MMQLORJ3HUYOQKEZKFTMODWSCD737RY6RMN5RIGCBEOQCKULB5) |
-| `tMETA`, test Meta share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDJBZE…3J3X`](https://stellar.expert/explorer/testnet/contract/CDJBZE6Y5JJH4NTGIGADHQLH45AHWLX2PRJ77CVWJEL5KTAEGA4G3J3X) |
-| `tNFLX`, test Netflix share: OpenZeppelin regulated token (ERC-3643 / SEP-57) | [`CDOUYY…HQBF`](https://stellar.expert/explorer/testnet/contract/CDOUYYU3F36WF6W2TTUQNDNY3OH36LVKGLAYTAJA4OIQ2RX3ZN5FHQBF) |
-
-Deployed 2026-12-25 from OpenZeppelin `stellar-contracts` @ `bb10b0a`; vault code hash `9680e60580180ddb…`, desk code hash `7a4e11dce61f8886…`, group-gift code hash `3f71c4f4aef5f51c…` (CI rebuilds all three and compares).
-<!-- contracts:end -->
-
-A public **probe gift** (its link key is published in [deployments/testnet.json](deployments/testnet.json) on purpose) lets anyone simulate claims against the live contracts without keys: to an unverified wallet (refused, #321), to a verified US resident (refused, #387) and to a verified Nigeria resident (allowed). `npm run verify` does exactly that.
+| Soroban smart contracts | The gift vault, the group-gift contract and the stock desk (Rust, `soroban-sdk` 30) |
+| Circle USDC on Stellar (Stellar Asset Contract) | What senders pay with; contract wallets hold it without a trustline |
+| Stellar's built-in exchange | Swapping free testnet XLM into USDC for the test faucet (`scripts/fund-usdc.mjs`) |
+| OpenZeppelin regulated tokens (ERC-3643 / SEP-57) | The test stock, identity registry, identity verifier, claim issuer, compliance with a country rule |
+| Stellar Wallets Kit | Connecting the sender's own wallet (Freighter/Varial, xBull, LOBSTR, Albedo, …) |
+| Fee-bump transactions | Ownlet pays the fee for transactions those wallets sign |
+| OpenZeppelin smart accounts + Stellar Smart Account Kit | Passkey wallets (WebAuthn, secp256r1) from the earlier version; still supported |
+| Fee sponsorship | The relay submits passkey-signed calls and pays the fees |
+| Ed25519 verification in contracts | Link-key signatures checked by the vault and the drops contract, issuer price quotes checked by the desk |
+| Contract events | `gift created / claimed / refunded / cancelled`, `drop created / claimed / returned`, `desk bought` |
 
 ## Measured
 
@@ -180,7 +217,7 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Group gifts | close someone else's group gift to end it early | refused: failed on chain (missing the sender's approval) [5f510dde…](https://stellar.expert/explorer/testnet/tx/5f510dde41b142e7b0a09aaf6e8456280b490f018a261562965fe92caf97aae7) |
 | Group gifts | make a 'group' of 1 to dodge the per-gift checks | refused: Error(Contract, #10) |
 | Group gifts | make a group of 501 people | refused: Error(Contract, #10) |
-| Group gifts | split 2 USDC among 3 people (under <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) --> each) | refused: Error(Contract, #11) |
+| Group gifts | split 2 USDC among 3 people (under $1 each) | refused: Error(Contract, #11) |
 | Group gifts | open a second group gift with a link key already in use | refused: Error(Contract, #8) |
 | Group gifts | call "withdraw" to take the drops contract's shares or change its code | refused: no such function |
 | Group gifts | call "upgrade" to take the drops contract's shares or change its code | refused: no such function |
@@ -208,31 +245,6 @@ Run on 2026-12-26 by `npm run attacks` and `npm run attack:passkey` ([docs/attac
 <!-- attacks:end -->
 
 The contracts' own tests cover the same ground offline: 15 desk tests in [contracts/desk/src/test.rs](contracts/desk/src/test.rs) run the real vault and drops contracts beside the desk (forged, moved, expired and long-lived quotes, amounts, sold-out stock, a refused recipient reverting the USDC, admin-only listing, an unclaimed bought gift returning to the buyer, an even group split with the remainder kept by the buyer, at least $1 a person, a bad group size reverting the payment), 8 group-gift tests in [contracts/drops/src/test.rs](contracts/drops/src/test.rs) (one claim per wallet, the last claim finishing the drop, a refused recipient leaving the spot open, signatures bound to the recipient and the key, close and expiry refunds, bad inputs, only the sender closes), and 13 vault tests in [contracts/vault/src/test.rs](contracts/vault/src/test.rs), including a stand-in regulated token that refuses unapproved recipients, expiry and refund rules, replayed signatures across gifts and vaults, and that gift records outlive a 90-day gift. Security notes: [docs/security.md](docs/security.md).
-
-## What we found building it
-
-- **Explicit storage extension was the whole cost.** The first vault extended its own instance on every gift, which also extends its 9.5 KB of code: creating a gift cost 13.9 XLM on testnet. Now each gift extends only its own records, and only as far as its expiry plus two days, and the deploy script extends the contracts once. A gift now costs 0.04–0.08 XLM.
-- **Smart accounts need one rule id per authorized call.** Creating a gift authorizes two calls (the vault, and the stock transfer inside it); OpenZeppelin's smart account requires as many context rule ids as authorized calls. The claim needs one. The app counts the calls in each approval before the passkey signs.
-- **Stellar SDK 17 changed XDR unions** from methods (`credentials().switch()`) to typed objects (`credentials.type`), and simulations now return `AddressV2` credentials. The relay's checks and the attack scripts handle every credential variant.
-- **One passkey approval can cover a whole purchase.** `buy_gift` authorizes four calls in one tree (the desk, the USDC transfer, the vault's `create` and the stock transfer inside it); the wallet signs it once with four context rule ids. That is what lets a sender pay and lock the gift in 4 seconds.
-- **A treasury needs a USDC trustline.** The first purchase failed with error #13 from the USDC contract: the issuer's account had never opted in to USDC. Passkey wallets (contracts) hold USDC without a trustline; classic accounts don't. The market deploy script now adds it.
-- **Free equity prices are not on chain.** Pyth's public endpoint lists US equity feeds but refuses to serve their prices without a subscription, so on testnet the issuer signs prices itself and the contract checks that signature.
-- **The issuer has to approve the vault.** A regulated token checks both sides of every transfer, so the vault itself must be a verified holder before it can hold a gift. The deploy script does this once.
-
-## What it uses from Stellar
-
-| Stellar piece | Used for |
-|---|---|
-| Soroban smart contracts | The gift vault, the group-gift contract and the stock desk (Rust, `soroban-sdk` 30) |
-| Circle USDC on Stellar (Stellar Asset Contract) | What senders pay with; contract wallets hold it without a trustline |
-| Stellar's built-in exchange | Swapping free testnet XLM into USDC for the test faucet (`scripts/fund-usdc.mjs`) |
-| OpenZeppelin regulated tokens (ERC-3643 / SEP-57) | The test stock, identity registry, identity verifier, claim issuer, compliance with a country rule |
-| Stellar Wallets Kit | Connecting the sender's own wallet (Freighter/Varial, xBull, LOBSTR, Albedo, …) |
-| Fee-bump transactions | Ownlet pays the fee for transactions those wallets sign |
-| OpenZeppelin smart accounts + Stellar Smart Account Kit | Passkey wallets (WebAuthn, secp256r1) from the earlier version; still supported |
-| Fee sponsorship | The relay submits passkey-signed calls and pays the fees |
-| Ed25519 verification in contracts | Link-key signatures checked by the vault and the drops contract, issuer price quotes checked by the desk |
-| Contract events | `gift created / claimed / refunded / cancelled`, `drop created / claimed / returned`, `desk bought` |
 
 ## Run it yourself
 
