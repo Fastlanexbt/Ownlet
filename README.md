@@ -2,8 +2,6 @@
 
 # Ownlet
 
-*Gift a real US stock with a link, on Stellar.*
-
 [![ci](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/ci.yml) [![Return expired gifts](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml/badge.svg)](https://github.com/Fastlanexbt/Ownlet/actions/workflows/refunds.yml)
 
 **Ownlet turns a share of a US stock into a link. Whoever opens it owns the share about 30 seconds later, with no brokerage account, no wallet to set up and no fees, and only if the stock's issuer allows them to hold it.**
