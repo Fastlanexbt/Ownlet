@@ -16,8 +16,6 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 
 ## Try it in two minutes
 
-No install, no crypto wallet, no testnet XLM. One browser and a private window are enough.
-
 1. **Claim a share (30 s).** Open **[this group gift](https://ownlet.vercel.app/g#5G8NWI7A6dc5k97YkWxSB6xhnNmyDoKQyPOjda2yxyU)**. Click **Create a wallet**, pick any country on the list except the four the stock blocks (the United States, Canada, the United Kingdom and Australia), press **Verify**, then **Claim my share**. A share of Apple stock is in your wallet, and the page shows the transaction read back from Stellar, with Ownlet as the fee payer.
 2. **Watch the stock's rule say no (30 s).** Open the same link in a private window and pick one of the four blocked countries, for example the **United States**. *Refused on chain* (error #387): nothing moves, and the share keeps waiting.
 3. **Send one yourself (1 min).** In the first window, open [Send](https://ownlet.vercel.app/send), take the 100 test USDC, pick a stock and **$25**, and make a gift link. One approval; Ownlet pays the fee.
