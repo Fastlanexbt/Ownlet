@@ -20,7 +20,7 @@ A tokenized stock can't legally go to everyone: [Kraken's xStocks aren't offered
 - **The link is the key.** The secret lives after the `#` and never reaches a server. Claiming needs it and the recipient's own wallet; a note travels sealed with it, so the chain only stores ciphertext.
 - **One link for a whole group.** Up to 500 people, one share each, once per wallet, with the country rule checked for every person.
 - **Pay once, in USDC, in one approval.** The issuer-signed price is checked on chain and your USDC goes straight to the issuer: Ownlet never holds it.
-- **The recipient pays nothing.** Ownlet pays every network fee, 0.040 XLM to onboard a recipient and deliver a gift.
+- **The recipient pays nothing.** Ownlet pays every network fee, 0.059 XLM to onboard a recipient and deliver a gift.
 - **Nothing is ever stuck.** No admin, no upgrade, no withdraw. Unclaimed gifts go back to the sender automatically, by a job anyone could run, because the contract can only pay the sender.
 
 ## Judges: start here
@@ -44,7 +44,7 @@ Each browser profile is a separate person: a private window, another browser, or
 |---|---|
 | **Working product** (30) | The [live app](https://ownlet.vercel.app) on Stellar testnet: buy, send by link, address or group link, claim, refuse, refund, all on chain. `npm run verify` re-checks the contracts and every transaction in `docs/` with no keys. A real Varial (Freighter) wallet ran the paid path ([Tested with a real wallet](#tested-with-a-real-wallet)), and three browsers passed 25 of 25 live checks ([Measured](#measured)) |
 | **Innovation** (25) | The stock's own OpenZeppelin rules (ERC-3643 / SEP-57) decide every claim on chain, so a gift link can't reach someone the issuer doesn't allow. The link itself is the key (Ed25519, never sent to a server), one link can serve a group with one claim per wallet, and notes are sealed with the link's key ([How it works](#how-it-works)) |
-| **Market fit** (25) | Tokenized US stocks are geo-restricted and unused gifts are money lost ([Who it is for](#who-it-is-for)). Recipients need no brokerage, no wallet set-up and no XLM: 29 s from link to owning the share, 0.040 XLM paid by Ownlet. Works with any ERC-3643 / SEP-57 token, so a real issuer's stock is a configuration change |
+| **Market fit** (25) | Tokenized US stocks are geo-restricted and unused gifts are money lost ([Who it is for](#who-it-is-for)). Recipients need no brokerage, no wallet set-up and no XLM: 30 s from link to owning the share, 0.059 XLM paid by Ownlet. Works with any ERC-3643 / SEP-57 token, so a real issuer's stock is a configuration change |
 | **Code quality** (20) | Three Soroban contracts with no admin or upgrade, 36 contract tests, clippy with warnings as errors, and CI that rebuilds the contracts and compares their hashes with the deployed code on every push. 62 of 62 attacks refused ([We attacked it first](#we-attacked-it-first)) |
 
 ## Proof: the contracts
@@ -120,23 +120,23 @@ People who want to give someone a real share without asking them to open a broke
 <!-- measured:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
 | What | Measured | Paid by |
 |---|---|---|
-| New user: open the link → owns the share (new wallet, verification, claim) | **29 s** | |
-| Create a wallet (one click: opened on testnet, able to hold USDC) | 8.7 s, 0.000 XLM | Ownlet sponsor |
-| Issuer verification (identity, KYC claim, registry: 3 transactions) | 18.3 s, 0.015 XLM | Issuer |
-| Pay USDC for a stock and lock it in a gift link (one transaction) | 4.3 s, 0.058 XLM | Ownlet sponsor |
-| Pay USDC for a stock sent straight to a verified address | 3.3 s, 0.004 XLM | Ownlet sponsor |
-| Pay USDC for a stock split into a group link for 3 people (one transaction) | 3.3 s, 0.022 XLM | Ownlet sponsor |
-| Claim a gift | 0.040 XLM | Ownlet sponsor |
-| Claim one share of a group gift | 0.006 XLM | Ownlet sponsor |
-| **Sponsor cost to onboard a recipient and deliver a gift** | **0.040 XLM** | Ownlet sponsor |
+| New user: open the link → owns the share (new wallet, verification, claim) | **30 s** | |
+| Create a wallet (one click: opened on testnet, able to hold USDC) | 9.0 s, 0.000 XLM | Ownlet sponsor |
+| Issuer verification (identity, KYC claim, registry: 3 transactions) | 18.4 s, 0.022 XLM | Issuer |
+| Pay USDC for a stock and lock it in a gift link (one transaction) | 4.4 s, 0.091 XLM | Ownlet sponsor |
+| Pay USDC for a stock sent straight to a verified address | 3.8 s, 0.006 XLM | Ownlet sponsor |
+| Pay USDC for a stock split into a group link for 3 people (one transaction) | 3.4 s, 0.037 XLM | Ownlet sponsor |
+| Claim a gift | 0.059 XLM | Ownlet sponsor |
+| Claim one share of a group gift | 0.007 XLM | Ownlet sponsor |
+| **Sponsor cost to onboard a recipient and deliver a gift** | **0.059 XLM** | Ownlet sponsor |
 
-Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browsers, each making its own wallet; 25 of 25 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
+Measured by `npm run e2e` on 2026-12-28 against ownlet.vercel.app: three browsers, each making its own wallet; 25 of 25 checks passed. Fees are the amounts actually charged on chain, read back from each transaction ([docs/e2e.json](docs/e2e.json)).
 <!-- measured:end -->
 
 ## We attacked it first
 
 <!-- attacks:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
-**62 of 62 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([2535c4a2…](https://stellar.expert/explorer/testnet/tx/2535c4a2edb02fdb14be8998aa1d972559ba596f2e18c293bbf67b0c3a65a0bd)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([34d3e834…](https://stellar.expert/explorer/testnet/tx/34d3e834988c562523aae5a5fb5eedbbdfb75b940cfbfe5620c6ac95025e35d4)).
+**62 of 62 attacks refused.** Controls, run in the same suites, went through: the right link key claims ([d2419b46…](https://stellar.expert/explorer/testnet/tx/d2419b465c73b74efa809c03454ab3dc2d6fde04d819b8a1feee6671d51220d4)), a verified Nigeria resident is allowed, and the wallet's own passkey claims ([e770a7ce…](https://stellar.expert/explorer/testnet/tx/e770a7cea29e60107a08abf09a0b44379f79f5ca4f1a02bf1ffec6cd191db375)).
 
 | Target | Attack | Result |
 |---|---|---|
@@ -144,11 +144,11 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Stock rules | claim to a verified wallet resident in the US (blocked country) | refused: Error(Contract, #387) |
 | Vault | claim with a wrong link key | refused: Error(Crypto, InvalidInput) |
 | Vault | reuse Bob's claim signature to claim for Mallory | refused: Error(Crypto, InvalidInput) |
-| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [da38972c…](https://stellar.expert/explorer/testnet/tx/da38972ca901db8588ff47440a9467a72509967b7b02ee4d60001bf7e9e97581) |
+| Vault | a stranger cancels someone else's gift | refused: failed on chain (missing the sender's approval) [19f6a788…](https://stellar.expert/explorer/testnet/tx/19f6a7882495f5c732852eca9f0edb291b211095c52b8a1e9924228cf1d46e21) |
 | Vault | refund before expiry | refused: Error(Contract, #4) |
 | Vault | reuse a link key for a second gift | refused: Error(Contract, #8) |
 | Vault | gift that expires in a minute (below the 1 hour minimum) | refused: Error(Contract, #6) |
-| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [2107b1da…](https://stellar.expert/explorer/testnet/tx/2107b1dacff9ad881ff859626fb07f1eb0122bef6bdcca321b4bd9d3e2a71b1d) |
+| Vault | create a gift from someone else's balance | refused: failed on chain (missing the owner's approval) [fcf6f541…](https://stellar.expert/explorer/testnet/tx/fcf6f5417b7bf1455d63718f497d7ad3ee313eea7c1829420004f9203805d8f1) |
 | Vault | call "upgrade" to seize funds or change the code | refused: no such function |
 | Vault | call "set_admin" to seize funds or change the code | refused: no such function |
 | Vault | call "withdraw" to seize funds or change the code | refused: no such function |
@@ -164,9 +164,9 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Stock desk | pay more than 1,000 USDC in one purchase | refused: Error(Contract, #5) |
 | Stock desk | buy for a verified wallet resident in the US | refused: Error(Contract, #387) |
 | Stock desk | buy for an address the issuer never verified | refused: Error(Contract, #321) |
-| Stock desk | spend someone else's USDC | refused: failed on chain (missing the owner's approval) [6695f89b…](https://stellar.expert/explorer/testnet/tx/6695f89b4b9014a195c76e0ceee77476565167826e1d14e86f21038cf6701ccd) |
-| Stock desk | replace the issuer's quote key with an attacker's | refused: failed on chain (missing the issuer's approval) [9ce5f296…](https://stellar.expert/explorer/testnet/tx/9ce5f296a0ef16a2e50095cfe7b494d90091851d760c7ee14e75e367dc8dcfd5) |
-| Stock desk | list a token of the attacker's choosing | refused: failed on chain (missing the issuer's approval) [93f49cc1…](https://stellar.expert/explorer/testnet/tx/93f49cc1b3b7f6cfcd4ac09a6df12a18e5d53eff604b6866291c998d407088ed) |
+| Stock desk | spend someone else's USDC | refused: failed on chain (missing the owner's approval) [fa6cf8aa…](https://stellar.expert/explorer/testnet/tx/fa6cf8aa2f2d05bbcb364159367cece229106af0c9fe48d2c4769123aba4cad7) |
+| Stock desk | replace the issuer's quote key with an attacker's | refused: failed on chain (missing the issuer's approval) [0b34f63f…](https://stellar.expert/explorer/testnet/tx/0b34f63fb22ff870de160f03f94a3531d0cb6c530988ec704904031df9017934) |
+| Stock desk | list a token of the attacker's choosing | refused: failed on chain (missing the issuer's approval) [3c156117…](https://stellar.expert/explorer/testnet/tx/3c156117105f46352979a6148b28b3053335e2203ac12bbb8d9e6806780627c2) |
 | Stock desk | call "withdraw" to take the desk's shares or change its code | refused: no such function |
 | Stock desk | call "upgrade" to take the desk's shares or change its code | refused: no such function |
 | Stock desk | call "transfer" to take the desk's shares or change its code | refused: no such function |
@@ -176,7 +176,7 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Group gifts | claim a share into a wallet the issuer never verified | refused: Error(Contract, #321) |
 | Group gifts | the same wallet claims a second share | refused: Error(Contract, #11) |
 | Group gifts | return the drop to the sender before it expires | refused: Error(Contract, #4) |
-| Group gifts | close someone else's group gift to end it early | refused: failed on chain (missing the sender's approval) [5f510dde…](https://stellar.expert/explorer/testnet/tx/5f510dde41b142e7b0a09aaf6e8456280b490f018a261562965fe92caf97aae7) |
+| Group gifts | close someone else's group gift to end it early | refused: failed on chain (missing the sender's approval) [759932f0…](https://stellar.expert/explorer/testnet/tx/759932f00505657542f06c873c4d4f49575aab8875c7e62ea81fc1ba78519d20) |
 | Group gifts | make a 'group' of 1 to dodge the per-gift checks | refused: Error(Contract, #10) |
 | Group gifts | make a group of 501 people | refused: Error(Contract, #10) |
 | Group gifts | split 2 USDC among 3 people (under $1 each) | refused: Error(Contract, #11) |
@@ -201,9 +201,9 @@ Measured by `npm run e2e` on 2026-12-26 against ownlet.vercel.app: three browser
 | Issuer API | declare a country that is not on the list | refused: HTTP 400, Pick a country from the list. |
 | Issuer API | take test USDC into an ordinary account | refused: HTTP 400, Activate this account on testnet first. |
 | Issuer API | get a signed quote for a stock that isn't listed | refused: HTTP 400, That stock is not on sale. |
-| Passkey wallet | another wallet's passkey signs a claim into your wallet (submitted on chain) | refused: failed on chain [b55d859e…](https://stellar.expert/explorer/testnet/tx/b55d859e47c486373e92278ec63ed2565287c0faa9908a36856eb629866c61f7) |
+| Passkey wallet | another wallet's passkey signs a claim into your wallet (submitted on chain) | refused: failed on chain [9c1668da…](https://stellar.expert/explorer/testnet/tx/9c1668da29798deb5bbb1b64e2372721b5ddbf9f18a3a3b46a626a9b31cce543) |
 
-Run on 2026-12-26 by `npm run attacks` and `npm run attack:passkey` ([docs/attacks.md](docs/attacks.md), [docs/passkey-attack.txt](docs/passkey-attack.txt)). Neither needs secrets.
+Run on 2026-12-28 by `npm run attacks` and `npm run attack:passkey` ([docs/attacks.md](docs/attacks.md), [docs/passkey-attack.txt](docs/passkey-attack.txt)). Neither needs secrets.
 <!-- attacks:end -->
 
 The contracts' own tests cover the same ground offline: 15 desk tests, 8 group-gift tests and 13 vault tests (`npm run test:contracts`). Security notes: [docs/security.md](docs/security.md).

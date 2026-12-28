@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T12:36:41.974Z",
+  "ranAt": "2026-12-28T07:42:52.641Z",
   "site": "https://ownlet.vercel.app",
   "passed": 26,
   "failed": 0,
@@ -7,14 +7,14 @@
     {
       "name": "a new wallet is activated on testnet and verified by the issuer (Nigeria)",
       "ok": true,
-      "extra": "GBKFLQBHGDEJCLPS7XA6CCECGVOIFMM34P6WVD5AEK6IP57YHGQ5ZPZ6",
+      "extra": "GBZ5ZNRID2YOGAPT5XWRT3ZUGTD6PUEJLVWRYPTBWOTTZ66FZRZ4I2RF",
       "evidence": ""
     },
     {
       "name": "the wallet adds USDC with Ownlet paying the fee",
       "ok": true,
-      "extra": "fee-bump 19d0b90276…",
-      "evidence": "19d0b90276900c03bfac7fc7ee9a26667eec6c3a36e7c30184d0c4c7e27edfce"
+      "extra": "fee-bump f109295a90…",
+      "evidence": "f109295a90851aa055a1a30c79762c65e815ab3c5ce988fdc843f9f129d95a5d"
     },
     {
       "name": "the wallet gets 100 test USDC",
@@ -25,8 +25,8 @@
     {
       "name": "the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet",
       "ok": true,
-      "extra": "gift #61 in 3.9 s",
-      "evidence": "cb20a9c935c760aba9e14e7721dbfe8681225f9565a39d74656a9e64e31f89c6"
+      "extra": "gift #66 in 5.5 s",
+      "evidence": "b4473f2b17d4de1036c6da59ad3f2effd057af1c628f59fcb67ef2fd31a36886"
     },
     {
       "name": "the sender's own XLM did not pay any fee",
@@ -49,8 +49,8 @@
     {
       "name": "a Nigerian's own wallet claims the gift, fee by Ownlet",
       "ok": true,
-      "extra": "0.0723233 tAAPL",
-      "evidence": "6f9732f74822b6cdf7339e1dd09e483fa62226e26ff2b829a9baf676d337705b"
+      "extra": "0.0720108 tAAPL",
+      "evidence": "eb3f8de402e59b566fd67312f9b9bd40bfc1f1b39df711af1c0fb71df54f4eb8"
     },
     {
       "name": "the recipient's own XLM did not pay any fee",
@@ -68,19 +68,19 @@
       "name": "buying 10 USDC of tMSFT straight to the Nigerian's address works",
       "ok": true,
       "extra": "desk.buy_send",
-      "evidence": "67d3324bdc12550669c454fd69117e0a551a692c8a1361c5e392adbdf0ca6811"
+      "evidence": "3d04f71bf0aad0cb444f0aa4c84f8990efd997c1a7163f60ed8f33c4740cc367"
     },
     {
       "name": "the wallet pays 6 USDC for a tGOOGL group gift for 3, fee by Ownlet",
       "ok": true,
-      "extra": "group gift #3",
-      "evidence": "961965e848c9482a42f3e90eb97c46d3ba8be4143b69c840840edf0bacfbc8f0"
+      "extra": "group gift #7",
+      "evidence": "50be0035b1381c200b68c00cf35c501546b41ef6c0334fe204e95664c1ee93c0"
     },
     {
       "name": "the Nigerian's own wallet claims one share of the group gift, fee by Ownlet",
       "ok": true,
-      "extra": "0.006828 tGOOGL",
-      "evidence": "c906eb5348bec38cccec820040b5f3574c9cd66eaa0f073fcd152c0c67c431ef"
+      "extra": "0.0069509 tGOOGL",
+      "evidence": "93989156d4decae09e7322ed1d592adb212ecc273b855cf5143e02ef1587067f"
     },
     {
       "name": "the same wallet can't claim a second share",
@@ -98,7 +98,7 @@
       "name": "the sender closes the group gift and the 2 unclaimed shares come back, fee by Ownlet",
       "ok": true,
       "extra": "drops.close",
-      "evidence": "5c8055105e5df1a1815b11f7c9fd76df62131c52695ad012841d46868c910051"
+      "evidence": "303ee81e01de4d0488b0f014a16c2af171aa53fef71ed5c861618a12ad3a3c9e"
     },
     {
       "name": "verify a wallet without its signature: refused",
@@ -163,19 +163,19 @@
   ],
   "log": [
     "Ownlet \"connect a Stellar wallet\" path, site https://ownlet.vercel.app\n",
-    "[PASS] a new wallet is activated on testnet and verified by the issuer (Nigeria) -> GBKFLQBHGDEJCLPS7XA6CCECGVOIFMM34P6WVD5AEK6IP57YHGQ5ZPZ6",
-    "[PASS] the wallet adds USDC with Ownlet paying the fee -> fee-bump 19d0b90276…",
+    "[PASS] a new wallet is activated on testnet and verified by the issuer (Nigeria) -> GBZ5ZNRID2YOGAPT5XWRT3ZUGTD6PUEJLVWRYPTBWOTTZ66FZRZ4I2RF",
+    "[PASS] the wallet adds USDC with Ownlet paying the fee -> fee-bump f109295a90…",
     "[PASS] the wallet gets 100 test USDC -> 100 USDC",
-    "[PASS] the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet -> gift #61 in 3.9 s",
+    "[PASS] the wallet pays 25 USDC for tAAPL into a gift link, one signature, fee by Ownlet -> gift #66 in 5.5 s",
     "[PASS] the sender's own XLM did not pay any fee -> 10000 → 10000 XLM",
     "[PASS] exactly 25 USDC left the wallet -> 75 USDC left",
     "[PASS] a US resident's own wallet is refused by the country rule -> Error(Contract, #387)",
-    "[PASS] a Nigerian's own wallet claims the gift, fee by Ownlet -> 0.0723233 tAAPL",
+    "[PASS] a Nigerian's own wallet claims the gift, fee by Ownlet -> 0.0720108 tAAPL",
     "[PASS] the recipient's own XLM did not pay any fee",
     "[PASS] buying for the US resident's address is refused before anything is signed -> Error(Contract, #387)",
     "[PASS] buying 10 USDC of tMSFT straight to the Nigerian's address works -> desk.buy_send",
-    "[PASS] the wallet pays 6 USDC for a tGOOGL group gift for 3, fee by Ownlet -> group gift #3",
-    "[PASS] the Nigerian's own wallet claims one share of the group gift, fee by Ownlet -> 0.006828 tGOOGL",
+    "[PASS] the wallet pays 6 USDC for a tGOOGL group gift for 3, fee by Ownlet -> group gift #7",
+    "[PASS] the Nigerian's own wallet claims one share of the group gift, fee by Ownlet -> 0.0069509 tGOOGL",
     "[PASS] the same wallet can't claim a second share -> Error(Contract, #11)",
     "[PASS] the US resident's wallet is refused a share by the country rule -> Error(Contract, #387)",
     "[PASS] the sender closes the group gift and the 2 unclaimed shares come back, fee by Ownlet -> drops.close",
