@@ -199,6 +199,8 @@ function DropView({ drop: d, secret, note, reload }: { drop: Drop; secret: Uint8
         setAlready(true);
         await w.refresh();
         await reload();
+        // Stellar RPC can serve the ledger before the claim for a few seconds: read the count again.
+        for (const ms of [3000, 8000]) setTimeout(() => { reload().catch(() => {}); }, ms);
       } catch (e) {
         if (e instanceof ChainError && (e.code === "Error(Contract, #387)" || e.code === "Error(Contract, #321)")) {
           setRefusal(e.message);
