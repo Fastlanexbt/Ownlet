@@ -45,6 +45,15 @@ were refused ([we attacked it first](#we-attacked-it-first)).
 
 Each browser profile is a separate person: a private window, another browser, or another phone all work.
 
+**How each judging criterion is covered:**
+
+| Judged on | Where to see it |
+|---|---|
+| **Working product** (30) | The [live app](https://ownlet.vercel.app) on Stellar testnet: buy, send by link, address or group link, claim, refuse, refund, all on chain. `npm run verify` re-checks the contracts and every transaction in `docs/` with no keys. A real Varial (Freighter) wallet ran the paid path ([Tested with a real wallet](#tested-with-a-real-wallet)), and three browsers passed 25 of 25 live checks ([Measured](#measured)) |
+| **Innovation** (25) | The stock's own OpenZeppelin rules (ERC-3643 / SEP-57) decide every claim on chain, so a gift link can't reach someone the issuer doesn't allow. The link itself is the key (Ed25519, never sent to a server), one link can serve a group with one claim per wallet, and notes are sealed with the link's key ([How it works](#how-it-works)) |
+| **Market fit** (25) | Tokenized US stocks are geo-restricted and unused gifts are money lost ([Who it is for](#who-it-is-for)). Recipients need no brokerage, no wallet set-up and no XLM: 29 s from link to owning the share, 0.040 XLM paid by Ownlet. Works with any ERC-3643 / SEP-57 token, so a real issuer's stock is a configuration change |
+| **Code quality** (20) | Three Soroban contracts with no admin or upgrade, 36 contract tests, clippy with warnings as errors, and CI that rebuilds the contracts and compares their hashes with the deployed code on every push. 62 of 62 attacks refused ([We attacked it first](#we-attacked-it-first)) |
+
 ## Proof: the contracts
 
 <!-- contracts:start (written by scripts/readme-blocks.mjs; do not edit by hand) -->
@@ -101,18 +110,17 @@ People who want to give someone a real share without asking them to open a broke
 
 ## What it uses from Stellar
 
-| Stellar piece | Used for |
-|---|---|
-| Soroban smart contracts | The gift vault, the group-gift contract and the stock desk (Rust, `soroban-sdk` 30) |
-| Circle USDC on Stellar (Stellar Asset Contract) | What senders pay with; contract wallets hold it without a trustline |
-| Stellar's built-in exchange | Swapping free testnet XLM into USDC for the test faucet (`scripts/fund-usdc.mjs`) |
-| OpenZeppelin regulated tokens (ERC-3643 / SEP-57) | The test stock, identity registry, identity verifier, claim issuer, compliance with a country rule |
-| Stellar Wallets Kit | Connecting the sender's own wallet (Freighter/Varial, xBull, LOBSTR, Albedo, …) |
-| Fee-bump transactions | Ownlet pays the fee for transactions those wallets sign |
-| OpenZeppelin smart accounts + Stellar Smart Account Kit | Passkey wallets (WebAuthn, secp256r1) from the earlier version; still supported |
-| Fee sponsorship | The relay submits passkey-signed calls and pays the fees |
-| Ed25519 verification in contracts | Link-key signatures checked by the vault and the drops contract, issuer price quotes checked by the desk |
-| Contract events | `gift created / claimed / refunded / cancelled`, `drop created / claimed / returned`, `desk bought` |
+| Stellar piece | Used for | Where |
+|---|---|---|
+| Soroban smart contracts | The gift vault, the group-gift contract and the stock desk (Rust, `soroban-sdk` 30) | [`contracts/vault`](contracts/vault/src/lib.rs), [`contracts/drops`](contracts/drops/src/lib.rs), [`contracts/desk`](contracts/desk/src/lib.rs) |
+| OpenZeppelin regulated tokens (ERC-3643 / SEP-57) | The test stocks, identity registry, identity verifier, claim issuer, and compliance with a country rule, run on every claim | `claim` in the vault and drops contracts calls the stock's `transfer`; [`scripts/deploy-testnet.sh`](scripts/deploy-testnet.sh) |
+| Circle USDC on Stellar (Stellar Asset Contract) | What senders pay with, straight to the issuer's treasury | `buy_gift`, `buy_send`, `buy_drop` in the desk |
+| Ed25519 verification in contracts | Link-key signatures in the vault and drops contracts; issuer price quotes in the desk | `claim` (vault, drops), `ed25519_verify` in the desk's quote check |
+| Contract events | `gift created / claimed / refunded / cancelled`, `drop created / claimed / returned`, `desk bought`, read back for each receipt | `#[contractevent]` in each contract; [`web/lib/txView.ts`](web/lib/txView.ts) |
+| Stellar Wallets Kit | Connecting the sender's own wallet (Freighter/Varial, xBull, LOBSTR, Albedo, …) | [`web/lib/stellarWallet.ts`](web/lib/stellarWallet.ts) |
+| Fee-bump transactions | Ownlet pays the fee for transactions those wallets sign | [`web/app/api/sponsor`](web/app/api/sponsor/route.ts) |
+| OpenZeppelin smart accounts + Smart Account Kit | Passkey wallets from the earlier version, still supported, with fees paid by the relay | [`web/app/api/relay`](web/app/api/relay/route.ts) |
+| Stellar's built-in exchange | Swapping free testnet XLM into USDC for the test faucet | `pathPaymentStrictSend` in [`scripts/fund-usdc.mjs`](scripts/fund-usdc.mjs) |
 
 ## Measured
 
